@@ -5,6 +5,7 @@ import {
   login,
   logout,
   me,
+  refresh,
   register,
   resetPassword,
 } from "../controllers/UserController.js";
@@ -30,6 +31,7 @@ export function authRouter(sendResetEmail) {
   router.post("/register", requestLimit, register);
   router.post("/login", requestLimit, login);
   router.get("/me", authentication, me);
+  router.post("/refresh", refresh);
   router.post("/logout", logout);
   router.post("/forgot-password", requestLimit, forgotPassword(sendResetEmail));
   router.post("/reset-password", requestLimit, resetPassword);

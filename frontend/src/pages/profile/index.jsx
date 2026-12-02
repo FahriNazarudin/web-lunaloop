@@ -1,10 +1,10 @@
 import RequireSession from "../../components/layout/require-session";
-import DashboardContent from "../../shared/dashboard";
+import ProfileContent from "../../shared/profile";
 
-export default function DashboardPage() {
+export default function ProfilePage() {
   return (
     <RequireSession>
-      <DashboardContent />
+      <ProfileContent />
     </RequireSession>
   );
 }

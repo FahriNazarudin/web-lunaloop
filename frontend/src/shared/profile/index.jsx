@@ -1,14 +1,13 @@
 import { useId } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
 import { LogOut, PackageOpen, UserRound } from "lucide-react";
 import { authRequested } from "../../store/auth/actions";
-import { useAuthRequest, useSession } from "../../hooks/use-session";
 import { routes } from "../../utils/routes";
 
-export default function DashboardContent() {
-  const { user } = useSession();
-  const request = useAuthRequest();
+export default function ProfileContent() {
+  const user = useSelector((state) => state.auth.session.user);
+  const request = useSelector((state) => state.auth.request);
   const dispatch = useDispatch();
   const id = useId();
   const error = request.id === id && request.error;
@@ -22,7 +21,7 @@ export default function DashboardContent() {
     <section className="shell content-page">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">Dashboard</span>
+          <span className="eyebrow">Profil</span>
           <h1>Halo, {user.name}.</h1>
         </div>
         <button
@@ -39,7 +38,7 @@ export default function DashboardContent() {
           {error}
         </p>
       ) : null}
-      <div className="dashboard-grid">
+      <div className="profile-grid">
         <div className="panel">
           <UserRound size={25} aria-hidden="true" />
           <h2>Profil akun</h2>

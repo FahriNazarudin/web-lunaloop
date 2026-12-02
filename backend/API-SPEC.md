@@ -45,7 +45,7 @@ Base URL lokal: `http://localhost:4000`
 - createdAt: datetime, default waktu pembuatan
 ```
 
-### Session
+### RefreshToken
 
 ```md
 - tokenHash: string, primary key
@@ -63,20 +63,21 @@ Base URL lokal: `http://localhost:4000`
 
 ## Relationship
 
-- **User → Session (one-to-many)**. Satu pengguna dapat memiliki beberapa sesi.
+- **User → RefreshToken (one-to-many)**. Satu pengguna dapat memiliki beberapa refresh token.
 - **User → PasswordReset (one-to-one)**. Satu pengguna dapat memiliki paling banyak satu token reset.
 - **Category → Product (one-to-many)**. Relasi opsional untuk data produk lama.
 - **User, Product, Category → CartItem (one-to-many)**. Satu item per kombinasi pengguna, produk, dan kategori pilihan. Penghapusan salah satu data yang dirujuk ikut menghapus item keranjang yang terkait.
 
 ## Endpoints
 
-API mengirim UUID sebagai string JSON. Gunakan UUID dari respons katalog untuk tautan produk baru. Tautan lama produk demo dengan `mug`, `lamp`, `vase`, atau `cushion` tetap bisa dibuka, termasuk tautan gambar.
+API mengirim UUID sebagai string JSON. Gunakan UUID dari respons katalog untuk tautan detail dan gambar produk.
 
 Endpoint publik
 
 - `POST /api/auth/register`
 - `POST /api/auth/login`
-- `POST /api/auth/logout` (cookie opsional)
+- `POST /api/auth/refresh` (memerlukan cookie refresh)
+- `POST /api/auth/logout` (cookie refresh opsional)
 - `POST /api/auth/forgot-password`
 - `POST /api/auth/reset-password`
 - `GET /api/categories`
@@ -99,7 +100,9 @@ Endpoint dengan autentikasi dan otorisasi admin
 
 ## Authentication
 
-Login dan pendaftaran mengirim header `Set-Cookie` berisi cookie `lunaloop_session`. Klien mengirim kembali cookie itu pada endpoint yang memerlukan sesi. Cookie berlaku 7 hari dengan atribut `HttpOnly`, `SameSite=Lax`, dan `Path=/api`, serta `Secure` di produksi.
+Login dan pendaftaran mengembalikan JWT access token dengan masa berlaku 15 menit serta cookie `lunaloop_refresh` yang berlaku 7 hari. Cookie memakai atribut `HttpOnly`, `SameSite=Lax`, dan `Path=/api/auth`, serta `Secure` di produksi. Frontend menyimpan access token di `localStorage` dan mengirimkannya sebagai `Authorization: Bearer <accessToken>` pada endpoint yang dilindungi.
+
+Panggil `POST /api/auth/refresh` dengan cookie refresh untuk memperoleh access token baru. Logout membatalkan refresh token di perangkat tersebut. Reset kata sandi membatalkan semua refresh token akun. Access token yang sudah diterbitkan berlaku sampai waktu kedaluwarsanya.
 
 ## 1. POST /api/auth/register
 
@@ -122,14 +125,18 @@ Nama maksimal 100 karakter setelah spasi tepi dipangkas. Email harus valid dan u
 
 Response (201 - Created)
 
-- headers: `Set-Cookie` berisi cookie sesi baru dan `Cache-Control: no-store`
+- headers: `Set-Cookie` berisi cookie refresh baru dan `Cache-Control: no-store`
 
 ```json
 {
-  "id": "786f0e2e-0a9e-4dbb-8a97-28a1b71ac983",
-  "name": "Ayu Pratama",
-  "email": "ayu@example.com",
-  "role": "user"
+  "user": {
+    "id": "786f0e2e-0a9e-4dbb-8a97-28a1b71ac983",
+    "name": "Ayu Pratama",
+    "email": "ayu@example.com",
+    "role": "user"
+  },
+  "accessToken": "<JWT>",
+  "expiresIn": 900
 }
 ```
 
@@ -165,14 +172,18 @@ Request
 
 Response (200 - OK)
 
-- headers: `Set-Cookie` berisi cookie sesi baru dan `Cache-Control: no-store`
+- headers: `Set-Cookie` berisi cookie refresh baru dan `Cache-Control: no-store`
 
 ```json
 {
-  "id": "786f0e2e-0a9e-4dbb-8a97-28a1b71ac983",
-  "name": "Ayu Pratama",
-  "email": "ayu@example.com",
-  "role": "user"
+  "user": {
+    "id": "786f0e2e-0a9e-4dbb-8a97-28a1b71ac983",
+    "name": "Ayu Pratama",
+    "email": "ayu@example.com",
+    "role": "user"
+  },
+  "accessToken": "<JWT>",
+  "expiresIn": 900
 }
 ```
 
@@ -196,7 +207,7 @@ Response (401 - Unauthorized)
 
 ## 3. GET /api/auth/me
 
-Mengambil profil dari sesi aktif.
+Mengambil profil pengguna dari access token.
 
 Request
 
@@ -204,7 +215,7 @@ Request
 
 ```json
 {
-  "Cookie": "lunaloop_session=<nilai-cookie>"
+  "Authorization": "Bearer <accessToken>"
 }
 ```
 
@@ -225,7 +236,7 @@ Lihat [Global Error](#global-error) untuk respons sesi tidak valid.
 
 ## 4. POST /api/auth/logout
 
-Membatalkan sesi yang terkait dengan cookie yang dikirim.
+Membatalkan refresh token yang terkait dengan cookie dan membersihkan cookie browser.
 
 Request
 
@@ -233,14 +244,18 @@ Request
 
 ```json
 {
-  "Cookie": "lunaloop_session=<nilai-cookie>"
+  "Cookie": "lunaloop_refresh=<nilai-cookie>"
 }
 ```
 
 Response (204 - No Content)
 
-- headers: `Set-Cookie` untuk menghapus cookie sesi dan `Cache-Control: no-store`
+- headers: `Set-Cookie` untuk menghapus cookie refresh dan `Cache-Control: no-store`
 - body kosong
+
+## POST /api/auth/refresh
+
+Kirim cookie `lunaloop_refresh` tanpa body. Respons `200` berisi `user`, `accessToken`, dan `expiresIn` dengan format yang sama seperti login. Respons `401` meminta pengguna masuk kembali jika refresh token hilang, tidak valid, atau kedaluwarsa.
 
 ## 5. POST /api/auth/forgot-password
 
@@ -295,7 +310,7 @@ Ambil `token` dari parameter tautan reset. Nilainya terdiri dari 64 digit heksad
 
 Response (200 - OK)
 
-- headers: `Set-Cookie` untuk menghapus cookie sesi dan `Cache-Control: no-store`
+- headers: `Set-Cookie` untuk menghapus cookie refresh dan `Cache-Control: no-store`
 
 ```json
 {
@@ -457,7 +472,7 @@ Request
 
 ```json
 {
-  "Cookie": "lunaloop_session=<nilai-cookie-admin>",
+  "Authorization": "Bearer <accessToken-admin>",
   "Content-Type": "multipart/form-data; boundary=<boundary>"
 }
 ```
@@ -531,7 +546,7 @@ Lihat [Global Error](#global-error) untuk respons sesi tidak valid.
 
 ## 11. CRUD /api/carts
 
-Semua endpoint keranjang memerlukan cookie sesi. Server mengambil pemilik keranjang dari sesi dan membaca nama serta harga dari data produk.
+Semua endpoint keranjang memerlukan access token. Server mengambil pemilik keranjang dari token dan membaca nama serta harga dari data produk.
 
 | Method | Path | Body JSON | Respons |
 | ------ | ---- | --------- | ------- |

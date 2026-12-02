@@ -13,7 +13,7 @@ export const routes = {
     detail: "/products/:id",
   },
   cart: "/cart",
-  dashboard: "/dashboard",
+  profile: "/profile",
   admin: {
     index: "/admin",
     addProduct: "/admin/products/new",

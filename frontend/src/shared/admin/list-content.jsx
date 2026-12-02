@@ -6,20 +6,19 @@ import { ProductGrid } from "../../shared/product/product-grid";
 import { getProduct } from "../../store/product/actions";
 import { routes } from "../../utils/routes";
 
-const pageSize = 8;
 const searchDelay = 350;
 
 export default function AdminListContent() {
   const dispatch = useDispatch();
   const { productList, isLoading, error } = useSelector(
-    (state) => state.product,
+    (state) => state.product
   );
   const { products = [], hasMore = false } = productList ?? {};
   const loading = isLoading || Array.isArray(productList);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({
     page: 1,
-    page_size: pageSize,
+    page_size: 10,
     keyword: "",
   });
   const keyword = search.trim();
@@ -49,9 +48,6 @@ export default function AdminListContent() {
           <h1>Kelola produk</h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link className="button button-outline" to={routes.dashboard}>
-            Profil akun
-          </Link>
           <Link className="button" to={routes.admin.addProduct}>
             Tambah produk
           </Link>

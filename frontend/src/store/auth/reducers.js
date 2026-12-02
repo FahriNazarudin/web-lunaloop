@@ -2,6 +2,7 @@ import {
   API_AUTH_RESPONSE_ERROR,
   API_AUTH_RESPONSE_SUCCESS,
   CHECK_SESSION,
+  REFRESH_AUTH,
   SUBMIT_AUTH,
 } from "./actionType";
 
@@ -33,8 +34,14 @@ export default function authReducer(state = initialState, action) {
             ...state,
             session: { user: data, loading: false, error: "" },
           };
+        case REFRESH_AUTH:
+          if (!state.session.user) return state;
+          return {
+            ...state,
+            session: { user: data, loading: false, error: "" },
+          };
         case SUBMIT_AUTH: {
-          const { mode, response } = data;
+          const { mode, response, user } = data;
           const request = {
             ...state.request,
             pending: false,
@@ -42,8 +49,6 @@ export default function authReducer(state = initialState, action) {
           };
           if (mode === "forgot-password") return { ...state, request };
 
-          const user =
-            mode === "login" || mode === "register" ? response : null;
           return {
             ...state,
             request,

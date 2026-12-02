@@ -1,4 +1,9 @@
-import { createBrowserRouter, RouterProvider, useLocation } from "react-router";
+import {
+  createBrowserRouter,
+  replace,
+  RouterProvider,
+  useLocation,
+} from "react-router";
 import { Provider } from "react-redux";
 import StorefrontLayout from "./components/layout/storefront-layout";
 import Home, { loadHome } from "./pages/home";
@@ -72,8 +77,13 @@ const router = createBrowserRouter([
         HydrateFallback: InitialPage,
       },
       {
-        path: routes.dashboard,
-        lazy: lazyPage(() => import("./pages/dashboard")),
+        path: routes.profile,
+        lazy: lazyPage(() => import("./pages/profile")),
+        HydrateFallback: InitialPage,
+      },
+      {
+        path: "/dashboard",
+        loader: () => replace(routes.profile),
         HydrateFallback: InitialPage,
       },
       {

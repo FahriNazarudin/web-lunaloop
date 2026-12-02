@@ -12,18 +12,18 @@ enum Role {
 }
 
 model User {
-  id        String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name      String         @db.VarChar(100)
-  email     String         @unique @db.VarChar(254)
-  password  String
-  role      Role           @default(user)
-  createdAt DateTime       @default(now())
-  sessions  Session[]
-  reset     PasswordReset?
-  cartItems CartItem[]
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String         @db.VarChar(100)
+  email         String         @unique @db.VarChar(254)
+  password      String
+  role          Role           @default(user)
+  createdAt     DateTime       @default(now())
+  refreshTokens RefreshToken[]
+  reset         PasswordReset?
+  cartItems     CartItem[]
 }
 
-model Session {
+model RefreshToken {
   tokenHash String   @id
   userId    String   @db.Uuid
   expiresAt DateTime

@@ -15,7 +15,8 @@ test(
     process.env.DATABASE_URL = testDatabaseUrl;
     const { createApp } = await import("../src/server.js");
     const { prisma } = await import("../src/config.js");
-    const { cookieName, hashToken } = await import("../helpers/session.js");
+    process.env.JWT_SECRET = randomBytes(32).toString("hex");
+    const { signAccessToken } = await import("../helpers/jwt.js");
     const server = createApp().listen(0, "127.0.0.1");
     const userIds = [];
     const categoryIds = [];
@@ -35,8 +36,7 @@ test(
     });
     await once(server, "listening");
 
-    async function createSession() {
-      const token = randomBytes(32).toString("hex");
+    async function createAccessToken() {
       const { id } = await prisma.user.create({
         data: {
           name: "Cart test",
@@ -46,19 +46,12 @@ test(
         select: { id: true },
       });
       userIds.push(id);
-      await prisma.session.create({
-        data: {
-          userId: id,
-          tokenHash: hashToken(token),
-          expiresAt: new Date(Date.now() + 60_000),
-        },
-      });
-      return `${cookieName}=${token}`;
+      return signAccessToken(id);
     }
 
-    async function request(method, path, cookie, body) {
+    async function request(method, path, token, body) {
       const headers = {};
-      if (cookie) headers.Cookie = cookie;
+      if (token) headers.Authorization = `Bearer ${token}`;
       if (body) headers["Content-Type"] = "application/json";
       const response = await fetch(
         `http://127.0.0.1:${server.address().port}/api/carts${path}`,
@@ -74,8 +67,8 @@ test(
       };
     }
 
-    const owner = await createSession();
-    const otherUser = await createSession();
+    const owner = await createAccessToken();
+    const otherUser = await createAccessToken();
     const product = await prisma.product.create({
       data: {
         name: "Cart test product",

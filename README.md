@@ -45,23 +45,23 @@ Buka [LunaLoop di localhost](http://localhost:5173). Proxy `/api` Vite mengikuti
 
 ## Struktur backend
 
-- `helpers/` berisi fungsi bcrypt, JWT, sesi, dan validasi email.
+- `helpers/` berisi fungsi bcrypt, JWT, refresh token, dan validasi email.
 - `middlewares/` menangani autentikasi, akses admin, unggahan, dan error.
 - `controllers/` menangani akun, produk, dan keranjang. `routes/` menghubungkan controller dan middleware ke endpoint Express.
 
-JWT disimpan dalam cookie HttpOnly. Sesi dicatat di PostgreSQL sehingga logout dan penggantian kata sandi bisa membatalkan sesi.
+Access token JWT berlaku 15 menit dan disimpan di `localStorage`. Frontend memperbaruinya otomatis dengan cookie refresh HttpOnly yang berlaku 7 hari. Hash refresh token tersimpan di PostgreSQL agar logout dan penggantian kata sandi bisa membatalkan akses refresh.
 
 Baca [API Spec LunaLoop](backend/API-SPEC.md) untuk contoh request dan response setiap endpoint. [Draf OpenAPI](backend/openapi.yaml) dapat diimpor ke Postman.
 
 ## Struktur frontend
 
 - `src/main.jsx` memulai React. `src/App.jsx` mendaftarkan rute.
-- `src/pages/` berisi halaman autentikasi, beranda, dashboard, dan produk, termasuk formulir admin.
+- `src/pages/` berisi halaman autentikasi, beranda, profil, dan produk, termasuk formulir admin.
 - `src/components/layout/` berisi layout situs dan pemeriksaan akses halaman.
 - `src/shared/` berisi formulir akun dan tampilan katalog yang dipakai ulang.
 - `src/api-backend/` mengelompokkan permintaan API akun, produk, dan keranjang melalui satu instance Axios.
 - `src/store/auth/` berisi reducer dan saga untuk sesi, login, pendaftaran, logout, dan reset kata sandi. Komponen membaca statusnya dengan React Redux.
-- `src/store/cart/` berisi action, saga, dan reducer untuk memuat dan mengubah keranjang. Keranjang akun tersimpan di PostgreSQL. Keranjang pengunjung tersimpan di browser dan terpisah dari keranjang akun.
+- `src/store/cart/` berisi action, saga, dan reducer untuk memuat dan mengubah keranjang akun melalui API. Pengunjung perlu masuk untuk menambahkan produk.
 - `src/schemas/` berisi validasi Zod untuk formulir akun dan produk. `src/utils/` berisi pemformatan harga.
 - `src/index.css` menggunakan Tailwind melalui PostCSS. Ikon menggunakan Lucide React.
 
@@ -74,7 +74,7 @@ Baca [API Spec LunaLoop](backend/API-SPEC.md) untuk contoh request dan response 
 | `/cart`                                  | Lihat keranjang, ubah jumlah, atau hapus item                                               |
 | `/login` dan `/register`                 | Masuk dan daftar                                                                           |
 | `/forgot-password` dan `/reset-password` | Meminta tautan dan mengganti kata sandi                                                    |
-| `/dashboard`                             | Profil pengguna atau admin dan tombol keluar                                               |
+| `/profile`                               | Profil pengguna atau admin dan tombol keluar                                               |
 | `/admin`                                 | Daftar produk admin dengan pencarian otomatis dan pagination                               |
 | `/admin/products/new`                    | Menerbitkan produk dengan nama, harga, deskripsi, dan foto JPG, PNG, atau WebP hingga 5 MB |
 

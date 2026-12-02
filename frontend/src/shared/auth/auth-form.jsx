@@ -1,11 +1,10 @@
 import { useId, useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import PasswordInput from "../../components/common/password-input";
 import AuthLayout from "../../components/layout/auth-layout";
-import { Link, Navigate, useSearchParams } from "react-router";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router";
 import { authSchemas, resetTokenSchema } from "../../schemas/auth-schema";
 import { authRequested } from "../../store/auth/actions";
-import { useAuthRequest, useSession } from "../../hooks/use-session";
 import { routes } from "../../utils/routes";
 
 const screens = {
@@ -32,27 +31,26 @@ const screens = {
   },
 };
 
-export default function AuthForm({ mode }) {
+export default function AuthForm({ mode, inDialog = false }) {
   const screen = screens[mode];
   const login = mode === "login";
   const register = mode === "register";
   const reset = mode === "reset-password";
+  const { state } = useLocation();
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";
-  const { user } = useSession();
-  const request = useAuthRequest();
+  const user = useSelector((store) => store.auth.session.user);
+  const request = useSelector((store) => store.auth.request);
   const dispatch = useDispatch();
   const id = useId();
   const [validationError, setValidationError] = useState("");
   const error = validationError || (request.id === id && request.error);
   const message = request.id === id && request.message;
 
-  if (user && (login || register)) {
+  if (!inDialog && user && (login || register)) {
+    const goToAdmin = user.role === "admin" && state?.from !== routes.profile;
     return (
-      <Navigate
-        to={user.role === "admin" ? routes.admin.index : routes.dashboard}
-        replace
-      />
+      <Navigate to={goToAdmin ? routes.admin.index : routes.profile} replace />
     );
   }
 
@@ -72,8 +70,8 @@ export default function AuthForm({ mode }) {
   }
 
   const invalidLink = reset && !resetTokenSchema.safeParse(token).success;
-  return (
-    <AuthLayout title={screen.title} description={screen.description}>
+  const content = (
+    <>
       {invalidLink ? (
         <>
           <p className="message message-error" role="alert">
@@ -120,6 +118,7 @@ export default function AuthForm({ mode }) {
                 name="email"
                 placeholder="nama@email.com"
                 required
+                autoFocus={inDialog}
                 maxLength={254}
               />
             </label>
@@ -185,6 +184,13 @@ export default function AuthForm({ mode }) {
           )}
         </p>
       )}
+    </>
+  );
+
+  if (inDialog) return content;
+  return (
+    <AuthLayout title={screen.title} description={screen.description}>
+      {content}
     </AuthLayout>
   );
 }

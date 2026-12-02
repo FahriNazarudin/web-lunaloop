@@ -1,9 +1,9 @@
 import { Navigate, useLocation } from "react-router";
-import { useSession } from "../../hooks/use-session";
+import { useSelector } from "react-redux";
 import { routes } from "../../utils/routes";
 
 export default function RequireSession({ children, admin = false }) {
-  const { user, loading, error } = useSession();
+  const { user, loading, error } = useSelector((state) => state.auth.session);
   const { pathname } = useLocation();
   if (loading)
     return (
@@ -30,6 +30,6 @@ export default function RequireSession({ children, admin = false }) {
       <Navigate to={routes.auth.login} state={{ from: pathname }} replace />
     );
   if (admin && user.role !== "admin")
-    return <Navigate to={routes.dashboard} replace />;
+    return <Navigate to={routes.profile} replace />;
   return children;
 }

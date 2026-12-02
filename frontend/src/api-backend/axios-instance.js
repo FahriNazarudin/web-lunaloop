@@ -1,4 +1,10 @@
 import axios from "axios";
+import {
+  accessTokenTimeLeft,
+  getAccessToken,
+  removeAccessToken,
+  saveAccessToken,
+} from "./access-token";
 
 const instance = axios.create({
   baseURL: "/api",
@@ -17,6 +23,45 @@ const instance = axios.create({
 });
 
 const unavailable = "Layanan sedang tidak tersedia. Coba lagi sebentar.";
+let pendingRefresh;
+
+export function replaceAccessToken(credentials) {
+  pendingRefresh = undefined;
+  if (credentials) saveAccessToken(credentials);
+  else removeAccessToken();
+}
+
+export function refreshAccessToken() {
+  if (pendingRefresh) return pendingRefresh;
+  const request = instance
+    .post("/auth/refresh")
+    .then((credentials) => {
+      if (pendingRefresh !== request) throw new axios.CanceledError();
+      saveAccessToken(credentials);
+      return credentials;
+    })
+    .catch((error) => {
+      if (pendingRefresh !== request) throw new axios.CanceledError();
+      if (error.status === 401) removeAccessToken();
+      throw error;
+    })
+    .finally(() => {
+      if (pendingRefresh === request) pendingRefresh = undefined;
+    });
+  pendingRefresh = request;
+  return request;
+}
+
+instance.interceptors.request.use(async (config) => {
+  if (!config.requiresAuth) return config;
+  const stored = getAccessToken();
+  const token =
+    stored && accessTokenTimeLeft() > 5000
+      ? stored
+      : (await refreshAccessToken()).accessToken;
+  config.headers.set("Authorization", `Bearer ${token}`);
+  return config;
+});
 
 instance.interceptors.response.use(
   ({ data, status }) => {
@@ -26,12 +71,11 @@ instance.interceptors.response.use(
   },
   (error) => {
     if (axios.isCancel(error)) throw error;
-    throw Object.assign(
-      new Error(error.response?.data?.message || unavailable),
-      {
-        status: error.response?.status,
-      },
-    );
+    const { response } = error;
+    if (!response && error.status) throw error;
+    throw Object.assign(new Error(response?.data?.message || unavailable), {
+      status: response?.status,
+    });
   },
 );
 

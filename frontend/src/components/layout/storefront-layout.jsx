@@ -1,7 +1,6 @@
 import { Link, NavLink, Outlet, useNavigation } from "react-router";
 import { MoonStar, ShoppingCart, UserRound } from "lucide-react";
 import { useSelector } from "react-redux";
-import { useSession } from "../../hooks/use-session";
 import { routes } from "../../utils/routes";
 
 function Brand() {
@@ -16,7 +15,7 @@ function Brand() {
 }
 
 function Header() {
-  const { user } = useSession();
+  const user = useSelector((state) => state.auth.session.user);
   const admin = user?.role === "admin";
   const hasItems = useSelector((state) => state.cart.items.length > 0);
   return (
@@ -48,12 +47,12 @@ function Header() {
                 admin
                   ? routes.admin.index
                   : user
-                    ? routes.dashboard
+                    ? routes.profile
                     : routes.auth.login
               }
             >
               <UserRound aria-hidden="true" size={17} strokeWidth={1.6} />
-              <span>{admin ? "Admin" : user ? "Dashboard" : "Masuk"}</span>
+              <span>{admin ? "Admin" : user ? "Profil" : "Masuk"}</span>
             </Link>
           </div>
         </div>

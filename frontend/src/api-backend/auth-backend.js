@@ -1,9 +1,20 @@
-import axiosInstance from "./axios-instance";
+import axiosInstance, { replaceAccessToken } from "./axios-instance";
 
 const authAPI = {
-  getSession: (signal) => axiosInstance.get("/auth/me", { signal }),
-  submitAuth: (mode, body) => axiosInstance.post(`/auth/${mode}`, body),
-  logoutSession: () => axiosInstance.post("/auth/logout"),
+  getCurrentUser: () => axiosInstance.get("/auth/me", { requiresAuth: true }),
+  async submitAuth(mode, body) {
+    const response = await axiosInstance.post(`/auth/${mode}`, body);
+    if (mode === "login" || mode === "register") {
+      replaceAccessToken(response);
+      return;
+    }
+    if (mode === "reset-password") replaceAccessToken(null);
+    return response;
+  },
+  async logoutSession() {
+    await axiosInstance.post("/auth/logout");
+    replaceAccessToken(null);
+  },
 };
 
 export default authAPI;

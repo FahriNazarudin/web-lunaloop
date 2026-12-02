@@ -5,18 +5,28 @@ import {
   validPassword,
 } from "../helpers/bcrypt.js";
 import { normalizeEmail, validEmail } from "../helpers/email.js";
+import { accessTokenLifetime, signAccessToken } from "../helpers/jwt.js";
 import {
-  cookieName,
-  cookieOptions,
-  createSession,
+  createRefreshToken,
   hashToken,
   publicUser,
-  setSessionCookie,
-} from "../helpers/session.js";
+  refreshCookieName,
+  refreshCookieOptions,
+  refreshTokenHash,
+  setRefreshCookie,
+} from "../helpers/refresh-token.js";
 import { prisma } from "../src/config.js";
 
 const resetLifetime = 30 * 60 * 1000;
 const fallbackHash = await hashPassword(randomBytes(24).toString("hex"));
+
+function accessCredentials(user) {
+  return {
+    user,
+    accessToken: signAccessToken(user.id),
+    expiresIn: accessTokenLifetime,
+  };
+}
 
 export async function register(req, res) {
   const { name, email, password } = req.body ?? {};
@@ -41,10 +51,10 @@ export async function register(req, res) {
         data: { name: fullName, email: address, password: hashedPassword },
         select: publicUser,
       });
-      return { user, value: await createSession(tx, user.id) };
+      return { user, value: await createRefreshToken(tx, user.id) };
     });
-    setSessionCookie(res, value);
-    res.status(201).json(user);
+    setRefreshCookie(res, value);
+    res.status(201).json(accessCredentials(user));
   } catch (err) {
     if (err.code !== "P2002") throw err;
     res.status(409).json({ message: "Email ini sudah terdaftar." });
@@ -70,7 +80,7 @@ export async function login(req, res) {
   });
   const matches = await comparePassword(
     password,
-    record?.password ?? fallbackHash
+    record?.password ?? fallbackHash,
   );
   if (!record || !matches) {
     return res.status(401).json({ message: "Email atau kata sandi keliru." });
@@ -78,26 +88,40 @@ export async function login(req, res) {
 
   const { password: storedPassword, ...user } = record;
   const value = await prisma.$transaction(async (tx) => {
-    // Serialize session creation with password resets on the same user row.
+    // Serialize refresh token creation with password resets on the user row.
     const [latest] =
       await tx.$queryRaw`SELECT "password" FROM "User" WHERE "id" = ${user.id}::uuid FOR UPDATE`;
     return latest?.password === storedPassword
-      ? createSession(tx, user.id)
+      ? createRefreshToken(tx, user.id)
       : null;
   });
   if (!value)
     return res.status(401).json({ message: "Email atau kata sandi keliru." });
 
-  setSessionCookie(res, value);
-  res.json(user);
+  setRefreshCookie(res, value);
+  res.json(accessCredentials(user));
+}
+
+export async function refresh(req, res) {
+  const tokenHash = refreshTokenHash(req.cookies[refreshCookieName]);
+  const token = tokenHash
+    ? await prisma.refreshToken.findUnique({
+        where: { tokenHash, expiresAt: { gt: new Date() } },
+        select: { user: { select: publicUser } },
+      })
+    : null;
+  if (!token) {
+    return res.status(401).json({ message: "Silakan masuk kembali." });
+  }
+  res.json(accessCredentials(token.user));
 }
 
 export async function logout(req, res) {
-  const value = req.cookies[cookieName];
-  if (typeof value === "string") {
-    await prisma.session.deleteMany({ where: { tokenHash: hashToken(value) } });
+  const tokenHash = refreshTokenHash(req.cookies[refreshCookieName]);
+  if (tokenHash) {
+    await prisma.refreshToken.deleteMany({ where: { tokenHash } });
   }
-  res.clearCookie(cookieName, cookieOptions).sendStatus(204);
+  res.clearCookie(refreshCookieName, refreshCookieOptions).sendStatus(204);
 }
 
 export function forgotPassword(sendResetEmail) {
@@ -122,7 +146,7 @@ export function forgotPassword(sendResetEmail) {
         create: { ...data, userId: user.id },
       });
       sendResetEmail(email, value).catch((err) =>
-        console.error("Pengiriman email reset gagal:", err.message)
+        console.error("Pengiriman email reset gagal:", err.message),
       );
     }
     res.json({
@@ -163,7 +187,7 @@ export async function resetPassword(req, res) {
       where: { id: reset.userId },
       data: { password: hashedPassword },
     });
-    await tx.session.deleteMany({ where: { userId: reset.userId } });
+    await tx.refreshToken.deleteMany({ where: { userId: reset.userId } });
     return true;
   });
 
@@ -171,7 +195,7 @@ export async function resetPassword(req, res) {
     return res
       .status(400)
       .json({ message: "Tautan sudah kedaluwarsa atau telah digunakan." });
-  res.clearCookie(cookieName, cookieOptions);
+  res.clearCookie(refreshCookieName, refreshCookieOptions);
   res.json({ message: "Kata sandi berhasil diganti. Silakan masuk kembali." });
 }
 

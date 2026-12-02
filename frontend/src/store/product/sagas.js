@@ -1,11 +1,4 @@
-import {
-  all,
-  call,
-  put,
-  spawn,
-  takeEvery,
-  takeLatest,
-} from "redux-saga/effects";
+import { all, call, put, spawn, takeEvery } from "redux-saga/effects";
 import productAPI from "../../api-backend/product-backend";
 import { apiProductResponseError, apiProductResponseSuccess } from "./actions";
 import {
@@ -16,33 +9,27 @@ import {
   UPDATE_PRODUCT,
 } from "./actionType";
 
-function* getProductList({ type, payload: { filter } }) {
+function* readProduct(requests, { type, payload }) {
+  requests.get(type)?.abort();
   const controller = new AbortController();
-  try {
-    const data = yield call(
-      productAPI.getProductList,
-      filter,
-      controller.signal
-    );
-    yield put(apiProductResponseSuccess(type, data));
-  } catch (error) {
-    yield put(apiProductResponseError(type, error.message));
-  } finally {
-    controller.abort();
-  }
-}
+  requests.set(type, controller);
 
-function* getProductById({ type, payload: { id, onError } }) {
-  const controller = new AbortController();
+  const { signal } = controller;
+  const { filter, id, onError } = payload;
   try {
-    const data = yield call(productAPI.getProductById, id, controller.signal);
-    yield put(apiProductResponseSuccess(type, data));
+    const data =
+      type === GET_PRODUCT
+        ? yield call(productAPI.getProductList, filter, signal)
+        : yield call(productAPI.getProductById, id, signal);
+    if (!signal.aborted) yield put(apiProductResponseSuccess(type, data));
   } catch (error) {
+    if (signal.aborted) return;
     yield put(apiProductResponseError(type, error.message));
     if (typeof onError === "function") {
       yield spawn(onError, error);
     }
   } finally {
+    if (requests.get(type) === controller) requests.delete(type);
     controller.abort();
   }
 }
@@ -77,15 +64,15 @@ function* saveProduct(request, { type, payload }) {
 }
 
 export function* watchProduct() {
+  const requests = new Map();
   yield all([
-    takeLatest(GET_PRODUCT, getProductList),
-    takeLatest(GET_PRODUCT_BY_ID, getProductById),
+    takeEvery([GET_PRODUCT, GET_PRODUCT_BY_ID], readProduct, requests),
     takeEvery(ADD_PRODUCT, saveProduct, createProduct),
     takeEvery(UPDATE_PRODUCT, saveProduct, ({ data }) =>
-      productAPI.updateProduct(data.id, data)
+      productAPI.updateProduct(data.id, data),
     ),
     takeEvery(DELETE_PRODUCT, saveProduct, ({ data, id }) =>
-      productAPI.deleteProduct(id ?? data?.id)
+      productAPI.deleteProduct(id ?? data?.id),
     ),
   ]);
 }

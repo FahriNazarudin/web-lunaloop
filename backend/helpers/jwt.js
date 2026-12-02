@@ -1,4 +1,7 @@
+import { randomUUID } from "node:crypto";
 import jwt from "jsonwebtoken";
+
+export const accessTokenLifetime = 15 * 60;
 
 export function jwtSecret() {
   const secret = process.env.JWT_SECRET;
@@ -10,22 +13,24 @@ export function jwtSecret() {
   return secret;
 }
 
-export function signToken(userId, sessionId, expiresIn) {
+export function signAccessToken(userId) {
   return jwt.sign({}, jwtSecret(), {
     algorithm: "HS256",
     issuer: "lunaloop",
+    audience: "lunaloop-api",
     subject: userId,
-    jwtid: sessionId,
-    expiresIn,
+    jwtid: randomUUID(),
+    expiresIn: accessTokenLifetime,
   });
 }
 
-export function verifyToken(token) {
+export function verifyAccessToken(token) {
   const secret = jwtSecret();
   try {
     return jwt.verify(token, secret, {
       algorithms: ["HS256"],
       issuer: "lunaloop",
+      audience: "lunaloop-api",
     });
   } catch (error) {
     if (error instanceof jwt.JsonWebTokenError) return null;

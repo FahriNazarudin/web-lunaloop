@@ -1,26 +1,18 @@
 import { prisma } from "../src/config.js";
-import { verifyToken } from "../helpers/jwt.js";
-import { cookieName, hashToken, publicUser } from "../helpers/session.js";
+import { verifyAccessToken } from "../helpers/jwt.js";
+import { publicUser } from "../helpers/refresh-token.js";
 
 export async function authentication(req, res, next) {
-  const value = req.cookies[cookieName];
-  if (typeof value === "string") {
-    // Existing opaque sessions stay valid until their database expiry.
-    const legacy = /^[0-9a-f]{64}$/.test(value);
-    const claims = legacy ? null : verifyToken(value);
-    if (legacy || typeof claims?.sub === "string") {
-      const session = await prisma.session.findUnique({
-        where: {
-          tokenHash: hashToken(value),
-          expiresAt: { gt: new Date() },
-          userId: claims?.sub,
-        },
-        select: { user: { select: publicUser } },
-      });
-      if (session) {
-        req.user = session.user;
-        return next();
-      }
+  const token = req.get("Authorization")?.match(/^Bearer (\S+)$/i)?.[1];
+  const claims = token ? verifyAccessToken(token) : null;
+  if (typeof claims?.sub === "string") {
+    const user = await prisma.user.findUnique({
+      where: { id: claims.sub },
+      select: publicUser,
+    });
+    if (user) {
+      req.user = user;
+      return next();
     }
   }
   res.status(401).json({ message: "Silakan masuk terlebih dahulu." });
