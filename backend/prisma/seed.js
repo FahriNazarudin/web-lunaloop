@@ -88,14 +88,9 @@ try {
   const resetProducts = process.argv.includes("--reset-products");
   if (!resetProducts) await seedAccounts();
 
-  const category = await prisma.category.findUniqueOrThrow({
-    where: { name: "Non-Thermal" },
-    select: { id: true },
-  });
   const rows = await Promise.all(
     items.map(async ([imageName, name, price, description], index) => ({
       id: demoProductIds.get(imageName),
-      categoryId: category.id,
       name,
       price,
       description,

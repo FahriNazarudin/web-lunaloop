@@ -1,17 +1,13 @@
-import { Prisma } from "@prisma/client";
 import sharp from "sharp";
 import { demoProductIds } from "../helpers/demo-product-ids.js";
 import { prisma } from "../src/config.js";
 
-const categoryFields = { id: true, name: true };
-const invalidCategory = { message: "Pilih kategori produk yang valid." };
 const productFields = {
   id: true,
   name: true,
   price: true,
   description: true,
   createdAt: true,
-  category: { select: categoryFields },
 };
 
 const uuidPattern =
@@ -23,7 +19,7 @@ function resolveProductId(value) {
 
 export async function listCategories(_req, res) {
   const categories = await prisma.category.findMany({
-    select: categoryFields,
+    select: { id: true, name: true },
     orderBy: { name: "asc" },
   });
   res.json({ categories });
@@ -37,21 +33,11 @@ export async function listProducts(req, res) {
     return res.status(400).json({ message: "Nomor halaman tidak valid." });
   }
 
-  const { categoryId } = req.query;
-  if (
-    categoryId !== undefined &&
-    categoryId !== "" &&
-    (typeof categoryId !== "string" || !uuidPattern.test(categoryId))
-  ) {
-    return res.status(400).json(invalidCategory);
-  }
-
   const pageSize = 12;
   const rows = await prisma.product.findMany({
-    where: {
-      categoryId: categoryId || undefined,
-      name: query ? { contains: query, mode: "insensitive" } : undefined,
-    },
+    where: query
+      ? { name: { contains: query, mode: "insensitive" } }
+      : undefined,
     select: productFields,
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     skip: (page - 1) * pageSize,
@@ -90,7 +76,7 @@ export async function productDetail(req, res) {
 }
 
 export async function createProduct(req, res) {
-  const { name, price, description, categoryId } = req.body ?? {};
+  const { name, price, description } = req.body ?? {};
   const title = typeof name === "string" ? name.trim() : "";
   const details = typeof description === "string" ? description.trim() : "";
   const amount =
@@ -108,10 +94,6 @@ export async function createProduct(req, res) {
     return res.status(400).json({
       message: "Isi nama, harga rupiah, deskripsi, dan gambar produk.",
     });
-  }
-
-  if (typeof categoryId !== "string" || !uuidPattern.test(categoryId)) {
-    return res.status(400).json(invalidCategory);
   }
 
   let image;
@@ -137,25 +119,9 @@ export async function createProduct(req, res) {
     });
   }
 
-  try {
-    const product = await prisma.product.create({
-      data: {
-        name: title,
-        price: amount,
-        description: details,
-        image,
-        category: { connect: { id: categoryId } },
-      },
-      select: productFields,
-    });
-    res.status(201).json(product);
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2025"
-    ) {
-      return res.status(400).json(invalidCategory);
-    }
-    throw error;
-  }
+  const product = await prisma.product.create({
+    data: { name: title, price: amount, description: details, image },
+    select: productFields,
+  });
+  res.status(201).json(product);
 }

@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigation } from "react-router";
-import { MoonStar, UserRound } from "lucide-react";
+import { MoonStar, ShoppingCart, UserRound } from "lucide-react";
+import { useSelector } from "react-redux";
 import { useSession } from "../../store/auth/session";
 
 function Brand() {
@@ -15,6 +16,7 @@ function Brand() {
 
 function Header() {
   const { user } = useSession();
+  const hasItems = useSelector((state) => state.cart.length > 0);
   return (
     <header>
       <div className="announcement">Perlengkapan rumah pilihan</div>
@@ -27,10 +29,22 @@ function Header() {
             </NavLink>
             <NavLink to="/products">Koleksi</NavLink>
           </nav>
-          <Link className="account-link" to={user ? "/dashboard" : "/login"}>
-            <UserRound aria-hidden="true" size={17} strokeWidth={1.6} />
-            <span>{user ? "Dashboard" : "Masuk"}</span>
-          </Link>
+          <div className="nav-actions">
+            <NavLink
+              className="cart-link"
+              to="/cart"
+              aria-label={hasItems ? "Keranjang berisi produk" : "Keranjang"}
+            >
+              <ShoppingCart aria-hidden="true" size={21} strokeWidth={1.6} />
+              {hasItems ? (
+                <span className="cart-indicator" aria-hidden="true" />
+              ) : null}
+            </NavLink>
+            <Link className="account-link" to={user ? "/dashboard" : "/login"}>
+              <UserRound aria-hidden="true" size={17} strokeWidth={1.6} />
+              <span>{user ? "Dashboard" : "Masuk"}</span>
+            </Link>
+          </div>
         </div>
       </div>
     </header>

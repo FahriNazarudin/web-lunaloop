@@ -9,7 +9,6 @@ export const productImageSchema = z
   .mime(imageTypes, "Gunakan gambar JPG, PNG, atau WebP.");
 
 export const productSchema = z.object({
-  categoryId: z.uuid({ error: "Pilih kategori produk." }),
   name: z
     .string()
     .trim()

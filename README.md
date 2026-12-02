@@ -29,7 +29,7 @@ npm run serve
 
 API berjalan pada port 4000. Seed memasukkan empat produk contoh dan membuat akun sesuai kredensial yang diisi. Saat seed dijalankan ulang, akun yang sudah ada tetap memakai kata sandi dan perannya. Pendaftaran melalui web membuat akun dengan peran `user`.
 
-`npm run db:seed -- --reset-products` menghapus semua produk dan mengisi ulang empat produk contoh berkategori Non-Thermal dalam satu transaksi. Kategori katalog yang tersedia adalah Non-Thermal, Tennis, dan Thermal.
+`npm run db:seed -- --reset-products` menghapus semua produk dan mengisi ulang empat produk contoh dalam satu transaksi.
 
 ### Frontend
 
@@ -69,11 +69,11 @@ Baca [API Spec LunaLoop](backend/API-SPEC.md) untuk contoh request dan response 
 | Alamat                                   | Fungsi                                                                                     |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `/`                                      | Beranda dan produk terbaru                                                                 |
-| `/products` dan `/products/:id`          | Katalog, pencarian, filter kategori, dan detail produk                                      |
+| `/products` dan `/products/:id`          | Katalog, pencarian, dan detail produk                                                      |
 | `/login` dan `/register`                 | Masuk dan daftar                                                                           |
 | `/forgot-password` dan `/reset-password` | Meminta tautan dan mengganti kata sandi                                                    |
 | `/dashboard`                             | Profil pengguna atau admin dan tombol keluar                                               |
-| `/admin`                                 | Menerbitkan produk dengan nama, kategori, harga, deskripsi, dan foto JPG, PNG, atau WebP hingga 5 MB |
+| `/admin`                                 | Menerbitkan produk dengan nama, harga, deskripsi, dan foto JPG, PNG, atau WebP hingga 5 MB |
 
 ## Email dan build
 

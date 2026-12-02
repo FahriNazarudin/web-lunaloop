@@ -46,6 +46,11 @@ const router = createBrowserRouter([
         errorElement: <RouteError />,
       },
       {
+        path: "cart",
+        lazy: lazyPage(() => import("./pages/cart")),
+        HydrateFallback: InitialPage,
+      },
+      {
         path: "login",
         lazy: lazyPage(() => import("./pages/auth/login")),
         HydrateFallback: InitialPage,

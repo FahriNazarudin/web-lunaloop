@@ -22,7 +22,7 @@ Base URL lokal: `http://localhost:4000`
 - name: string, wajib, maksimal 120 karakter
 - price: integer, wajib, dalam rupiah
 - description: string, wajib, maksimal 2.000 karakter
-- categoryId: UUID PostgreSQL, foreign key wajib ke Category.id
+- categoryId: UUID PostgreSQL opsional untuk menyimpan relasi produk lama
 - image: bytes, wajib, disimpan sebagai WebP
 - createdAt: datetime, default waktu pembuatan
 ```
@@ -54,7 +54,7 @@ Base URL lokal: `http://localhost:4000`
 
 - **User → Session (one-to-many)**. Satu pengguna dapat memiliki beberapa sesi.
 - **User → PasswordReset (one-to-one)**. Satu pengguna dapat memiliki paling banyak satu token reset.
-- **Category → Product (one-to-many)**. Setiap produk memiliki satu kategori.
+- **Category → Product (one-to-many)**. Relasi opsional untuk data produk lama.
 
 ## Endpoints
 
@@ -313,14 +313,11 @@ Request
 ```json
 {
   "q": "cangkir",
-  "categoryId": "9c05936b-77f9-4a89-989c-61f18fa8eaf4",
   "page": 1
 }
 ```
 
 `q` mencari sebagian nama tanpa membedakan huruf besar dan kecil. Server memangkas spasi tepi dan memakai maksimal 120 karakter pertama. `page` adalah bilangan bulat 1–1000 dengan nilai bawaan 1.
-
-`categoryId` menyaring produk berdasarkan UUID kategori dari `GET /api/categories`.
 
 Response (200 - OK)
 
@@ -332,10 +329,6 @@ Response (200 - OK)
       "name": "Cangkir stoneware",
       "price": 89000,
       "description": "Cangkir keramik warna krem.",
-      "category": {
-        "id": "9c05936b-77f9-4a89-989c-61f18fa8eaf4",
-        "name": "Non-Thermal"
-      },
       "createdAt": "2026-12-02T03:00:00.000Z"
     }
   ],
@@ -388,10 +381,6 @@ Response (200 - OK)
   "name": "Cangkir stoneware",
   "price": 89000,
   "description": "Cangkir keramik warna krem.",
-  "category": {
-    "id": "9c05936b-77f9-4a89-989c-61f18fa8eaf4",
-    "name": "Non-Thermal"
-  },
   "createdAt": "2026-12-02T03:00:00.000Z"
 }
 ```
@@ -450,13 +439,12 @@ Request
 
 - body (form-data):
 
-| Field         | Tipe | Contoh                                 | Aturan                                                             |
-| ------------- | ---- | -------------------------------------- | ------------------------------------------------------------------ |
-| `name`        | Text | `Cangkir stoneware`                    | Wajib, maksimal 120 karakter setelah spasi tepi dipangkas.         |
-| `price`       | Text | `89000`                                | Wajib, digit saja, Rp1–Rp2.000.000.000.                            |
-| `description` | Text | `Cangkir keramik warna krem.`          | Wajib, maksimal 2.000 karakter setelah spasi tepi dipangkas.       |
-| `categoryId`  | Text | `9c05936b-77f9-4a89-989c-61f18fa8eaf4` | Wajib, UUID kategori dari `GET /api/categories`.                   |
-| `image`       | File | `cangkir.webp`                         | Wajib, satu JPG, PNG, atau WebP, maksimal 5 MiB dan 25 megapiksel. |
+| Field         | Tipe | Contoh                        | Aturan                                                             |
+| ------------- | ---- | ----------------------------- | ------------------------------------------------------------------ |
+| `name`        | Text | `Cangkir stoneware`           | Wajib, maksimal 120 karakter setelah spasi tepi dipangkas.         |
+| `price`       | Text | `89000`                       | Wajib, digit saja, Rp1–Rp2.000.000.000.                            |
+| `description` | Text | `Cangkir keramik warna krem.` | Wajib, maksimal 2.000 karakter setelah spasi tepi dipangkas.       |
+| `image`       | File | `cangkir.webp`                | Wajib, satu JPG, PNG, atau WebP, maksimal 5 MiB dan 25 megapiksel. |
 
 Di Postman, pilih `form-data` dan tipe `File` untuk `image`. Postman akan membuat boundary multipart.
 
@@ -468,10 +456,6 @@ Response (201 - Created)
   "name": "Cangkir stoneware",
   "price": 89000,
   "description": "Cangkir keramik warna krem.",
-  "category": {
-    "id": "9c05936b-77f9-4a89-989c-61f18fa8eaf4",
-    "name": "Non-Thermal"
-  },
   "createdAt": "2026-12-02T03:00:00.000Z"
 }
 ```

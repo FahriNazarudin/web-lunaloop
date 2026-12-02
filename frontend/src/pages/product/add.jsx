@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ImagePlus } from "lucide-react";
-import {
-  createProduct,
-  getCategories,
-} from "../../api-backend/product-backend";
+import { createProduct } from "../../api-backend/product-backend";
 import RequireSession from "../../components/layout/require-session";
 import {
   imageTypes,
@@ -24,27 +21,14 @@ function AddProductForm() {
   const [preview, setPreview] = useState("");
   const [fileName, setFileName] = useState("");
   const [product, setProduct] = useState(null);
-  const [categories, setCategories] = useState(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const request = new AbortController();
-    getCategories(request.signal)
-      .then(({ categories }) => setCategories(categories))
-      .catch((error) => {
-        if (request.signal.aborted) return;
-        setCategories([]);
-        setError(error.message);
-      });
-    return () => request.abort();
-  }, []);
 
   useEffect(
     () => () => {
       if (preview) URL.revokeObjectURL(preview);
     },
-    [preview],
+    [preview]
   );
 
   function chooseImage(event) {
@@ -71,7 +55,7 @@ function AddProductForm() {
     setError("");
     const form = event.currentTarget;
     const result = productSchema.safeParse(
-      Object.fromEntries(new FormData(form)),
+      Object.fromEntries(new FormData(form))
     );
     if (!result.success) {
       setError(result.error.issues[0].message);
@@ -126,28 +110,6 @@ function AddProductForm() {
             />
           </label>
           <label>
-            Kategori
-            <select
-              name="categoryId"
-              defaultValue=""
-              required
-              disabled={!categories?.length}
-            >
-              <option value="" disabled>
-                {categories === null
-                  ? "Memuat kategori…"
-                  : categories.length
-                    ? "Pilih kategori"
-                    : "Kategori belum tersedia"}
-              </option>
-              {categories?.map(({ id, name }) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
             Harga (Rp)
             <input
               name="price"
@@ -182,11 +144,7 @@ function AddProductForm() {
               </Link>
             </p>
           ) : null}
-          <button
-            className="button"
-            type="submit"
-            disabled={!categories?.length}
-          >
+          <button className="button" type="submit">
             {pending ? "Menerbitkan…" : "Terbitkan produk"}
           </button>
         </fieldset>

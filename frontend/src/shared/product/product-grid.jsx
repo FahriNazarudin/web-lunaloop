@@ -19,7 +19,6 @@ export function ProductGrid({ products }) {
               />
             </div>
             <h3>{product.name}</h3>
-            <p className="product-category">{product.category.name}</p>
             <p>{formatPrice(product.price)}</p>
           </Link>
         </article>
