@@ -9,6 +9,7 @@ import { listCategories } from "../controllers/ProductController.js";
 import { jwtSecret } from "../helpers/jwt.js";
 import { errorHandler } from "../middlewares/errorHandler.js";
 import { authRouter } from "../routes/auth.js";
+import { carts } from "../routes/carts.js";
 import { appUrl, prisma, production } from "./config.js";
 import { products } from "../routes/products.js";
 
@@ -42,6 +43,7 @@ export function createApp(sendResetEmail) {
   app.use("/api/auth", authRouter(sendResetEmail));
   app.get("/api/categories", listCategories);
   app.use("/api/products", products);
+  app.use("/api/carts", carts);
   app.use("/api", (_req, res) =>
     res.status(404).json({ message: "Alamat API tidak ditemukan." }),
   );

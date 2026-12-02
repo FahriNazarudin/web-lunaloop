@@ -1,6 +1,9 @@
-import { api } from "./axios-instance";
+import axiosInstance from "./axios-instance";
 
-export const getSession = (signal) => api("/auth/me", { signal });
-export const submitAuth = (mode, body) =>
-  api(`/auth/${mode}`, { method: "POST", body });
-export const logoutSession = () => api("/auth/logout", { method: "POST" });
+const authAPI = {
+  getSession: (signal) => axiosInstance.get("/auth/me", { signal }),
+  submitAuth: (mode, body) => axiosInstance.post(`/auth/${mode}`, body),
+  logoutSession: () => axiosInstance.post("/auth/logout"),
+};
+
+export default authAPI;

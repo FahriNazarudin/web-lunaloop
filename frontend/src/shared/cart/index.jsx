@@ -1,13 +1,18 @@
 import { Minus, Plus } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
-import { productImage } from "../api-backend/product-backend";
-import { itemQuantityAdjusted, itemRemoved } from "../store/cart";
-import { formatPrice } from "../utils/format-idr";
+import { productImage } from "../../api-backend/product-backend";
+import {
+  deleteCartItem,
+  getCart,
+  updateCartItem,
+} from "../../store/cart/actions";
+import { formatPrice } from "../../utils/format-idr";
+import { routes, productDetailPath } from "../../utils/routes";
 
 const subtotal = ({ price, quantity }) => BigInt(price) * BigInt(quantity);
 
-function QuantityControl({ item, onAdjust }) {
+function QuantityControl({ item, saving, maxQuantity, onAdjust }) {
   const label = `${item.name} kategori ${item.categoryName}`;
 
   return (
@@ -15,7 +20,7 @@ function QuantityControl({ item, onAdjust }) {
       <button
         type="button"
         aria-label={`Kurangi jumlah ${label}`}
-        disabled={item.quantity === 1}
+        disabled={saving || item.quantity === 1}
         onClick={() => onAdjust(-1)}
       >
         <Minus size={16} aria-hidden="true" />
@@ -24,7 +29,7 @@ function QuantityControl({ item, onAdjust }) {
       <button
         type="button"
         aria-label={`Tambah jumlah ${label}`}
-        disabled={item.quantity === Number.MAX_SAFE_INTEGER}
+        disabled={saving || item.quantity >= maxQuantity}
         onClick={() => onAdjust(1)}
       >
         <Plus size={16} aria-hidden="true" />
@@ -33,20 +38,43 @@ function QuantityControl({ item, onAdjust }) {
   );
 }
 
-export default function Cart() {
-  const items = useSelector((state) => state.cart);
+export default function CartContent() {
+  const { items, userId, isLoading, saving, loadError, error } = useSelector(
+    (state) => state.cart,
+  );
   const dispatch = useDispatch();
   const total = items.reduce((sum, item) => sum + subtotal(item), 0n);
+  const maxQuantity = userId ? 2_147_483_647 : Number.MAX_SAFE_INTEGER;
 
   return (
-    <section className="shell content-page">
+    <section className="shell content-page" aria-busy={saving}>
       <div className="section-heading catalog-heading">
         <h1>Keranjang</h1>
-        <Link className="button button-outline" to="/products">
+        <Link className="button button-outline" to={routes.product.index}>
           Lihat koleksi
         </Link>
       </div>
-      {items.length ? (
+      {error ? (
+        <p className="message message-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {isLoading ? (
+        <p role="status">Memuat keranjang…</p>
+      ) : loadError ? (
+        <div>
+          <p className="message message-error" role="alert">
+            {loadError}
+          </p>
+          <button
+            type="button"
+            className="button button-outline"
+            onClick={() => dispatch(getCart())}
+          >
+            Coba lagi
+          </button>
+        </div>
+      ) : items.length ? (
         <div className="narrow">
           <ul className="m-0 list-none p-0" role="list">
             {items.map((item) => (
@@ -63,19 +91,22 @@ export default function Cart() {
                 />
                 <div className="min-w-0 break-words">
                   <h2 className="text-2xl">
-                    <Link to={`/products/${item.productId}`}>{item.name}</Link>
+                    <Link to={productDetailPath(item.productId)}>
+                      {item.name}
+                    </Link>
                   </h2>
                   <div className="mt-1 text-sm text-muted">
                     {item.categoryName} · {formatPrice(item.price)} per unit
                   </div>
                   <QuantityControl
                     item={item}
+                    saving={saving}
+                    maxQuantity={maxQuantity}
                     onAdjust={(delta) =>
                       dispatch(
-                        itemQuantityAdjusted({
-                          productId: item.productId,
-                          categoryId: item.categoryId,
-                          delta,
+                        updateCartItem({
+                          item,
+                          quantity: item.quantity + delta,
                         }),
                       )
                     }
@@ -87,14 +118,8 @@ export default function Cart() {
                     type="button"
                     className="text-link text-sm"
                     aria-label={`Hapus ${item.name} kategori ${item.categoryName}`}
-                    onClick={() =>
-                      dispatch(
-                        itemRemoved({
-                          productId: item.productId,
-                          categoryId: item.categoryId,
-                        }),
-                      )
-                    }
+                    disabled={saving}
+                    onClick={() => dispatch(deleteCartItem(item))}
                   >
                     Hapus
                   </button>

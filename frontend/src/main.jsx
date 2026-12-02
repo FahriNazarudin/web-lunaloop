@@ -5,7 +5,7 @@ import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import App from "./App";
 import { store } from "./store";
-import { sessionRequested } from "./store/auth/reducers";
+import { sessionRequested } from "./store/auth/actions";
 import "./index.css";
 
 store.dispatch(sessionRequested());

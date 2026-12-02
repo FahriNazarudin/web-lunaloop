@@ -4,6 +4,16 @@ const instance = axios.create({
   baseURL: "/api",
   timeout: 30000,
   withCredentials: true,
+  paramsSerializer: {
+    serialize: (params) =>
+      Object.entries(params)
+        .filter(([, value]) => value !== undefined && value !== "")
+        .map(
+          ([key, value]) =>
+            `${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
+        )
+        .join("&"),
+  },
 });
 
 const unavailable = "Layanan sedang tidak tersedia. Coba lagi sebentar.";
@@ -25,6 +35,4 @@ instance.interceptors.response.use(
   },
 );
 
-export function api(path, { body, signal, method = "GET" } = {}) {
-  return instance.request({ url: path, method, data: body, signal });
-}
+export default instance;

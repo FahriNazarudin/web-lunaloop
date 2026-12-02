@@ -1,25 +1,28 @@
 import { configureStore } from "@reduxjs/toolkit";
 import createSagaMiddleware from "redux-saga";
-import auth from "./auth/reducers";
-import authSaga from "./auth/sagas";
-import cart, { saveCart } from "./cart";
+import { ADD_PRODUCT } from "./product/actionType";
+import rootReducer from "./reducers";
+import rootSaga from "./sagas";
 
-const saga = createSagaMiddleware();
+const sagaMiddleware = createSagaMiddleware();
 
 export const store = configureStore({
-  reducer: { auth, cart },
+  reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware({ thunk: false }).concat(saga),
+    getDefaultMiddleware({
+      thunk: false,
+      serializableCheck: {
+        ignoredActions: [ADD_PRODUCT],
+        ignoredActionPaths: [
+          "meta.arg",
+          "meta.baseQueryMeta",
+          "payload.onError",
+          "payload.onSuccess",
+        ],
+      },
+    }).concat(sagaMiddleware),
   // Auth actions may carry form credentials.
   devTools: false,
 });
 
-let previousCart = store.getState().cart;
-store.subscribe(() => {
-  const { cart } = store.getState();
-  if (cart === previousCart) return;
-  previousCart = cart;
-  saveCart(cart);
-});
-
-saga.run(authSaga);
+sagaMiddleware.run(rootSaga);

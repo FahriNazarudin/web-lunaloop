@@ -26,20 +26,43 @@ export async function listCategories(_req, res) {
 }
 
 export async function listProducts(req, res) {
-  const query =
-    typeof req.query.q === "string" ? req.query.q.trim().slice(0, 120) : "";
-  const page = typeof req.query.page === "string" ? Number(req.query.page) : 1;
+  const {
+    q,
+    keyword = q,
+    page: rawPage = "1",
+    page_size: rawPageSize = "12",
+    sort_by: sortBy = "created_at",
+    sort_order: sortOrder = "desc",
+    is_active: isActive = "true",
+  } = req.query;
+  const query = typeof keyword === "string" ? keyword.trim().slice(0, 120) : "";
+  const page = typeof rawPage === "string" ? Number(rawPage) : NaN;
   if (!Number.isInteger(page) || page < 1 || page > 1000) {
     return res.status(400).json({ message: "Nomor halaman tidak valid." });
   }
 
-  const pageSize = 12;
+  const pageSize = typeof rawPageSize === "string" ? Number(rawPageSize) : NaN;
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
+    return res.status(400).json({ message: "Ukuran halaman tidak valid." });
+  }
+  if (
+    !["created_at", "name", "price"].includes(sortBy) ||
+    !["asc", "desc"].includes(sortOrder) ||
+    !["true", "false"].includes(isActive)
+  ) {
+    return res.status(400).json({ message: "Filter produk tidak valid." });
+  }
+  if (isActive === "false") {
+    return res.json({ products: [], hasMore: false });
+  }
+
+  const sortField = sortBy === "created_at" ? "createdAt" : sortBy;
   const rows = await prisma.product.findMany({
     where: query
       ? { name: { contains: query, mode: "insensitive" } }
       : undefined,
     select: productFields,
-    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    orderBy: [{ [sortField]: sortOrder }, { id: "asc" }],
     skip: (page - 1) * pageSize,
     take: pageSize + 1,
   });

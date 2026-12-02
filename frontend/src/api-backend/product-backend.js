@@ -1,11 +1,23 @@
-import { api } from "./axios-instance";
+import axiosInstance from "./axios-instance";
 
-export const getCategories = (signal) => api("/categories", { signal });
-export const getProducts = (search, signal) =>
-  api(`/products${search}`, { signal });
-export const getProduct = (id, signal) =>
-  api(`/products/${encodeURIComponent(id)}`, { signal });
-export const createProduct = (body) =>
-  api("/products", { method: "POST", body });
+const productAPI = {
+  getProductList: (
+    { page, page_size, sort_by, sort_order, keyword, is_active } = {},
+    signal
+  ) => {
+    const params = { page, page_size, sort_by, sort_order, keyword, is_active };
+    return axiosInstance.get("/products", { params, signal });
+  },
+  getCategories: (signal) => axiosInstance.get("/categories", { signal }),
+  getProductById: (id, signal) =>
+    axiosInstance.get(`/products/${encodeURIComponent(id)}`, { signal }),
+  createProduct: (body) => axiosInstance.post("/products", body),
+  updateProduct: (id, body) =>
+    axiosInstance.put(`/products/${encodeURIComponent(id)}`, body),
+  deleteProduct: (id) =>
+    axiosInstance.delete(`/products/${encodeURIComponent(id)}`),
+};
+
+export default productAPI;
 export const productImage = (id) =>
   `/api/products/${encodeURIComponent(id)}/image`;

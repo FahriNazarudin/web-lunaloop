@@ -34,6 +34,17 @@ Base URL lokal: `http://localhost:4000`
 - name: string, wajib, unik, maksimal 100 karakter
 ```
 
+### CartItem
+
+```md
+- id: UUID PostgreSQL, primary key, dibuat otomatis
+- userId: foreign key ke User.id
+- productId: foreign key ke Product.id
+- categoryId: foreign key ke Category.id, dipilih saat memasukkan produk
+- quantity: integer dari 1 sampai 2147483647
+- createdAt: datetime, default waktu pembuatan
+```
+
 ### Session
 
 ```md
@@ -55,6 +66,7 @@ Base URL lokal: `http://localhost:4000`
 - **User → Session (one-to-many)**. Satu pengguna dapat memiliki beberapa sesi.
 - **User → PasswordReset (one-to-one)**. Satu pengguna dapat memiliki paling banyak satu token reset.
 - **Category → Product (one-to-many)**. Relasi opsional untuk data produk lama.
+- **User, Product, Category → CartItem (one-to-many)**. Satu item per kombinasi pengguna, produk, dan kategori pilihan. Penghapusan salah satu data yang dirujuk ikut menghapus item keranjang yang terkait.
 
 ## Endpoints
 
@@ -75,6 +87,11 @@ Endpoint publik
 Endpoint dengan autentikasi
 
 - `GET /api/auth/me`
+- `GET /api/carts`
+- `GET /api/carts/:id`
+- `POST /api/carts`
+- `PUT /api/carts/:id`
+- `DELETE /api/carts/:id`
 
 Endpoint dengan autentikasi dan otorisasi admin
 
@@ -304,7 +321,7 @@ Response (400 - Bad Request) untuk token yang tidak berlaku
 
 ## 7. GET /api/products
 
-Mengambil maksimal 12 produk per halaman, diurutkan dari yang terbaru.
+Mengambil daftar produk. Secara bawaan, setiap halaman memuat hingga 12 produk, diurutkan dari yang terbaru.
 
 Request
 
@@ -312,12 +329,20 @@ Request
 
 ```json
 {
-  "q": "cangkir",
-  "page": 1
+  "page": 1,
+  "page_size": 12,
+  "sort_by": "created_at",
+  "sort_order": "desc",
+  "keyword": "cangkir",
+  "is_active": true
 }
 ```
 
-`q` mencari sebagian nama tanpa membedakan huruf besar dan kecil. Server memangkas spasi tepi dan memakai maksimal 120 karakter pertama. `page` adalah bilangan bulat 1–1000 dengan nilai bawaan 1.
+- `page` adalah bilangan bulat 1–1000 dengan nilai bawaan 1.
+- `page_size` adalah bilangan bulat 1–100 dengan nilai bawaan 12.
+- `sort_by` menerima `created_at`, `name`, atau `price`. `sort_order` menerima `asc` atau `desc`.
+- `keyword` mencari sebagian nama tanpa membedakan huruf besar dan kecil. Server memangkas spasi tepi dan memakai maksimal 120 karakter pertama. Tautan lama dengan `q` tetap didukung.
+- `is_active` menerima `true` atau `false`. Katalog menganggap semua produk yang diterbitkan aktif, sehingga filter `false` menghasilkan daftar kosong.
 
 Response (200 - OK)
 
@@ -503,6 +528,22 @@ Response (413 - Payload Too Large) untuk file terlalu besar
 ```
 
 Lihat [Global Error](#global-error) untuk respons sesi tidak valid.
+
+## 11. CRUD /api/carts
+
+Semua endpoint keranjang memerlukan cookie sesi. Server mengambil pemilik keranjang dari sesi dan membaca nama serta harga dari data produk.
+
+| Method | Path | Body JSON | Respons |
+| ------ | ---- | --------- | ------- |
+| GET | `/api/carts` | — | `200` dengan `{ "items": [...] }` |
+| GET | `/api/carts/:id` | — | `200` dengan item |
+| POST | `/api/carts` | `{ "productId": "<UUID>", "categoryId": "<UUID>", "quantity": 2 }` | `200` dengan item. Jumlah ditambahkan jika kombinasi produk dan kategori sudah ada. |
+| PUT | `/api/carts/:id` | `{ "quantity": 3 }` | `200` dengan item setelah jumlah diganti. |
+| DELETE | `/api/carts/:id` | — | `204` tanpa body |
+
+Objek item berisi `id`, `productId`, `categoryId`, `quantity`, `name`, `price`, dan `categoryName`. Parameter `:id` memakai ID item keranjang.
+
+`400` menunjukkan input tidak valid dan `401` menunjukkan sesi tidak tersedia. `404` berlaku jika produk, kategori, atau item tidak ditemukan, termasuk saat item milik akun lain. `409` berlaku jika penambahan melampaui batas jumlah.
 
 ## Global Error
 

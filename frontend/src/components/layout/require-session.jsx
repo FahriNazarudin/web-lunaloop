@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from "react-router";
-import { useSession } from "../../store/auth/session";
+import { useSession } from "../../hooks/use-session";
+import { routes } from "../../utils/routes";
 
 export default function RequireSession({ children, admin = false }) {
   const { user, loading, error } = useSession();
@@ -24,8 +25,11 @@ export default function RequireSession({ children, admin = false }) {
         </button>
       </div>
     );
-  if (!user) return <Navigate to="/login" state={{ from: pathname }} replace />;
+  if (!user)
+    return (
+      <Navigate to={routes.auth.login} state={{ from: pathname }} replace />
+    );
   if (admin && user.role !== "admin")
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={routes.dashboard} replace />;
   return children;
 }

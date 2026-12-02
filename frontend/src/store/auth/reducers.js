@@ -1,41 +1,77 @@
-import { createSlice } from "@reduxjs/toolkit";
+import {
+  API_AUTH_RESPONSE_ERROR,
+  API_AUTH_RESPONSE_SUCCESS,
+  CHECK_SESSION,
+  SUBMIT_AUTH,
+} from "./actionType";
 
-const auth = createSlice({
-  name: "auth",
-  initialState: {
-    session: { user: null, loading: true, error: "" },
-    request: { id: null, pending: false, error: "", message: "" },
-  },
-  reducers: {
-    sessionRequested() {},
-    sessionChecked(state, { payload }) {
-      if (state.session.loading) state.session = { ...payload, loading: false };
-    },
-    authRequested(state, { payload: { id } }) {
-      if (!state.request.pending) {
-        state.request = { id, pending: true, error: "", message: "" };
-      }
-    },
-    authSucceeded(state, { payload: { mode, data } }) {
-      state.request.pending = false;
-      state.request.message = data?.message ?? "";
-      if (mode !== "forgot-password") {
-        const user = mode === "login" || mode === "register" ? data : null;
-        state.session = { user, loading: false, error: "" };
-      }
-    },
-    authFailed(state, { payload }) {
-      state.request.pending = false;
-      state.request.error = payload;
-    },
-  },
-});
+const initialState = {
+  session: { user: null, loading: true, error: "" },
+  request: { id: null, pending: false, error: "", message: "" },
+};
 
-export const {
-  sessionRequested,
-  sessionChecked,
-  authRequested,
-  authSucceeded,
-  authFailed,
-} = auth.actions;
-export default auth.reducer;
+export default function authReducer(state = initialState, action) {
+  switch (action.type) {
+    case SUBMIT_AUTH:
+      if (state.request.pending) return state;
+      return {
+        ...state,
+        request: {
+          id: action.payload.id,
+          pending: true,
+          error: "",
+          message: "",
+        },
+      };
+
+    case API_AUTH_RESPONSE_SUCCESS: {
+      const { actionType, data } = action.payload;
+      switch (actionType) {
+        case CHECK_SESSION:
+          if (!state.session.loading) return state;
+          return {
+            ...state,
+            session: { user: data, loading: false, error: "" },
+          };
+        case SUBMIT_AUTH: {
+          const { mode, response } = data;
+          const request = {
+            ...state.request,
+            pending: false,
+            message: response?.message ?? "",
+          };
+          if (mode === "forgot-password") return { ...state, request };
+
+          const user =
+            mode === "login" || mode === "register" ? response : null;
+          return {
+            ...state,
+            request,
+            session: { user, loading: false, error: "" },
+          };
+        }
+        default:
+          return state;
+      }
+    }
+
+    case API_AUTH_RESPONSE_ERROR: {
+      const { actionType, error } = action.payload;
+      switch (actionType) {
+        case CHECK_SESSION:
+          if (!state.session.loading) return state;
+          return { ...state, session: { user: null, loading: false, error } };
+        case SUBMIT_AUTH:
+          return {
+            ...state,
+            request: { ...state.request, pending: false, error },
+          };
+        default:
+          return state;
+      }
+    }
+
+    default:
+      return state;
+  }
+}

@@ -6,6 +6,7 @@ import Catalog, { loadProducts } from "./pages/product";
 import ProductDetail, { loadProduct } from "./pages/product/detail";
 import RouteError from "./pages/not-found";
 import { store } from "./store";
+import { routes } from "./utils/routes";
 
 function lazyPage(load) {
   return async () => ({ Component: (await load()).default });
@@ -15,7 +16,7 @@ function InitialPage() {
   const { pathname } = useLocation();
   return (
     <p className="shell content-page" role="status">
-      {pathname === "/" ? "Memuat LunaLoop…" : "Memuat halaman…"}
+      {pathname === routes.home ? "Memuat LunaLoop…" : "Memuat halaman…"}
     </p>
   );
 }
@@ -32,51 +33,56 @@ const router = createBrowserRouter([
         errorElement: <RouteError />,
       },
       {
-        path: "products",
+        path: routes.product.index,
         loader: loadProducts,
         Component: Catalog,
         HydrateFallback: InitialPage,
         errorElement: <RouteError />,
       },
       {
-        path: "products/:id",
+        path: routes.product.detail,
         loader: loadProduct,
         Component: ProductDetail,
         HydrateFallback: InitialPage,
         errorElement: <RouteError />,
       },
       {
-        path: "cart",
+        path: routes.cart,
         lazy: lazyPage(() => import("./pages/cart")),
         HydrateFallback: InitialPage,
       },
       {
-        path: "login",
+        path: routes.auth.login,
         lazy: lazyPage(() => import("./pages/auth/login")),
         HydrateFallback: InitialPage,
       },
       {
-        path: "register",
+        path: routes.auth.register,
         lazy: lazyPage(() => import("./pages/auth/register")),
         HydrateFallback: InitialPage,
       },
       {
-        path: "forgot-password",
+        path: routes.auth.forgotPassword,
         lazy: lazyPage(() => import("./pages/auth/forgot-password")),
         HydrateFallback: InitialPage,
       },
       {
-        path: "reset-password",
+        path: routes.auth.resetPassword,
         lazy: lazyPage(() => import("./pages/auth/reset-password")),
         HydrateFallback: InitialPage,
       },
       {
-        path: "dashboard",
+        path: routes.dashboard,
         lazy: lazyPage(() => import("./pages/dashboard")),
         HydrateFallback: InitialPage,
       },
       {
-        path: "admin",
+        path: routes.admin.index,
+        lazy: lazyPage(() => import("./pages/admin")),
+        HydrateFallback: InitialPage,
+      },
+      {
+        path: routes.admin.addProduct,
         lazy: lazyPage(() => import("./pages/product/add")),
         HydrateFallback: InitialPage,
       },

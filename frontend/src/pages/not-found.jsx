@@ -1,4 +1,5 @@
 import { Link, useRouteError } from "react-router";
+import { routes } from "../utils/routes";
 
 export default function RouteError() {
   const error = useRouteError();
@@ -10,7 +11,7 @@ export default function RouteError() {
           : "Halaman belum bisa dimuat"}
       </h1>
       <p>{error?.message || "Coba kembali ke beranda."}</p>
-      <Link to="/" className="button">
+      <Link to={routes.home} className="button">
         Kembali ke beranda
       </Link>
     </section>

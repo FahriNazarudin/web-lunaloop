@@ -1,46 +1,36 @@
 import { all, call, put, takeLeading } from "redux-saga/effects";
-import {
-  getSession,
-  logoutSession,
-  submitAuth,
-} from "../../api-backend/auth-backend";
-import {
-  authFailed,
-  authRequested,
-  authSucceeded,
-  sessionChecked,
-  sessionRequested,
-} from "./reducers";
+import authAPI from "../../api-backend/auth-backend";
+import { apiAuthResponseError, apiAuthResponseSuccess } from "./actions";
+import { CHECK_SESSION, SUBMIT_AUTH } from "./actionType";
 
-function* checkSession() {
+function* checkSession({ type }) {
   try {
-    const user = yield call(getSession);
-    yield put(sessionChecked({ user, error: "" }));
+    const user = yield call(authAPI.getSession);
+    yield put(apiAuthResponseSuccess(type, user));
   } catch (error) {
-    yield put(
-      sessionChecked({
-        user: null,
-        error: error.status === 401 ? "" : error.message,
-      }),
-    );
+    if (error.status === 401) {
+      yield put(apiAuthResponseSuccess(type, null));
+    } else {
+      yield put(apiAuthResponseError(type, error.message));
+    }
   }
 }
 
-function* authenticate({ payload: { mode, fields } }) {
+function* authenticate({ type, payload: { mode, fields } }) {
   try {
-    const data =
+    const response =
       mode === "logout"
-        ? yield call(logoutSession)
-        : yield call(submitAuth, mode, fields);
-    yield put(authSucceeded({ mode, data }));
+        ? yield call(authAPI.logoutSession)
+        : yield call(authAPI.submitAuth, mode, fields);
+    yield put(apiAuthResponseSuccess(type, { mode, response }));
   } catch (error) {
-    yield put(authFailed(error.message));
+    yield put(apiAuthResponseError(type, error.message));
   }
 }
 
 export default function* authSaga() {
   yield all([
-    takeLeading(sessionRequested.type, checkSession),
-    takeLeading(authRequested.type, authenticate),
+    takeLeading(CHECK_SESSION, checkSession),
+    takeLeading(SUBMIT_AUTH, authenticate),
   ]);
 }

@@ -1,11 +1,12 @@
 import { Link, NavLink, Outlet, useNavigation } from "react-router";
 import { MoonStar, ShoppingCart, UserRound } from "lucide-react";
 import { useSelector } from "react-redux";
-import { useSession } from "../../store/auth/session";
+import { useSession } from "../../hooks/use-session";
+import { routes } from "../../utils/routes";
 
 function Brand() {
   return (
-    <Link to="/" className="brand" aria-label="LunaLoop, beranda">
+    <Link to={routes.home} className="brand" aria-label="LunaLoop, beranda">
       <MoonStar aria-hidden="true" size={24} strokeWidth={1.6} />
       <span>
         lunaloop<span className="brand-dot">.</span>
@@ -16,7 +17,8 @@ function Brand() {
 
 function Header() {
   const { user } = useSession();
-  const hasItems = useSelector((state) => state.cart.length > 0);
+  const admin = user?.role === "admin";
+  const hasItems = useSelector((state) => state.cart.items.length > 0);
   return (
     <header>
       <div className="announcement">Perlengkapan rumah pilihan</div>
@@ -24,15 +26,15 @@ function Header() {
         <div className="shell nav-layout">
           <Brand />
           <nav aria-label="Navigasi utama" className="main-nav">
-            <NavLink to="/" end>
+            <NavLink to={routes.home} end>
               Beranda
             </NavLink>
-            <NavLink to="/products">Koleksi</NavLink>
+            <NavLink to={routes.product.index}>Koleksi</NavLink>
           </nav>
           <div className="nav-actions">
             <NavLink
               className="cart-link"
-              to="/cart"
+              to={routes.cart}
               aria-label={hasItems ? "Keranjang berisi produk" : "Keranjang"}
             >
               <ShoppingCart aria-hidden="true" size={21} strokeWidth={1.6} />
@@ -40,9 +42,18 @@ function Header() {
                 <span className="cart-indicator" aria-hidden="true" />
               ) : null}
             </NavLink>
-            <Link className="account-link" to={user ? "/dashboard" : "/login"}>
+            <Link
+              className="account-link"
+              to={
+                admin
+                  ? routes.admin.index
+                  : user
+                    ? routes.dashboard
+                    : routes.auth.login
+              }
+            >
               <UserRound aria-hidden="true" size={17} strokeWidth={1.6} />
-              <span>{user ? "Dashboard" : "Masuk"}</span>
+              <span>{admin ? "Admin" : user ? "Dashboard" : "Masuk"}</span>
             </Link>
           </div>
         </div>
@@ -57,7 +68,7 @@ function Footer() {
       <div className="shell footer-layout">
         <Brand />
         <small>© {new Date().getFullYear()} LunaLoop</small>
-        <Link to="/products">Jelajahi koleksi</Link>
+        <Link to={routes.product.index}>Jelajahi koleksi</Link>
       </div>
     </footer>
   );
