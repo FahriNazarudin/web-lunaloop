@@ -1,1 +1,86 @@
-# web-lunaloop
+# LunaLoop
+
+Katalog perlengkapan rumah berbahasa Indonesia. Frontend memakai React, Vite, dan React Router. Backend memakai Express, Prisma ORM, PostgreSQL, bcrypt, dan CORS. Foto produk disimpan di PostgreSQL.
+
+## Menjalankan secara lokal
+
+Gunakan Node.js 22.12 atau lebih baru, npm, dan PostgreSQL.
+
+### Backend
+
+Jalankan dari folder proyek.
+
+```sh
+cd backend
+npm ci
+cp -n .env.example .env
+openssl rand -hex 32
+```
+
+Isi `JWT_SECRET` di `backend/.env` dengan hasil perintah OpenSSL. Isi juga `ADMIN_EMAIL` dan `ADMIN_PASSWORD` untuk membuat akun admin.
+
+Jalankan `docker compose up -d --wait db` dari folder `backend` untuk memulai PostgreSQL. Jika menggunakan PostgreSQL yang sudah ada, buat database LunaLoop dan sesuaikan `DATABASE_URL` di `backend/.env`.
+
+```sh
+npm run db:migrate
+npm run db:seed
+npm run serve
+```
+
+API berjalan pada port 4000. Seed memasukkan empat produk contoh dan membuat akun admin jika kredensial diisi. Pendaftaran melalui web membuat akun pengguna biasa.
+
+### Frontend
+
+Buka terminal lain di folder proyek.
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Buka [LunaLoop di localhost](http://localhost:5173).
+
+## Struktur backend
+
+- `helpers/` berisi fungsi bcrypt, JWT, sesi, dan validasi email.
+- `middlewares/` menangani autentikasi, akses admin, unggahan, dan error.
+- `controllers/` menangani akun dan produk. `routes/` menghubungkan controller dan middleware ke endpoint Express.
+
+JWT disimpan dalam cookie HttpOnly. Sesi dicatat di PostgreSQL sehingga logout dan penggantian kata sandi bisa membatalkan sesi.
+
+## Struktur frontend
+
+- `src/main.jsx` memulai React. `src/App.jsx` mendaftarkan rute.
+- `src/pages/` berisi halaman autentikasi, beranda, dashboard, dan produk, termasuk formulir admin.
+- `src/components/layout/` berisi layout situs dan pemeriksaan akses halaman.
+- `src/shared/` berisi formulir akun dan tampilan katalog yang dipakai ulang.
+- `src/api-backend/` mengelompokkan permintaan API akun dan produk melalui satu instance Axios.
+- `src/store/auth/` berisi reducer dan saga untuk sesi, login, pendaftaran, logout, dan reset kata sandi. Komponen membaca statusnya dengan React Redux.
+- `src/schemas/` berisi validasi Zod untuk formulir akun dan produk. `src/utils/` berisi pemformatan harga.
+- `src/index.css` menggunakan Tailwind melalui PostCSS. Ikon menggunakan Lucide React.
+
+## Halaman
+
+| Alamat | Fungsi |
+| --- | --- |
+| `/` | Beranda dan produk terbaru |
+| `/products` dan `/products/:id` | Katalog, pencarian, dan detail produk |
+| `/login` dan `/register` | Masuk dan daftar |
+| `/forgot-password` dan `/reset-password` | Meminta tautan dan mengganti kata sandi |
+| `/dashboard` | Profil pengguna atau admin dan tombol keluar |
+| `/admin` | Menerbitkan produk dengan nama, harga, deskripsi, dan foto JPG, PNG, atau WebP hingga 5 MB |
+
+## Email dan build
+
+Pada mode pengembangan tanpa SMTP, tautan reset dicetak di terminal API dan berlaku 30 menit. Untuk mengirim email, atur `SMTP_URL` dan `MAIL_FROM` di `backend/.env`. Di produksi, isi keduanya dan arahkan `APP_URL` ke alamat HTTPS website.
+
+Jalankan `npm run build` dari folder `frontend`, lalu `npm start` dari folder `backend` untuk melayani hasil build dan API dari Express. Atur `APP_URL=http://localhost:4000` di `backend/.env` saat membuka hasil build melalui Express secara lokal.
+
+## Uji integrasi
+
+Migrasikan database PostgreSQL khusus pengujian, lalu jalankan `TEST_DATABASE_URL=postgresql://... npm test` dari folder `backend`. Pengujian membuat akun dan produk sementara, menggunakan penerima email pengganti, dan menghapus data yang dibuatnya saat selesai.
+
+## Foto katalog
+
+ImageGen digunakan untuk membuat lima foto editorial tanpa teks. [Foto beranda](frontend/public/images/lunaloop-home.webp) menampilkan vas zaitun, ranting eukaliptus, mangkuk putih, dan kain linen di atas meja batu dengan cahaya sore. Empat [foto produk](backend/prisma/demo-images) menampilkan cangkir stoneware krem, lampu meja berkap linen, vas keramik hijau, dan bantal linen warna oat dengan latar bernuansa netral.

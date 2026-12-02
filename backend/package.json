@@ -1,0 +1,38 @@
+{
+  "name": "@lunaloop/backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "postinstall": "prisma generate",
+    "serve": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "node prisma/seed.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.2.0",
+    "multer": "^2.0.2",
+    "nodemailer": "^10.6.2",
+    "sharp": "^0.35.6",
+    "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": {
+    "prisma": "7.10.1"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "^3.22.1"
+    }
+  }
+}

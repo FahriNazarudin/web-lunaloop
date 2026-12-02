@@ -1,0 +1,121 @@
+import { randomBytes } from 'node:crypto';
+import { comparePassword, hashPassword, validPassword } from '../helpers/bcrypt.js';
+import { normalizeEmail, validEmail } from '../helpers/email.js';
+import { cookieName, cookieOptions, createSession, hashToken, publicUser, setSessionCookie } from '../helpers/session.js';
+import { prisma } from '../src/config.js';
+
+const resetLifetime = 30 * 60 * 1000;
+const fallbackHash = await hashPassword(randomBytes(24).toString('hex'));
+
+export async function register(req, res) {
+  const { name, email, password } = req.body ?? {};
+  const fullName = typeof name === 'string' ? name.trim() : '';
+  const address = normalizeEmail(email);
+  if (!fullName || fullName.length > 100 || !validEmail(address) || !validPassword(password)) {
+    return res.status(400).json({ message: 'Isi nama dan email yang valid, serta kata sandi minimal 8 karakter dan maksimal 72 byte.' });
+  }
+
+  try {
+    const passwordHash = await hashPassword(password);
+    const { user, value } = await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: { name: fullName, email: address, passwordHash },
+        select: publicUser,
+      });
+      return { user, value: await createSession(tx, user.id) };
+    });
+    setSessionCookie(res, value);
+    res.status(201).json(user);
+  } catch (err) {
+    if (err.code !== 'P2002') throw err;
+    res.status(409).json({ message: 'Email ini sudah terdaftar.' });
+  }
+}
+
+export async function login(req, res) {
+  const { email, password } = req.body ?? {};
+  const address = normalizeEmail(email);
+  if (!validEmail(address) || typeof password !== 'string' || Buffer.byteLength(password, 'utf8') > 72) {
+    return res.status(400).json({ message: 'Isi email dan kata sandi yang valid.' });
+  }
+
+  const record = await prisma.user.findUnique({
+    where: { email: address },
+    select: { ...publicUser, passwordHash: true },
+  });
+  const matches = await comparePassword(password, record?.passwordHash ?? fallbackHash);
+  if (!record || !matches) {
+    return res.status(401).json({ message: 'Email atau kata sandi keliru.' });
+  }
+
+  const { passwordHash, ...user } = record;
+  const value = await prisma.$transaction(async (tx) => {
+    // Serialize session creation with password resets on the same user row.
+    const [latest] = await tx.$queryRaw`SELECT "passwordHash" FROM "User" WHERE "id" = ${user.id} FOR UPDATE`;
+    return latest?.passwordHash === passwordHash ? createSession(tx, user.id) : null;
+  });
+  if (!value) return res.status(401).json({ message: 'Email atau kata sandi keliru.' });
+
+  setSessionCookie(res, value);
+  res.json(user);
+}
+
+export async function logout(req, res) {
+  const value = req.cookies[cookieName];
+  if (typeof value === 'string') {
+    await prisma.session.deleteMany({ where: { tokenHash: hashToken(value) } });
+  }
+  res.clearCookie(cookieName, cookieOptions).sendStatus(204);
+}
+
+export function forgotPassword(sendResetEmail) {
+  return async (req, res) => {
+    const email = normalizeEmail(req.body?.email);
+    if (!validEmail(email)) return res.status(400).json({ message: 'Masukkan email yang valid.' });
+
+    const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+    if (user) {
+      const value = randomBytes(32).toString('hex');
+      const data = { tokenHash: hashToken(value), expiresAt: new Date(Date.now() + resetLifetime) };
+      await prisma.passwordReset.upsert({
+        where: { userId: user.id },
+        update: data,
+        create: { ...data, userId: user.id },
+      });
+      sendResetEmail(email, value).catch((err) => console.error('Pengiriman email reset gagal:', err.message));
+    }
+    res.json({ message: 'Jika email terdaftar, tautan untuk mengganti kata sandi akan dikirim.' });
+  };
+}
+
+export async function resetPassword(req, res) {
+  const { token: value, password } = req.body ?? {};
+  if (typeof value !== 'string' || !/^[0-9a-f]{64}$/.test(value) || !validPassword(password)) {
+    return res.status(400).json({ message: 'Periksa kembali tautan dan kata sandi baru.' });
+  }
+
+  const tokenHash = hashToken(value);
+  const reset = await prisma.passwordReset.findUnique({
+    where: { tokenHash, expiresAt: { gt: new Date() } },
+  });
+  if (!reset) return res.status(400).json({ message: 'Tautan sudah kedaluwarsa atau telah digunakan.' });
+
+  const passwordHash = await hashPassword(password);
+  const changed = await prisma.$transaction(async (tx) => {
+    const consumed = await tx.passwordReset.deleteMany({
+      where: { tokenHash, expiresAt: { gt: new Date() } },
+    });
+    if (consumed.count === 0) return false;
+    await tx.user.update({ where: { id: reset.userId }, data: { passwordHash } });
+    await tx.session.deleteMany({ where: { userId: reset.userId } });
+    return true;
+  });
+
+  if (!changed) return res.status(400).json({ message: 'Tautan sudah kedaluwarsa atau telah digunakan.' });
+  res.clearCookie(cookieName, cookieOptions);
+  res.json({ message: 'Kata sandi berhasil diganti. Silakan masuk kembali.' });
+}
+
+export function me(req, res) {
+  res.json(req.user);
+}
