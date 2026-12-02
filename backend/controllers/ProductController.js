@@ -7,6 +7,7 @@ const productFields = {
   price: true,
   description: true,
   createdAt: true,
+  status: true,
 };
 
 const uuidPattern =
@@ -14,6 +15,8 @@ const uuidPattern =
 
 export default class ProductController {
   static async getProduct(req, res) {
+    res.set("Cache-Control", "private, no-store");
+    const admin = req.user?.role === "admin";
     const {
       q,
       keyword = q,
@@ -21,7 +24,7 @@ export default class ProductController {
       page_size: rawPageSize = "12",
       sort_by: sortBy = "created_at",
       sort_order: sortOrder = "desc",
-      is_active: isActive = "true",
+      is_active: isActive,
     } = req.query;
     const query =
       typeof keyword === "string" ? keyword.trim().slice(0, 120) : "";
@@ -38,19 +41,21 @@ export default class ProductController {
     if (
       !["created_at", "name", "price"].includes(sortBy) ||
       !["asc", "desc"].includes(sortOrder) ||
-      !["true", "false"].includes(isActive)
+      (isActive !== undefined && !["true", "false"].includes(isActive))
     ) {
       return res.status(400).json({ message: "Filter produk tidak valid." });
     }
-    if (isActive === "false") {
+    if (!admin && isActive === "false") {
       return res.json({ products: [], hasMore: false });
     }
 
     const sortField = sortBy === "created_at" ? "createdAt" : sortBy;
+    const status = isActive === "false" ? "inactive" : "active";
     const rows = await prisma.product.findMany({
-      where: query
-        ? { name: { contains: query, mode: "insensitive" } }
-        : undefined,
+      where: {
+        status: admin && isActive === undefined ? undefined : status,
+        name: query ? { contains: query, mode: "insensitive" } : undefined,
+      },
       select: productFields,
       orderBy: [{ [sortField]: sortOrder }, { id: "asc" }],
       skip: (page - 1) * pageSize,
@@ -63,10 +68,12 @@ export default class ProductController {
   }
 
   static async getProductById(req, res) {
+    res.set("Cache-Control", "private, no-store");
+    const admin = req.user?.role === "admin";
     const { id } = req.params;
     const product = uuidPattern.test(id)
       ? await prisma.product.findUnique({
-          where: { id },
+          where: { id, status: admin ? undefined : "active" },
           select: productFields,
         })
       : null;
@@ -86,17 +93,32 @@ export default class ProductController {
     if (!product)
       return res.status(404).json({ message: "Gambar tidak ditemukan." });
     res
-      .set("Cache-Control", "public, max-age=86400")
+      .set("Cache-Control", "public, max-age=0, must-revalidate")
       .type("webp")
       .send(Buffer.from(product.image));
   }
 
-  static async postProduct(req, res) {
+  static postProduct(req, res) {
+    return ProductController.save(req, res);
+  }
+
+  static putProduct(req, res) {
+    return ProductController.save(req, res, req.params.id);
+  }
+
+  static async save(req, res, id) {
+    if (id && !uuidPattern.test(id)) {
+      return res.status(404).json({ message: "Produk tidak ditemukan." });
+    }
     const { name, price, description } = req.body ?? {};
     const title = typeof name === "string" ? name.trim() : "";
     const details = typeof description === "string" ? description.trim() : "";
     const amount =
-      typeof price === "string" && /^\d+$/.test(price) ? Number(price) : NaN;
+      typeof price === "number"
+        ? price
+        : typeof price === "string" && /^\d+$/.test(price)
+          ? Number(price)
+          : NaN;
     if (
       !title ||
       title.length > 120 ||
@@ -105,29 +127,18 @@ export default class ProductController {
       !Number.isInteger(amount) ||
       amount < 1 ||
       amount > 2_000_000_000 ||
-      !req.file
+      (!id && !req.file)
     ) {
       return res.status(400).json({
-        message: "Isi nama, harga rupiah, deskripsi, dan gambar produk.",
+        message: id
+          ? "Isi nama, harga rupiah, dan deskripsi produk."
+          : "Isi nama, harga rupiah, deskripsi, dan gambar produk.",
       });
     }
 
     let image;
     try {
-      const source = sharp(req.file.buffer, { limitInputPixels: 25_000_000 });
-      const { format } = await source.metadata();
-      if (!["jpeg", "png", "webp"].includes(format))
-        throw new Error("Format gambar tidak didukung");
-      image = await source
-        .autoOrient()
-        .resize({
-          width: 1400,
-          height: 1400,
-          fit: "inside",
-          withoutEnlargement: true,
-        })
-        .webp({ quality: 84 })
-        .toBuffer();
+      if (req.file) image = await ProductController.convertImage(req.file);
     } catch {
       return res.status(400).json({
         message:
@@ -135,11 +146,61 @@ export default class ProductController {
       });
     }
 
+    const data = { name: title, price: amount, description: details, image };
+    if (id) {
+      try {
+        const product = await prisma.product.update({
+          where: { id },
+          data,
+          select: productFields,
+        });
+        return res.json(product);
+      } catch (error) {
+        if (error.code !== "P2025") throw error;
+        return res.status(404).json({ message: "Produk tidak ditemukan." });
+      }
+    }
+
     const product = await prisma.product.create({
-      data: { name: title, price: amount, description: details, image },
+      data,
       select: productFields,
     });
     res.status(201).json(product);
+  }
+
+  static async convertImage(file) {
+    const source = sharp(file.buffer, { limitInputPixels: 25_000_000 });
+    const { format } = await source.metadata();
+    if (!["jpeg", "png", "webp"].includes(format))
+      throw new Error("Format gambar tidak didukung");
+    return source
+      .autoOrient()
+      .resize({
+        width: 1400,
+        height: 1400,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 84 })
+      .toBuffer();
+  }
+
+  static deleteProduct(req, res) {
+    return ProductController.setStatus(req.params.id, "inactive", res);
+  }
+
+  static reactivateProduct(req, res) {
+    return ProductController.setStatus(req.params.id, "active", res);
+  }
+
+  static async setStatus(id, status, res) {
+    const result = uuidPattern.test(id)
+      ? await prisma.product.updateMany({ where: { id }, data: { status } })
+      : null;
+    if (!result?.count) {
+      return res.status(404).json({ message: "Produk tidak ditemukan." });
+    }
+    res.status(204).end();
   }
 
   static async listCategories(_req, res) {

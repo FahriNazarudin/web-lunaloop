@@ -37,6 +37,7 @@ export default function AuthForm({ mode, inDialog = false }) {
   const register = mode === "register";
   const reset = mode === "reset-password";
   const { state } = useLocation();
+  const fromCart = state?.from === routes.cart;
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";
   const user = useSelector((store) => store.auth.session.user);
@@ -48,6 +49,7 @@ export default function AuthForm({ mode, inDialog = false }) {
   const message = request.id === id && request.message;
 
   if (!inDialog && user && (login || register)) {
+    if (fromCart) return <Navigate to={routes.cart} replace />;
     const goToAdmin = user.role === "admin" && state?.from !== routes.profile;
     return (
       <Navigate to={goToAdmin ? routes.admin.index : routes.profile} replace />
@@ -166,14 +168,22 @@ export default function AuthForm({ mode, inDialog = false }) {
           {login ? (
             <>
               Belum punya akun?{" "}
-              <Link className="text-link" to={routes.auth.register}>
+              <Link
+                className="text-link"
+                to={routes.auth.register}
+                state={fromCart ? state : undefined}
+              >
                 Daftar
               </Link>
             </>
           ) : register ? (
             <>
               Sudah punya akun?{" "}
-              <Link className="text-link" to={routes.auth.login}>
+              <Link
+                className="text-link"
+                to={routes.auth.login}
+                state={fromCart ? state : undefined}
+              >
                 Masuk
               </Link>
             </>

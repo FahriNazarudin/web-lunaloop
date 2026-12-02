@@ -60,7 +60,7 @@ export async function addCartItem(req, res) {
 
   const [product, category] = await Promise.all([
     prisma.product.findUnique({
-      where: { id: productId },
+      where: { id: productId, status: "active" },
       select: productFields,
     }),
     prisma.category.findUnique({

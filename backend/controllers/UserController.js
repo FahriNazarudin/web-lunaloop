@@ -202,3 +202,19 @@ export async function resetPassword(req, res) {
 export function me(req, res) {
   res.json(req.user);
 }
+
+export async function listUsers(req, res) {
+  const { page: rawPage = "1" } = req.query;
+  const page = typeof rawPage === "string" ? Number(rawPage) : NaN;
+  const pageSize = 50;
+  if (!Number.isSafeInteger(page) || page < 1 || page > 1_000_000) {
+    return res.status(400).json({ message: "Nomor halaman tidak valid." });
+  }
+  const users = await prisma.user.findMany({
+    select: publicUser,
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    skip: (page - 1) * pageSize,
+    take: pageSize + 1,
+  });
+  res.json({ users: users.slice(0, pageSize), hasMore: users.length > pageSize });
+}

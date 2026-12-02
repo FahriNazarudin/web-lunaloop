@@ -6,6 +6,7 @@ import cors from "cors";
 import express from "express";
 import ProductController from "../controllers/ProductController.js";
 import { errorHandler } from "../middlewares/errorHandler.js";
+import { admin } from "../routes/admin.js";
 import { authRouter } from "../routes/auth.js";
 import { carts } from "../routes/carts.js";
 import { products } from "../routes/products.js";
@@ -42,6 +43,7 @@ export function createApp(sendResetEmail) {
   });
   api.use(express.json({ limit: "16kb" }), cookieParser());
 
+  api.use("/admin", admin);
   api.use("/auth", authRouter(sendResetEmail));
   api.get("/categories", ProductController.listCategories);
   api.use("/products", products);

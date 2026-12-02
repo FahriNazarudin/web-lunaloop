@@ -46,15 +46,21 @@ model Category {
   cartItems CartItem[]
 }
 
+enum ProductStatus {
+  active
+  inactive
+}
+
 model Product {
-  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name        String     @db.VarChar(120)
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String        @db.VarChar(120)
   price       Int
-  description String     @db.VarChar(2000)
+  description String        @db.VarChar(2000)
   image       Bytes
-  createdAt   DateTime   @default(now())
-  categoryId  String?    @db.Uuid
-  category    Category?  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  status      ProductStatus @default(active)
+  createdAt   DateTime      @default(now())
+  categoryId  String?       @db.Uuid
+  category    Category?     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   cartItems   CartItem[]
 
   @@index([createdAt])

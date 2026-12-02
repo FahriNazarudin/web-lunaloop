@@ -16,6 +16,9 @@ export const routes = {
   profile: "/profile",
   admin: {
     index: "/admin",
+    products: "/admin/products",
+    payment: "/admin/payment",
+    customer: "/admin/customer",
     addProduct: "/admin/products/new",
   },
 };

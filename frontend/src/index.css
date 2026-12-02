@@ -503,19 +503,21 @@ h2 {
 .account-card h1 {
   font-size: clamp(2.6rem, 4.6vw, 3.65rem);
 }
-.login-dialog {
+.modal {
   width: min(500px, calc(100% - 2rem));
   max-height: calc(100% - 2rem);
+  margin: auto;
+  overflow: auto;
   color: var(--ink);
 }
-.login-dialog::backdrop {
+.modal::backdrop {
   background: rgb(38 45 35 / 56%);
 }
-.login-dialog h2 {
+.modal h2 {
   padding-inline-end: 2rem;
   font-size: clamp(2.2rem, 5vw, 3rem);
 }
-.login-dialog-close {
+.modal-close {
   position: absolute;
   inset: 0.5rem 0.5rem auto auto;
   display: grid;
@@ -573,9 +575,6 @@ h2 {
 }
 .password-field button:focus-visible {
   outline-offset: -4px;
-}
-.admin-search {
-  padding-inline: 0.8rem;
 }
 .account-card .button {
   width: 100%;

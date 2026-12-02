@@ -28,6 +28,24 @@ function InitialPage() {
 
 const router = createBrowserRouter([
   {
+    path: routes.admin.index,
+    lazy: lazyPage(() => import("./pages/admin")),
+    HydrateFallback: InitialPage,
+    children: [
+      { index: true, lazy: lazyPage(() => import("./shared/admin/dashboard")) },
+      {
+        path: routes.admin.products,
+        lazy: lazyPage(() => import("./shared/admin/list-content")),
+      },
+      {
+        path: routes.admin.addProduct,
+        lazy: lazyPage(() => import("./pages/product/add")),
+      },
+      { path: routes.admin.payment, element: <h1>Payment</h1> },
+      { path: routes.admin.customer, element: <h1>Customer</h1> },
+    ],
+  },
+  {
     Component: StorefrontLayout,
     children: [
       {
@@ -84,16 +102,6 @@ const router = createBrowserRouter([
       {
         path: "/dashboard",
         loader: () => replace(routes.profile),
-        HydrateFallback: InitialPage,
-      },
-      {
-        path: routes.admin.index,
-        lazy: lazyPage(() => import("./pages/admin")),
-        HydrateFallback: InitialPage,
-      },
-      {
-        path: routes.admin.addProduct,
-        lazy: lazyPage(() => import("./pages/product/add")),
         HydrateFallback: InitialPage,
       },
       {

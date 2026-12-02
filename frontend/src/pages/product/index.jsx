@@ -7,6 +7,7 @@ export function loadProducts({ request }) {
     {
       page: searchParams.get("page") ?? undefined,
       keyword: searchParams.get("q") ?? undefined,
+      is_active: true,
     },
     request.signal,
   );

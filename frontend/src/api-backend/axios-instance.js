@@ -53,13 +53,18 @@ export function refreshAccessToken() {
 }
 
 instance.interceptors.request.use(async (config) => {
-  if (!config.requiresAuth) return config;
+  if (!config.requiresAuth && !config.optionalAuth) return config;
   const stored = getAccessToken();
-  const token =
-    stored && accessTokenTimeLeft() > 5000
-      ? stored
-      : (await refreshAccessToken()).accessToken;
-  config.headers.set("Authorization", `Bearer ${token}`);
+  if (config.optionalAuth && !stored) return config;
+  try {
+    const token =
+      stored && accessTokenTimeLeft() > 5000
+        ? stored
+        : (await refreshAccessToken()).accessToken;
+    config.headers.set("Authorization", `Bearer ${token}`);
+  } catch (error) {
+    if (!config.optionalAuth || error.status !== 401) throw error;
+  }
   return config;
 });
 

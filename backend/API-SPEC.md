@@ -24,6 +24,7 @@ Base URL lokal: `http://localhost:4000`
 - description: string, wajib, maksimal 2.000 karakter
 - categoryId: UUID PostgreSQL opsional untuk menyimpan relasi produk lama
 - image: bytes, wajib, disimpan sebagai WebP
+- status: enum active atau inactive, default active
 - createdAt: datetime, default waktu pembuatan
 ```
 
@@ -96,7 +97,26 @@ Endpoint dengan autentikasi
 
 Endpoint dengan autentikasi dan otorisasi admin
 
+- `GET /api/admin/dashboard`
+- `GET /api/admin/users`
 - `POST /api/products`
+- `PUT /api/products/:id`
+- `DELETE /api/products/:id`
+- `PATCH /api/products/:id/reactivate`
+
+## Admin
+
+Semua endpoint admin membutuhkan access token milik akun dengan peran `admin`.
+
+| Endpoint | Respons |
+| --- | --- |
+| `GET /api/admin/dashboard` | `200` dengan `{ customerCount, productCount }`. Jumlah customer mencakup peran `user`. Jumlah produk mencakup kedua status. |
+| `GET /api/admin/users?page=1` | `200` dengan `{ users, hasMore }`. Setiap halaman berisi hingga 50 akun dengan `id`, `name`, `email`, dan `role`. |
+| `PUT /api/products/:id` | `200` dengan detail terbaru dan `status`. Kirim `name`, `price`, dan `description`. Gunakan multipart untuk menyertakan file `image` opsional. |
+| `DELETE /api/products/:id` | `204`. Ubah status menjadi `inactive`. |
+| `PATCH /api/products/:id/reactivate` | `204`. Ubah status menjadi `active`. |
+
+Admin memakai endpoint daftar dan detail yang sama dengan akun biasa. Bearer token yang valid memberi akses baca ke produk `inactive` jika akun memiliki peran `admin`. Produk `inactive` tidak dapat ditambahkan ke keranjang.
 
 ## Authentication
 
@@ -357,7 +377,7 @@ Request
 - `page_size` adalah bilangan bulat 1–100 dengan nilai bawaan 12.
 - `sort_by` menerima `created_at`, `name`, atau `price`. `sort_order` menerima `asc` atau `desc`.
 - `keyword` mencari sebagian nama tanpa membedakan huruf besar dan kecil. Server memangkas spasi tepi dan memakai maksimal 120 karakter pertama. Tautan lama dengan `q` tetap didukung.
-- `is_active` menerima `true` atau `false`. Katalog menganggap semua produk yang diterbitkan aktif, sehingga filter `false` menghasilkan daftar kosong.
+- `is_active` menerima `true` untuk produk aktif atau `false` untuk produk inactive. Permintaan admin tanpa filter ini mencakup kedua status. Akun biasa dan pengunjung hanya dapat membaca produk aktif, sehingga filter `false` menghasilkan daftar kosong.
 
 Response (200 - OK)
 
@@ -369,7 +389,8 @@ Response (200 - OK)
       "name": "Cangkir stoneware",
       "price": 89000,
       "description": "Cangkir keramik warna krem.",
-      "createdAt": "2026-12-02T03:00:00.000Z"
+      "createdAt": "2026-12-02T03:00:00.000Z",
+      "status": "active"
     }
   ],
   "hasMore": false
@@ -403,6 +424,8 @@ Response (400 - Bad Request)
 
 ## 8. GET /api/products/:id
 
+Akses ke produk `inactive` memerlukan akun admin.
+
 Request
 
 - params:
@@ -421,7 +444,8 @@ Response (200 - OK)
   "name": "Cangkir stoneware",
   "price": 89000,
   "description": "Cangkir keramik warna krem.",
-  "createdAt": "2026-12-02T03:00:00.000Z"
+  "createdAt": "2026-12-02T03:00:00.000Z",
+  "status": "active"
 }
 ```
 
@@ -447,7 +471,7 @@ Request
 
 Response (200 - OK)
 
-- headers: `Content-Type: image/webp` dan `Cache-Control: public, max-age=86400`
+- headers: `Content-Type: image/webp` dan `Cache-Control: public, max-age=0, must-revalidate`
 - body: data biner gambar WebP
 
 Response (304 - Not Modified)
@@ -496,7 +520,8 @@ Response (201 - Created)
   "name": "Cangkir stoneware",
   "price": 89000,
   "description": "Cangkir keramik warna krem.",
-  "createdAt": "2026-12-02T03:00:00.000Z"
+  "createdAt": "2026-12-02T03:00:00.000Z",
+  "status": "active"
 }
 ```
 

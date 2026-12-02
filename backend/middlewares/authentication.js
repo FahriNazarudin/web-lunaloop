@@ -2,6 +2,11 @@ import { prisma } from "../src/config.js";
 import { verifyAccessToken } from "../helpers/jwt.js";
 import { publicUser } from "../helpers/refresh-token.js";
 
+export function optionalAuthentication(req, res, next) {
+  if (req.get("Authorization") === undefined) return next();
+  return authentication(req, res, next);
+}
+
 export async function authentication(req, res, next) {
   const token = req.get("Authorization")?.match(/^Bearer (\S+)$/i)?.[1];
   const claims = token ? verifyAccessToken(token) : null;
