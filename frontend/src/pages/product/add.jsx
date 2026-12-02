@@ -1,9 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ImagePlus } from "lucide-react";
-import { createProduct } from "../../api-backend/product-backend";
+import {
+  createProduct,
+  getCategories,
+} from "../../api-backend/product-backend";
 import RequireSession from "../../components/layout/require-session";
-import { imageTypes, productImageSchema, productSchema } from "../../schemas/product-schema";
+import {
+  imageTypes,
+  productImageSchema,
+  productSchema,
+} from "../../schemas/product-schema";
 
 export default function ProductAddPage() {
   return (
@@ -17,14 +24,27 @@ function AddProductForm() {
   const [preview, setPreview] = useState("");
   const [fileName, setFileName] = useState("");
   const [product, setProduct] = useState(null);
+  const [categories, setCategories] = useState(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const request = new AbortController();
+    getCategories(request.signal)
+      .then(({ categories }) => setCategories(categories))
+      .catch((error) => {
+        if (request.signal.aborted) return;
+        setCategories([]);
+        setError(error.message);
+      });
+    return () => request.abort();
+  }, []);
 
   useEffect(
     () => () => {
       if (preview) URL.revokeObjectURL(preview);
     },
-    [preview]
+    [preview],
   );
 
   function chooseImage(event) {
@@ -50,14 +70,17 @@ function AddProductForm() {
     setProduct(null);
     setError("");
     const form = event.currentTarget;
-    const result = productSchema.safeParse(Object.fromEntries(new FormData(form)));
+    const result = productSchema.safeParse(
+      Object.fromEntries(new FormData(form)),
+    );
     if (!result.success) {
       setError(result.error.issues[0].message);
       return;
     }
 
     const body = new FormData();
-    for (const [name, value] of Object.entries(result.data)) body.set(name, value);
+    for (const [name, value] of Object.entries(result.data))
+      body.set(name, value);
     setPending(true);
     try {
       const data = await createProduct(body);
@@ -85,7 +108,12 @@ function AddProductForm() {
           <h1>Tambah produk</h1>
         </div>
       </div>
-      <form className="admin-form" onSubmit={submit} noValidate aria-busy={pending}>
+      <form
+        className="admin-form"
+        onSubmit={submit}
+        noValidate
+        aria-busy={pending}
+      >
         <fieldset disabled={pending} className="stack-form panel grid gap-4">
           <legend className="sr-only">Informasi produk</legend>
           <label>
@@ -96,6 +124,28 @@ function AddProductForm() {
               maxLength={120}
               placeholder="Contoh: Cangkir Sora"
             />
+          </label>
+          <label>
+            Kategori
+            <select
+              name="categoryId"
+              defaultValue=""
+              required
+              disabled={!categories?.length}
+            >
+              <option value="" disabled>
+                {categories === null
+                  ? "Memuat kategori…"
+                  : categories.length
+                    ? "Pilih kategori"
+                    : "Kategori belum tersedia"}
+              </option>
+              {categories?.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
           </label>
           <label>
             Harga (Rp)
@@ -132,7 +182,11 @@ function AddProductForm() {
               </Link>
             </p>
           ) : null}
-          <button className="button" type="submit">
+          <button
+            className="button"
+            type="submit"
+            disabled={!categories?.length}
+          >
             {pending ? "Menerbitkan…" : "Terbitkan produk"}
           </button>
         </fieldset>

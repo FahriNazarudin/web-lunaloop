@@ -17,9 +17,9 @@ cp -n .env.example .env
 openssl rand -hex 32
 ```
 
-Isi `JWT_SECRET` di `backend/.env` dengan hasil perintah OpenSSL. Isi juga `ADMIN_EMAIL` dan `ADMIN_PASSWORD` untuk membuat akun admin.
+Isi `JWT_SECRET` di `backend/.env` dengan hasil perintah OpenSSL. Untuk membuat akun lokal, isi pasangan `ADMIN_EMAIL` dan `ADMIN_PASSWORD` untuk peran `admin`, serta `USER_EMAIL` dan `USER_PASSWORD` untuk peran `user`. Gunakan email berbeda untuk kedua akun.
 
-Jalankan `docker compose up -d --wait db` dari folder `backend` untuk memulai PostgreSQL. Jika menggunakan PostgreSQL yang sudah ada, buat database LunaLoop dan sesuaikan `DATABASE_URL` di `backend/.env`.
+Jalankan PostgreSQL lokal dan buat database `lunaloop_database` jika belum ada. Sesuaikan `DATABASE_URL` di `backend/.env` dengan pengguna, kata sandi, dan port PostgreSQL lokal.
 
 ```sh
 npm run db:migrate
@@ -27,7 +27,9 @@ npm run db:seed
 npm run serve
 ```
 
-API berjalan pada port 4000. Seed memasukkan empat produk contoh dan membuat akun admin jika kredensial diisi. Pendaftaran melalui web membuat akun pengguna biasa.
+API berjalan pada port 4000. Seed memasukkan empat produk contoh dan membuat akun sesuai kredensial yang diisi. Saat seed dijalankan ulang, akun yang sudah ada tetap memakai kata sandi dan perannya. Pendaftaran melalui web membuat akun dengan peran `user`.
+
+`npm run db:seed -- --reset-products` menghapus semua produk dan mengisi ulang empat produk contoh berkategori Non-Thermal dalam satu transaksi. Kategori katalog yang tersedia adalah Non-Thermal, Tennis, dan Thermal.
 
 ### Frontend
 
@@ -39,7 +41,7 @@ npm ci
 npm run dev
 ```
 
-Buka [LunaLoop di localhost](http://localhost:5173).
+Buka [LunaLoop di localhost](http://localhost:5173). Proxy `/api` Vite mengikuti `PORT` dari `backend/.env` atau variabel lingkungan `PORT` jika diatur.
 
 ## Struktur backend
 
@@ -48,6 +50,8 @@ Buka [LunaLoop di localhost](http://localhost:5173).
 - `controllers/` menangani akun dan produk. `routes/` menghubungkan controller dan middleware ke endpoint Express.
 
 JWT disimpan dalam cookie HttpOnly. Sesi dicatat di PostgreSQL sehingga logout dan penggantian kata sandi bisa membatalkan sesi.
+
+Baca [API Spec LunaLoop](backend/API-SPEC.md) untuk contoh request dan response setiap endpoint. [Draf OpenAPI](backend/openapi.yaml) dapat diimpor ke Postman.
 
 ## Struktur frontend
 
@@ -62,14 +66,14 @@ JWT disimpan dalam cookie HttpOnly. Sesi dicatat di PostgreSQL sehingga logout d
 
 ## Halaman
 
-| Alamat | Fungsi |
-| --- | --- |
-| `/` | Beranda dan produk terbaru |
-| `/products` dan `/products/:id` | Katalog, pencarian, dan detail produk |
-| `/login` dan `/register` | Masuk dan daftar |
-| `/forgot-password` dan `/reset-password` | Meminta tautan dan mengganti kata sandi |
-| `/dashboard` | Profil pengguna atau admin dan tombol keluar |
-| `/admin` | Menerbitkan produk dengan nama, harga, deskripsi, dan foto JPG, PNG, atau WebP hingga 5 MB |
+| Alamat                                   | Fungsi                                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `/`                                      | Beranda dan produk terbaru                                                                 |
+| `/products` dan `/products/:id`          | Katalog, pencarian, filter kategori, dan detail produk                                      |
+| `/login` dan `/register`                 | Masuk dan daftar                                                                           |
+| `/forgot-password` dan `/reset-password` | Meminta tautan dan mengganti kata sandi                                                    |
+| `/dashboard`                             | Profil pengguna atau admin dan tombol keluar                                               |
+| `/admin`                                 | Menerbitkan produk dengan nama, kategori, harga, deskripsi, dan foto JPG, PNG, atau WebP hingga 5 MB |
 
 ## Email dan build
 
@@ -80,6 +84,15 @@ Jalankan `npm run build` dari folder `frontend`, lalu `npm start` dari folder `b
 ## Uji integrasi
 
 Migrasikan database PostgreSQL khusus pengujian, lalu jalankan `TEST_DATABASE_URL=postgresql://... npm test` dari folder `backend`. Pengujian membuat akun dan produk sementara, menggunakan penerima email pengganti, dan menghapus data yang dibuatnya saat selesai.
+
+## Format kode
+
+Jalankan `npm run format` dari folder `backend` atau `frontend` untuk memformat file yang didukung Prettier. Perintah backend juga menjalankan `prisma format` untuk skema database. Dari root proyek, jalankan keduanya dengan:
+
+```sh
+npm --prefix backend run format
+npm --prefix frontend run format
+```
 
 ## Foto katalog
 

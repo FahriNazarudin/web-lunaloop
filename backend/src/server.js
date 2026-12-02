@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import nodemailer from "nodemailer";
+import { listCategories } from "../controllers/ProductController.js";
 import { jwtSecret } from "../helpers/jwt.js";
 import { errorHandler } from "../middlewares/errorHandler.js";
 import { authRouter } from "../routes/auth.js";
@@ -12,7 +13,7 @@ import { appUrl, prisma, production } from "./config.js";
 import { products } from "../routes/products.js";
 
 const frontend = fileURLToPath(
-  new URL("../../frontend/dist/", import.meta.url)
+  new URL("../../frontend/dist/", import.meta.url),
 );
 
 export function createApp(sendResetEmail) {
@@ -39,9 +40,10 @@ export function createApp(sendResetEmail) {
   });
   app.use("/api", express.json({ limit: "16kb" }), cookieParser());
   app.use("/api/auth", authRouter(sendResetEmail));
+  app.get("/api/categories", listCategories);
   app.use("/api/products", products);
   app.use("/api", (_req, res) =>
-    res.status(404).json({ message: "Alamat API tidak ditemukan." })
+    res.status(404).json({ message: "Alamat API tidak ditemukan." }),
   );
 
   if (existsSync(frontend)) {
@@ -59,11 +61,13 @@ export function createApp(sendResetEmail) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { SMTP_URL, MAIL_FROM } = process.env;
-  if (!process.env.DATABASE_URL) throw new Error('Isi DATABASE_URL di backend/.env.');
-  if (production && appUrl.protocol !== 'https:') throw new Error('APP_URL produksi harus menggunakan HTTPS.');
+  if (!process.env.DATABASE_URL)
+    throw new Error("Isi DATABASE_URL di backend/.env.");
+  if (production && appUrl.protocol !== "https:")
+    throw new Error("APP_URL produksi harus menggunakan HTTPS.");
   if ((production || SMTP_URL || MAIL_FROM) && !(SMTP_URL && MAIL_FROM)) {
     throw new Error(
-      "Isi SMTP_URL dan MAIL_FROM untuk mengirim email reset kata sandi."
+      "Isi SMTP_URL dan MAIL_FROM untuk mengirim email reset kata sandi.",
     );
   }
 
@@ -88,6 +92,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 4000);
   const host = process.env.HOST || (production ? "0.0.0.0" : "127.0.0.1");
   app.listen(port, host, () =>
-    console.info(`LunaLoop API aktif di http://localhost:${port}`)
+    console.info(`LunaLoop API aktif di http://localhost:${port}`),
   );
 }

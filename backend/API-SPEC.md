@@ -1,0 +1,581 @@
+# LunaLoop API Documentation
+
+Base URL lokal: `http://localhost:4000`
+
+## Models
+
+### User
+
+```md
+- id: UUID PostgreSQL, primary key, dibuat otomatis
+- name: string, wajib, maksimal 100 karakter
+- email: string, wajib, unik, maksimal 254 karakter
+- password: string, wajib, disimpan sebagai hash bcrypt
+- role: enum user atau admin, default user
+- createdAt: datetime, default waktu pembuatan
+```
+
+### Product
+
+```md
+- id: UUID PostgreSQL, primary key, dibuat otomatis
+- name: string, wajib, maksimal 120 karakter
+- price: integer, wajib, dalam rupiah
+- description: string, wajib, maksimal 2.000 karakter
+- categoryId: UUID PostgreSQL, foreign key wajib ke Category.id
+- image: bytes, wajib, disimpan sebagai WebP
+- createdAt: datetime, default waktu pembuatan
+```
+
+### Category
+
+```md
+- id: UUID PostgreSQL, primary key, dibuat otomatis
+- name: string, wajib, unik, maksimal 100 karakter
+```
+
+### Session
+
+```md
+- tokenHash: string, primary key
+- userId: UUID PostgreSQL, foreign key ke User.id
+- expiresAt: datetime, wajib
+```
+
+### PasswordReset
+
+```md
+- tokenHash: string, primary key
+- userId: UUID PostgreSQL, foreign key unik ke User.id
+- expiresAt: datetime, wajib
+```
+
+## Relationship
+
+- **User → Session (one-to-many)**. Satu pengguna dapat memiliki beberapa sesi.
+- **User → PasswordReset (one-to-one)**. Satu pengguna dapat memiliki paling banyak satu token reset.
+- **Category → Product (one-to-many)**. Setiap produk memiliki satu kategori.
+
+## Endpoints
+
+API mengirim UUID sebagai string JSON. Gunakan UUID dari respons katalog untuk tautan produk baru. Tautan lama produk demo dengan `mug`, `lamp`, `vase`, atau `cushion` tetap bisa dibuka, termasuk tautan gambar.
+
+Endpoint publik
+
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `POST /api/auth/logout` (cookie opsional)
+- `POST /api/auth/forgot-password`
+- `POST /api/auth/reset-password`
+- `GET /api/categories`
+- `GET /api/products`
+- `GET /api/products/:id`
+- `GET /api/products/:id/image`
+
+Endpoint dengan autentikasi
+
+- `GET /api/auth/me`
+
+Endpoint dengan autentikasi dan otorisasi admin
+
+- `POST /api/products`
+
+## Authentication
+
+Login dan pendaftaran mengirim header `Set-Cookie` berisi cookie `lunaloop_session`. Klien mengirim kembali cookie itu pada endpoint yang memerlukan sesi. Cookie berlaku 7 hari dengan atribut `HttpOnly`, `SameSite=Lax`, dan `Path=/api`, serta `Secure` di produksi.
+
+## 1. POST /api/auth/register
+
+Mendaftarkan akun dengan peran `user` dan memulai sesi.
+
+Request
+
+- headers: `Content-Type: application/json`
+- body:
+
+```json
+{
+  "name": "Ayu Pratama",
+  "email": "ayu@example.com",
+  "password": "contoh-sandi-aman"
+}
+```
+
+Nama maksimal 100 karakter setelah spasi tepi dipangkas. Email harus valid dan unik. Kata sandi minimal 8 unit kode UTF-16 dan maksimal 72 byte UTF-8.
+
+Response (201 - Created)
+
+- headers: `Set-Cookie` berisi cookie sesi baru dan `Cache-Control: no-store`
+
+```json
+{
+  "id": "786f0e2e-0a9e-4dbb-8a97-28a1b71ac983",
+  "name": "Ayu Pratama",
+  "email": "ayu@example.com",
+  "role": "user"
+}
+```
+
+Response (400 - Bad Request)
+
+```json
+{
+  "message": "Isi nama dan email yang valid, serta kata sandi minimal 8 karakter dan maksimal 72 byte."
+}
+```
+
+Response (409 - Conflict)
+
+```json
+{
+  "message": "Email ini sudah terdaftar."
+}
+```
+
+## 2. POST /api/auth/login
+
+Request
+
+- headers: `Content-Type: application/json`
+- body:
+
+```json
+{
+  "email": "ayu@example.com",
+  "password": "contoh-sandi-aman"
+}
+```
+
+Response (200 - OK)
+
+- headers: `Set-Cookie` berisi cookie sesi baru dan `Cache-Control: no-store`
+
+```json
+{
+  "id": "786f0e2e-0a9e-4dbb-8a97-28a1b71ac983",
+  "name": "Ayu Pratama",
+  "email": "ayu@example.com",
+  "role": "user"
+}
+```
+
+Nilai `role` adalah `user` atau `admin`.
+
+Response (400 - Bad Request)
+
+```json
+{
+  "message": "Isi email dan kata sandi yang valid."
+}
+```
+
+Response (401 - Unauthorized)
+
+```json
+{
+  "message": "Email atau kata sandi keliru."
+}
+```
+
+## 3. GET /api/auth/me
+
+Mengambil profil dari sesi aktif.
+
+Request
+
+- headers:
+
+```json
+{
+  "Cookie": "lunaloop_session=<nilai-cookie>"
+}
+```
+
+Response (200 - OK)
+
+- headers: `Cache-Control: no-store`
+
+```json
+{
+  "id": "786f0e2e-0a9e-4dbb-8a97-28a1b71ac983",
+  "name": "Ayu Pratama",
+  "email": "ayu@example.com",
+  "role": "user"
+}
+```
+
+Lihat [Global Error](#global-error) untuk respons sesi tidak valid.
+
+## 4. POST /api/auth/logout
+
+Membatalkan sesi yang terkait dengan cookie yang dikirim.
+
+Request
+
+- headers (opsional):
+
+```json
+{
+  "Cookie": "lunaloop_session=<nilai-cookie>"
+}
+```
+
+Response (204 - No Content)
+
+- headers: `Set-Cookie` untuk menghapus cookie sesi dan `Cache-Control: no-store`
+- body kosong
+
+## 5. POST /api/auth/forgot-password
+
+Meminta tautan reset yang berlaku 30 menit untuk akun terdaftar. Permintaan baru menggantikan token sebelumnya. Semua alamat email yang valid menerima respons yang sama.
+
+Request
+
+- headers: `Content-Type: application/json`
+- body:
+
+```json
+{
+  "email": "ayu@example.com"
+}
+```
+
+Response (200 - OK)
+
+- headers: `Cache-Control: no-store`
+
+```json
+{
+  "message": "Jika email terdaftar, tautan untuk mengganti kata sandi akan dikirim."
+}
+```
+
+Response (400 - Bad Request)
+
+```json
+{
+  "message": "Masukkan email yang valid."
+}
+```
+
+## 6. POST /api/auth/reset-password
+
+Mengganti kata sandi dengan token sekali pakai. Reset yang berhasil membatalkan seluruh sesi akun.
+
+Request
+
+- headers: `Content-Type: application/json`
+- body:
+
+```json
+{
+  "token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "password": "contoh-sandi-baru"
+}
+```
+
+Ambil `token` dari parameter tautan reset. Nilainya terdiri dari 64 digit heksadesimal huruf kecil. Kata sandi mengikuti aturan pendaftaran.
+
+Response (200 - OK)
+
+- headers: `Set-Cookie` untuk menghapus cookie sesi dan `Cache-Control: no-store`
+
+```json
+{
+  "message": "Kata sandi berhasil diganti. Silakan masuk kembali."
+}
+```
+
+Response (400 - Bad Request) untuk input tidak valid
+
+```json
+{
+  "message": "Periksa kembali tautan dan kata sandi baru."
+}
+```
+
+Response (400 - Bad Request) untuk token yang tidak berlaku
+
+```json
+{
+  "message": "Tautan sudah kedaluwarsa atau telah digunakan."
+}
+```
+
+## 7. GET /api/products
+
+Mengambil maksimal 12 produk per halaman, diurutkan dari yang terbaru.
+
+Request
+
+- query (opsional):
+
+```json
+{
+  "q": "cangkir",
+  "categoryId": "9c05936b-77f9-4a89-989c-61f18fa8eaf4",
+  "page": 1
+}
+```
+
+`q` mencari sebagian nama tanpa membedakan huruf besar dan kecil. Server memangkas spasi tepi dan memakai maksimal 120 karakter pertama. `page` adalah bilangan bulat 1–1000 dengan nilai bawaan 1.
+
+`categoryId` menyaring produk berdasarkan UUID kategori dari `GET /api/categories`.
+
+Response (200 - OK)
+
+```json
+{
+  "products": [
+    {
+      "id": "3cfa7f8b-26db-4c68-a55f-7c581dc0b33f",
+      "name": "Cangkir stoneware",
+      "price": 89000,
+      "description": "Cangkir keramik warna krem.",
+      "category": {
+        "id": "9c05936b-77f9-4a89-989c-61f18fa8eaf4",
+        "name": "Non-Thermal"
+      },
+      "createdAt": "2026-12-02T03:00:00.000Z"
+    }
+  ],
+  "hasMore": false
+}
+```
+
+`hasMore` menandai halaman berikutnya dalam rentang yang didukung. Hasil kosong mengembalikan `products: []`.
+
+Response (400 - Bad Request)
+
+```json
+{
+  "message": "Nomor halaman tidak valid."
+}
+```
+
+## Daftar kategori
+
+`GET /api/categories` mengembalikan Non-Thermal, Tennis, dan Thermal, diurutkan berdasarkan nama.
+
+```json
+{
+  "categories": [
+    {
+      "id": "9c05936b-77f9-4a89-989c-61f18fa8eaf4",
+      "name": "Non-Thermal"
+    }
+  ]
+}
+```
+
+## 8. GET /api/products/:id
+
+Request
+
+- params:
+
+```json
+{
+  "id": "3cfa7f8b-26db-4c68-a55f-7c581dc0b33f"
+}
+```
+
+Response (200 - OK)
+
+```json
+{
+  "id": "3cfa7f8b-26db-4c68-a55f-7c581dc0b33f",
+  "name": "Cangkir stoneware",
+  "price": 89000,
+  "description": "Cangkir keramik warna krem.",
+  "category": {
+    "id": "9c05936b-77f9-4a89-989c-61f18fa8eaf4",
+    "name": "Non-Thermal"
+  },
+  "createdAt": "2026-12-02T03:00:00.000Z"
+}
+```
+
+Response (404 - Not Found)
+
+```json
+{
+  "message": "Produk tidak ditemukan."
+}
+```
+
+## 9. GET /api/products/:id/image
+
+Request
+
+- params:
+
+```json
+{
+  "id": "3cfa7f8b-26db-4c68-a55f-7c581dc0b33f"
+}
+```
+
+Response (200 - OK)
+
+- headers: `Content-Type: image/webp` dan `Cache-Control: public, max-age=86400`
+- body: data biner gambar WebP
+
+Response (304 - Not Modified)
+
+- body kosong untuk permintaan bersyarat saat gambar belum berubah
+
+Response (404 - Not Found)
+
+```json
+{
+  "message": "Gambar tidak ditemukan."
+}
+```
+
+## 10. POST /api/products
+
+Menerbitkan produk dengan sesi akun `admin`.
+
+Request
+
+- headers:
+
+```json
+{
+  "Cookie": "lunaloop_session=<nilai-cookie-admin>",
+  "Content-Type": "multipart/form-data; boundary=<boundary>"
+}
+```
+
+- body (form-data):
+
+| Field         | Tipe | Contoh                                 | Aturan                                                             |
+| ------------- | ---- | -------------------------------------- | ------------------------------------------------------------------ |
+| `name`        | Text | `Cangkir stoneware`                    | Wajib, maksimal 120 karakter setelah spasi tepi dipangkas.         |
+| `price`       | Text | `89000`                                | Wajib, digit saja, Rp1–Rp2.000.000.000.                            |
+| `description` | Text | `Cangkir keramik warna krem.`          | Wajib, maksimal 2.000 karakter setelah spasi tepi dipangkas.       |
+| `categoryId`  | Text | `9c05936b-77f9-4a89-989c-61f18fa8eaf4` | Wajib, UUID kategori dari `GET /api/categories`.                   |
+| `image`       | File | `cangkir.webp`                         | Wajib, satu JPG, PNG, atau WebP, maksimal 5 MiB dan 25 megapiksel. |
+
+Di Postman, pilih `form-data` dan tipe `File` untuk `image`. Postman akan membuat boundary multipart.
+
+Response (201 - Created)
+
+```json
+{
+  "id": "3cfa7f8b-26db-4c68-a55f-7c581dc0b33f",
+  "name": "Cangkir stoneware",
+  "price": 89000,
+  "description": "Cangkir keramik warna krem.",
+  "category": {
+    "id": "9c05936b-77f9-4a89-989c-61f18fa8eaf4",
+    "name": "Non-Thermal"
+  },
+  "createdAt": "2026-12-02T03:00:00.000Z"
+}
+```
+
+`id` dibuat server. `price` dikembalikan sebagai bilangan bulat dalam rupiah. `createdAt` adalah tanggal dan waktu ISO 8601 dalam UTC.
+
+Response (400 - Bad Request) untuk data produk tidak valid
+
+```json
+{
+  "message": "Isi nama, harga rupiah, deskripsi, dan gambar produk."
+}
+```
+
+Response (400 - Bad Request) untuk gambar yang gagal diproses
+
+```json
+{
+  "message": "Gunakan gambar JPG, PNG, atau WebP hingga 5 MB dan 25 megapiksel."
+}
+```
+
+Response (400 - Bad Request) jika unggahan melanggar batas jumlah file atau field
+
+```json
+{
+  "message": "Unggah satu gambar dan isi data produk dengan benar."
+}
+```
+
+Response (403 - Forbidden) untuk sesi tanpa peran admin
+
+```json
+{
+  "message": "Halaman ini hanya untuk admin."
+}
+```
+
+Response (413 - Payload Too Large) untuk file terlalu besar
+
+```json
+{
+  "message": "Ukuran gambar maksimal 5 MB."
+}
+```
+
+Lihat [Global Error](#global-error) untuk respons sesi tidak valid.
+
+## Global Error
+
+Response (400 - Bad Request) untuk format request yang tidak valid
+
+```json
+{
+  "message": "Format atau ukuran permintaan tidak valid."
+}
+```
+
+Response (401 - Unauthorized) untuk sesi yang hilang, tidak valid, atau kedaluwarsa
+
+```json
+{
+  "message": "Silakan masuk terlebih dahulu."
+}
+```
+
+Response (403 - Forbidden) jika header `Origin` pada request `POST` berbeda dari origin `APP_URL`
+
+```json
+{
+  "message": "Asal permintaan tidak diizinkan."
+}
+```
+
+Response (404 - Not Found) untuk alamat API yang tidak terdaftar
+
+```json
+{
+  "message": "Alamat API tidak ditemukan."
+}
+```
+
+Response (413 - Payload Too Large) untuk body JSON melebihi 16 KiB
+
+```json
+{
+  "message": "Format atau ukuran permintaan tidak valid."
+}
+```
+
+Response (429 - Too Many Requests)
+
+Register, login, forgot password, dan reset password berbagi batas 25 permintaan per IP dalam 15 menit. Header `Retry-After` berisi waktu tunggu dalam detik.
+
+```json
+{
+  "message": "Terlalu banyak percobaan. Coba lagi dalam beberapa menit."
+}
+```
+
+Response (500 - Internal Server Error)
+
+```json
+{
+  "message": "Server mengalami gangguan. Silakan coba lagi."
+}
+```

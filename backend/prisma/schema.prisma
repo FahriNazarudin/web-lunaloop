@@ -7,24 +7,24 @@ datasource db {
 }
 
 enum Role {
-  USER
-  ADMIN
+  user
+  admin
 }
 
 model User {
-  id           String         @id @default(uuid())
-  name         String         @db.VarChar(100)
-  email        String         @unique @db.VarChar(254)
-  passwordHash String
-  role         Role           @default(USER)
-  createdAt    DateTime       @default(now())
-  sessions     Session[]
-  reset        PasswordReset?
+  id        String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String         @db.VarChar(100)
+  email     String         @unique @db.VarChar(254)
+  password  String
+  role      Role           @default(user)
+  createdAt DateTime       @default(now())
+  sessions  Session[]
+  reset     PasswordReset?
 }
 
 model Session {
   tokenHash String   @id
-  userId    String
+  userId    String   @db.Uuid
   expiresAt DateTime
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -33,18 +33,27 @@ model Session {
 
 model PasswordReset {
   tokenHash String   @id
-  userId    String   @unique
+  userId    String   @unique @db.Uuid
   expiresAt DateTime
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+model Category {
+  id       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name     String    @unique @db.VarChar(100)
+  products Product[]
+}
+
 model Product {
-  id          String   @id @default(uuid())
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name        String   @db.VarChar(120)
   price       Int
   description String   @db.VarChar(2000)
   image       Bytes
   createdAt   DateTime @default(now())
+  categoryId  String   @db.Uuid
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   @@index([createdAt])
+  @@index([categoryId, createdAt])
 }

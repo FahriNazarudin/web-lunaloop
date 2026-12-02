@@ -1,10 +1,10 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice } from "@reduxjs/toolkit";
 
 const auth = createSlice({
-  name: 'auth',
+  name: "auth",
   initialState: {
-    session: { user: null, loading: true, error: '' },
-    request: { id: null, pending: false, error: '', message: '' },
+    session: { user: null, loading: true, error: "" },
+    request: { id: null, pending: false, error: "", message: "" },
   },
   reducers: {
     sessionRequested() {},
@@ -13,15 +13,15 @@ const auth = createSlice({
     },
     authRequested(state, { payload: { id } }) {
       if (!state.request.pending) {
-        state.request = { id, pending: true, error: '', message: '' };
+        state.request = { id, pending: true, error: "", message: "" };
       }
     },
     authSucceeded(state, { payload: { mode, data } }) {
       state.request.pending = false;
-      state.request.message = data?.message ?? '';
-      if (mode !== 'forgot-password') {
-        const user = mode === 'login' || mode === 'register' ? data : null;
-        state.session = { user, loading: false, error: '' };
+      state.request.message = data?.message ?? "";
+      if (mode !== "forgot-password") {
+        const user = mode === "login" || mode === "register" ? data : null;
+        state.session = { user, loading: false, error: "" };
       }
     },
     authFailed(state, { payload }) {
@@ -31,5 +31,11 @@ const auth = createSlice({
   },
 });
 
-export const { sessionRequested, sessionChecked, authRequested, authSucceeded, authFailed } = auth.actions;
+export const {
+  sessionRequested,
+  sessionChecked,
+  authRequested,
+  authSucceeded,
+  authFailed,
+} = auth.actions;
 export default auth.reducer;

@@ -1,5 +1,6 @@
 import { api } from "./axios-instance";
 
+export const getCategories = (signal) => api("/categories", { signal });
 export const getProducts = (search, signal) =>
   api(`/products${search}`, { signal });
 export const getProduct = (id, signal) =>
