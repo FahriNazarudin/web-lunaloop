@@ -43,7 +43,7 @@ export async function createOrder(user) {
       const total = cart.reduce(
         (sum, { product, quantity }) =>
           sum + BigInt(product.price) * BigInt(quantity),
-        0n
+        0n,
       );
       if (total < 1n || total > 2_147_483_647n) {
         return {
@@ -80,6 +80,6 @@ export async function createOrder(user) {
       await tx.cartItem.deleteMany({ where });
       return { id: order.id, redirectUrl };
     },
-    { timeout: 15_000 }
+    { timeout: 15_000 },
   );
 }

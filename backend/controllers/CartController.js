@@ -1,5 +1,4 @@
 import { prisma } from "../src/config.js";
-import { HttpError } from "../helpers/http-error.js";
 import { imageUri } from "../helpers/image-uri.js";
 
 const uuidPattern =
@@ -33,57 +32,59 @@ function cartItem({ product: { image, ...product }, category, ...item }) {
   };
 }
 
-function notFound() {
-  return new HttpError(404, "Item keranjang tidak ditemukan.");
-}
-
-export async function listCartItems(req, res) {
-  const items = await prisma.cartItem.findMany({
-    where: { userId: req.user.id },
-    select: cartFields,
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-  });
-  res.json({ items: items.map(cartItem) });
-}
-
-export async function getCartItem(req, res) {
-  const { id } = req.params;
-  if (!isUuid(id)) throw notFound();
-  const item = await prisma.cartItem.findUnique({
-    where: { id, userId: req.user.id },
-    select: cartFields,
-  });
-  if (!item) throw notFound();
-  res.json(cartItem(item));
-}
-
-export async function addCartItem(req, res) {
-  const { productId, categoryId, quantity } = req.body ?? {};
-  if (!isUuid(productId) || !isUuid(categoryId) || !isQuantity(quantity)) {
-    throw new HttpError(
-      400,
-      "Pilih produk dan kategori, lalu isi jumlah yang valid.",
-    );
-  }
-
-  const [product, category] = await Promise.all([
-    prisma.product.findUnique({
-      where: { id: productId, status: "active" },
-      select: productFields,
-    }),
-    prisma.category.findUnique({
-      where: { id: categoryId },
-      select: categoryFields,
-    }),
-  ]);
-  if (!product || !category) {
-    throw new HttpError(404, "Produk atau kategori tidak ditemukan.");
-  }
-
-  // One statement merges concurrent adds while keeping the sum in the integer range.
-  let item;
+export async function listCartItems(req, res, next) {
   try {
-    [item] = await prisma.$queryRaw`
+    const items = await prisma.cartItem.findMany({
+      where: { userId: req.user.id },
+      select: cartFields,
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    });
+    res.json({ items: items.map(cartItem) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getCartItem(req, res, next) {
+  try {
+    const { id } = req.params;
+    if (!isUuid(id)) throw { name: "CartItemNotFound" };
+    const item = await prisma.cartItem.findUnique({
+      where: { id, userId: req.user.id },
+      select: cartFields,
+    });
+    if (!item) throw { name: "CartItemNotFound" };
+    res.json(cartItem(item));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function addCartItem(req, res, next) {
+  try {
+    const { productId, categoryId, quantity } = req.body ?? {};
+    if (!isUuid(productId) || !isUuid(categoryId) || !isQuantity(quantity)) {
+      throw { name: "InvalidCartItem" };
+    }
+
+    const [product, category] = await Promise.all([
+      prisma.product.findUnique({
+        where: { id: productId, status: "active" },
+        select: productFields,
+      }),
+      prisma.category.findUnique({
+        where: { id: categoryId },
+        select: categoryFields,
+      }),
+    ]);
+    if (!product || !category) {
+      throw { name: "ProductOrCategoryNotFound" };
+    }
+
+    // One statement merges concurrent adds while keeping the sum in the integer range.
+    let item;
+    try {
+      [item] = await prisma.$queryRaw`
       INSERT INTO "CartItem" ("userId", "productId", "categoryId", "quantity")
       VALUES (${req.user.id}::uuid, ${productId}::uuid, ${categoryId}::uuid, ${quantity}::integer)
       ON CONFLICT ("userId", "productId", "categoryId") DO UPDATE
@@ -91,27 +92,30 @@ export async function addCartItem(req, res) {
       WHERE "CartItem"."quantity" <= ${maxQuantity}::integer - EXCLUDED."quantity"
       RETURNING "id", "productId", "categoryId", "quantity"
     `;
-  } catch (error) {
-    if (error.code === "P2010" && error.meta?.code === "23503") {
-      throw new HttpError(404, "Produk atau kategori tidak ditemukan.");
+    } catch (error) {
+      if (error.code === "P2010" && error.meta?.code === "23503") {
+        throw { name: "ProductOrCategoryNotFound" };
+      }
+      throw error;
     }
-    throw error;
-  }
 
-  if (!item) {
-    throw new HttpError(409, "Jumlah produk melebihi batas keranjang.");
+    if (!item) {
+      throw { name: "CartQuantityLimit" };
+    }
+    res.json(cartItem({ ...item, product, category }));
+  } catch (error) {
+    next(error);
   }
-  res.json(cartItem({ ...item, product, category }));
 }
 
-export async function updateCartItem(req, res) {
-  const { id } = req.params;
-  const { quantity } = req.body ?? {};
-  if (!isUuid(id)) throw notFound();
-  if (!isQuantity(quantity)) {
-    throw new HttpError(400, "Jumlah produk tidak valid.");
-  }
+export async function updateCartItem(req, res, next) {
   try {
+    const { id } = req.params;
+    const { quantity } = req.body ?? {};
+    if (!isUuid(id)) throw { name: "CartItemNotFound" };
+    if (!isQuantity(quantity)) {
+      throw { name: "InvalidCartQuantity" };
+    }
     const item = await prisma.cartItem.update({
       where: { id, userId: req.user.id },
       data: { quantity },
@@ -119,17 +123,20 @@ export async function updateCartItem(req, res) {
     });
     res.json(cartItem(item));
   } catch (error) {
-    if (error.code !== "P2025") throw error;
-    throw notFound();
+    next(error.code === "P2025" ? { name: "CartItemNotFound" } : error);
   }
 }
 
-export async function deleteCartItem(req, res) {
-  const { id } = req.params;
-  if (!isUuid(id)) throw notFound();
-  const { count } = await prisma.cartItem.deleteMany({
-    where: { id, userId: req.user.id },
-  });
-  if (!count) throw notFound();
-  res.status(204).end();
+export async function deleteCartItem(req, res, next) {
+  try {
+    const { id } = req.params;
+    if (!isUuid(id)) throw { name: "CartItemNotFound" };
+    const { count } = await prisma.cartItem.deleteMany({
+      where: { id, userId: req.user.id },
+    });
+    if (!count) throw { name: "CartItemNotFound" };
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
 }

@@ -1,5 +1,4 @@
 import { Router } from "express";
-import { HttpError } from "../helpers/http-error.js";
 import { authentication } from "../middlewares/authentication.js";
 import {
   checkout,
@@ -15,12 +14,7 @@ import { MidtransUnavailable } from "../controllers/orders/midtrans.js";
 function paymentError(error, _req, res, next) {
   if (res.headersSent || !(error instanceof MidtransUnavailable))
     return next(error);
-  next(
-    new HttpError(
-      503,
-      "Layanan pembayaran Midtrans belum tersedia. Coba lagi sebentar.",
-    ),
-  );
+  next({ name: "PaymentUnavailable" });
 }
 
 export const orders = Router();

@@ -5,7 +5,6 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import ProductController from "../controllers/ProductController.js";
-import { HttpError } from "../helpers/http-error.js";
 import { errorHandler } from "../middlewares/errorHandler.js";
 import { admin } from "../routes/admin.js";
 import { authRouter } from "../routes/auth.js";
@@ -15,7 +14,7 @@ import { products } from "../routes/products.js";
 import { appUrl } from "./config.js";
 
 const frontend = fileURLToPath(
-  new URL("../../frontend/dist/", import.meta.url)
+  new URL("../../frontend/dist/", import.meta.url),
 );
 
 export function createApp(sendResetEmail) {
@@ -37,7 +36,7 @@ export function createApp(sendResetEmail) {
       origin &&
       origin !== appUrl.origin
     ) {
-      throw new HttpError(403, "Asal permintaan tidak diizinkan.");
+      throw { name: "RequestOriginForbidden" };
     }
     next();
   });
@@ -51,7 +50,7 @@ export function createApp(sendResetEmail) {
   api.use("/orders", orders);
   api.use("/payments", orderPayments);
   api.use(() => {
-    throw new HttpError(404, "Alamat API tidak ditemukan.");
+    throw { name: "ApiRouteNotFound" };
   });
   app.use("/api", api);
 

@@ -1,5 +1,4 @@
 import { prisma } from "../src/config.js";
-import { HttpError } from "../helpers/http-error.js";
 import { verifyAccessToken } from "../helpers/jwt.js";
 import { accountFields } from "../helpers/refresh-token.js";
 
@@ -25,5 +24,5 @@ export async function authentication(req, res, next) {
     "WWW-Authenticate",
     token ? 'Bearer error="invalid_token"' : "Bearer",
   );
-  throw new HttpError(401, "Silakan masuk terlebih dahulu.");
+  throw { name: "AuthenticationRequired" };
 }

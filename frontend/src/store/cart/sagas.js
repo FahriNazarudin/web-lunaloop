@@ -72,7 +72,7 @@ function* changeItems({ type, payload }) {
   const { items } = yield select(selectCart);
   const { productId, categoryId } = payload.data ?? payload.item;
   const index = items.findIndex(
-    (item) => item.productId === productId && item.categoryId === categoryId
+    (item) => item.productId === productId && item.categoryId === categoryId,
   );
   const item = yield call(mutations[type], payload);
   const nextItems = items.slice();
@@ -114,7 +114,7 @@ function* startCart() {
     yield takeEvery(
       [GET_CART, ...Object.keys(mutations)],
       enqueueRequest,
-      requests
+      requests,
     );
     yield put(getCart());
 
@@ -138,7 +138,7 @@ export default function* cartSaga() {
     takeEvery(SET_CART_SESSION, restartCart, tasks),
     takeEvery(
       [API_AUTH_RESPONSE_SUCCESS, API_AUTH_RESPONSE_ERROR],
-      syncCartSession
+      syncCartSession,
     ),
   ]);
 }

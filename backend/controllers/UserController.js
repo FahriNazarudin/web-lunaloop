@@ -5,7 +5,6 @@ import {
   validPassword,
 } from "../helpers/bcrypt.js";
 import { normalizeEmail, validEmail } from "../helpers/email.js";
-import { HttpError } from "../helpers/http-error.js";
 import { accessTokenLifetime, signAccessToken } from "../helpers/jwt.js";
 import {
   accountFields,
@@ -30,23 +29,20 @@ function accessCredentials(user) {
   };
 }
 
-export async function register(req, res) {
-  const { name, email, password } = req.body ?? {};
-  const fullName = typeof name === "string" ? name.trim() : "";
-  const address = normalizeEmail(email);
-  if (
-    !fullName ||
-    fullName.length > 100 ||
-    !validEmail(address) ||
-    !validPassword(password)
-  ) {
-    throw new HttpError(
-      400,
-      "Isi nama dan email yang valid, serta kata sandi minimal 8 karakter dan maksimal 72 byte.",
-    );
-  }
-
+export async function register(req, res, next) {
   try {
+    const { name, email, password } = req.body ?? {};
+    const fullName = typeof name === "string" ? name.trim() : "";
+    const address = normalizeEmail(email);
+    if (
+      !fullName ||
+      fullName.length > 100 ||
+      !validEmail(address) ||
+      !validPassword(password)
+    ) {
+      throw { name: "InvalidRegistration" };
+    }
+
     const hashedPassword = await hashPassword(password);
     const { user, value } = await prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
@@ -57,183 +53,214 @@ export async function register(req, res) {
     });
     setRefreshCookie(res, value);
     res.status(201).json(accessCredentials(user));
-  } catch (err) {
-    if (err.code !== "P2002") throw err;
-    throw new HttpError(409, "Email ini sudah terdaftar.");
+  } catch (error) {
+    if (error.code === "P2002") {
+      return next({ name: "EmailAlreadyRegistered" });
+    }
+    next(error);
   }
 }
 
-export async function login(req, res) {
-  const { email, password } = req.body ?? {};
-  const address = normalizeEmail(email);
-  if (
-    !validEmail(address) ||
-    typeof password !== "string" ||
-    Buffer.byteLength(password, "utf8") > 72
-  ) {
-    throw new HttpError(400, "Isi email dan kata sandi yang valid.");
-  }
+export async function login(req, res, next) {
+  try {
+    const { email, password } = req.body ?? {};
+    const address = normalizeEmail(email);
+    if (
+      !validEmail(address) ||
+      typeof password !== "string" ||
+      Buffer.byteLength(password, "utf8") > 72
+    ) {
+      throw { name: "InvalidLogin" };
+    }
 
-  const record = await prisma.user.findUnique({
-    where: { email: address },
-    select: { ...publicUser, password: true },
-  });
-  const matches = await comparePassword(
-    password,
-    record?.password ?? fallbackHash,
-  );
-  if (!record || !matches) {
-    throw new HttpError(401, "Email atau kata sandi keliru.");
-  }
+    const record = await prisma.user.findUnique({
+      where: { email: address },
+      select: { ...publicUser, password: true },
+    });
+    const matches = await comparePassword(
+      password,
+      record?.password ?? fallbackHash,
+    );
+    if (!record || !matches) {
+      throw { name: "InvalidCredentials" };
+    }
 
-  const { password: storedPassword, ...user } = record;
-  const value = await prisma.$transaction(async (tx) => {
-    // Serialize refresh token creation with password resets on the user row.
-    const [latest] =
-      await tx.$queryRaw`SELECT "password" FROM "User" WHERE "id" = ${user.id}::uuid FOR UPDATE`;
-    return latest?.password === storedPassword
-      ? createRefreshToken(tx, user.id)
+    const { password: storedPassword, ...user } = record;
+    const value = await prisma.$transaction(async (tx) => {
+      // Serialize refresh token creation with password resets on the user row.
+      const [latest] =
+        await tx.$queryRaw`SELECT "password" FROM "User" WHERE "id" = ${user.id}::uuid FOR UPDATE`;
+      return latest?.password === storedPassword
+        ? createRefreshToken(tx, user.id)
+        : null;
+    });
+    if (!value) throw { name: "InvalidCredentials" };
+
+    setRefreshCookie(res, value);
+    res.json(accessCredentials(user));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function refresh(req, res, next) {
+  try {
+    const tokenHash = refreshTokenHash(req.cookies[refreshCookieName]);
+    const token = tokenHash
+      ? await prisma.refreshToken.findUnique({
+          where: { tokenHash, expiresAt: { gt: new Date() } },
+          select: { user: { select: publicUser } },
+        })
       : null;
-  });
-  if (!value) throw new HttpError(401, "Email atau kata sandi keliru.");
-
-  setRefreshCookie(res, value);
-  res.json(accessCredentials(user));
-}
-
-export async function refresh(req, res) {
-  const tokenHash = refreshTokenHash(req.cookies[refreshCookieName]);
-  const token = tokenHash
-    ? await prisma.refreshToken.findUnique({
-        where: { tokenHash, expiresAt: { gt: new Date() } },
-        select: { user: { select: publicUser } },
-      })
-    : null;
-  if (!token) throw new HttpError(401, "Silakan masuk kembali.");
-  res.json(accessCredentials(token.user));
-}
-
-export async function logout(req, res) {
-  const tokenHash = refreshTokenHash(req.cookies[refreshCookieName]);
-  if (tokenHash) {
-    await prisma.refreshToken.deleteMany({ where: { tokenHash } });
+    if (!token) throw { name: "SignInAgain" };
+    res.json(accessCredentials(token.user));
+  } catch (error) {
+    next(error);
   }
-  res.clearCookie(refreshCookieName, refreshCookieOptions).sendStatus(204);
+}
+
+export async function logout(req, res, next) {
+  try {
+    const tokenHash = refreshTokenHash(req.cookies[refreshCookieName]);
+    if (tokenHash) {
+      await prisma.refreshToken.deleteMany({ where: { tokenHash } });
+    }
+    res.clearCookie(refreshCookieName, refreshCookieOptions).sendStatus(204);
+  } catch (error) {
+    next(error);
+  }
 }
 
 export function forgotPassword(sendResetEmail) {
-  return async (req, res) => {
-    const email = normalizeEmail(req.body?.email);
-    if (!validEmail(email))
-      throw new HttpError(400, "Masukkan email yang valid.");
+  return async (req, res, next) => {
+    try {
+      const email = normalizeEmail(req.body?.email);
+      if (!validEmail(email)) throw { name: "InvalidResetEmail" };
 
-    const user = await prisma.user.findUnique({
-      where: { email },
-      select: { id: true },
-    });
-    if (user) {
-      const value = randomBytes(32).toString("hex");
-      const data = {
-        tokenHash: hashToken(value),
-        expiresAt: new Date(Date.now() + resetLifetime),
-      };
-      await prisma.passwordReset.upsert({
-        where: { userId: user.id },
-        update: data,
-        create: { ...data, userId: user.id },
+      const user = await prisma.user.findUnique({
+        where: { email },
+        select: { id: true },
       });
-      sendResetEmail(email, value).catch((err) =>
-        console.error("Pengiriman email reset gagal:", err.message),
-      );
+      if (user) {
+        const value = randomBytes(32).toString("hex");
+        const data = {
+          tokenHash: hashToken(value),
+          expiresAt: new Date(Date.now() + resetLifetime),
+        };
+        await prisma.passwordReset.upsert({
+          where: { userId: user.id },
+          update: data,
+          create: { ...data, userId: user.id },
+        });
+        sendResetEmail(email, value).catch((err) =>
+          console.error("Pengiriman email reset gagal:", err.message),
+        );
+      }
+      res.json({
+        message:
+          "Jika email terdaftar, tautan untuk mengganti kata sandi akan dikirim.",
+      });
+    } catch (error) {
+      next(error);
     }
-    res.json({
-      message:
-        "Jika email terdaftar, tautan untuk mengganti kata sandi akan dikirim.",
-    });
   };
 }
 
-export async function resetPassword(req, res) {
-  const { token: value, password } = req.body ?? {};
-  if (
-    typeof value !== "string" ||
-    !/^[0-9a-f]{64}$/.test(value) ||
-    !validPassword(password)
-  ) {
-    throw new HttpError(400, "Periksa kembali tautan dan kata sandi baru.");
-  }
+export async function resetPassword(req, res, next) {
+  try {
+    const { token: value, password } = req.body ?? {};
+    if (
+      typeof value !== "string" ||
+      !/^[0-9a-f]{64}$/.test(value) ||
+      !validPassword(password)
+    ) {
+      throw { name: "InvalidPasswordReset" };
+    }
 
-  const tokenHash = hashToken(value);
-  const reset = await prisma.passwordReset.findUnique({
-    where: { tokenHash, expiresAt: { gt: new Date() } },
-  });
-  if (!reset)
-    throw new HttpError(400, "Tautan sudah kedaluwarsa atau telah digunakan.");
-
-  const hashedPassword = await hashPassword(password);
-  const changed = await prisma.$transaction(async (tx) => {
-    const consumed = await tx.passwordReset.deleteMany({
+    const tokenHash = hashToken(value);
+    const reset = await prisma.passwordReset.findUnique({
       where: { tokenHash, expiresAt: { gt: new Date() } },
     });
-    if (consumed.count === 0) return false;
-    await tx.user.update({
-      where: { id: reset.userId },
-      data: { password: hashedPassword },
+    if (!reset) throw { name: "UnavailableResetLink" };
+
+    const hashedPassword = await hashPassword(password);
+    const changed = await prisma.$transaction(async (tx) => {
+      const consumed = await tx.passwordReset.deleteMany({
+        where: { tokenHash, expiresAt: { gt: new Date() } },
+      });
+      if (consumed.count === 0) return false;
+      await tx.user.update({
+        where: { id: reset.userId },
+        data: { password: hashedPassword },
+      });
+      await tx.refreshToken.deleteMany({ where: { userId: reset.userId } });
+      return true;
     });
-    await tx.refreshToken.deleteMany({ where: { userId: reset.userId } });
-    return true;
-  });
 
-  if (!changed)
-    throw new HttpError(400, "Tautan sudah kedaluwarsa atau telah digunakan.");
-  res.clearCookie(refreshCookieName, refreshCookieOptions);
-  res.json({ message: "Kata sandi berhasil diganti. Silakan masuk kembali." });
-}
-
-export function me(req, res) {
-  res.json(req.user);
-}
-
-export async function updateMe(req, res) {
-  const input = req.body ?? {};
-  const phone = typeof input.phone === "string" ? input.phone.trim() : "";
-  const address = typeof input.address === "string" ? input.address.trim() : "";
-  if (
-    !/^\+?[0-9][0-9 ()-]{6,23}$/.test(phone) ||
-    phone.replace(/\D/g, "").length < 7 ||
-    phone.length > 24 ||
-    !address ||
-    address.length > 1000 ||
-    address.includes("\0")
-  ) {
-    throw new HttpError(
-      400,
-      "Isi nomor telepon dan alamat pengiriman yang valid.",
-    );
+    if (!changed) throw { name: "UnavailableResetLink" };
+    res.clearCookie(refreshCookieName, refreshCookieOptions);
+    res.json({
+      message: "Kata sandi berhasil diganti. Silakan masuk kembali.",
+    });
+  } catch (error) {
+    next(error);
   }
-  const user = await prisma.user.update({
-    where: { id: req.user.id },
-    data: { phone, address },
-    select: accountFields,
-  });
-  res.json(user);
 }
 
-export async function listUsers(req, res) {
-  const { page: rawPage = "1" } = req.query;
-  const page = typeof rawPage === "string" ? Number(rawPage) : NaN;
-  const pageSize = 50;
-  if (!Number.isSafeInteger(page) || page < 1 || page > 1_000_000) {
-    throw new HttpError(400, "Nomor halaman tidak valid.");
+export function me(req, res, next) {
+  try {
+    res.json(req.user);
+  } catch (error) {
+    next(error);
   }
-  const users = await prisma.user.findMany({
-    select: publicUser,
-    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-    skip: (page - 1) * pageSize,
-    take: pageSize + 1,
-  });
-  res.json({
-    users: users.slice(0, pageSize),
-    hasMore: users.length > pageSize,
-  });
+}
+
+export async function updateMe(req, res, next) {
+  try {
+    const input = req.body ?? {};
+    const phone = typeof input.phone === "string" ? input.phone.trim() : "";
+    const address =
+      typeof input.address === "string" ? input.address.trim() : "";
+    if (
+      !/^\+?[0-9][0-9 ()-]{6,23}$/.test(phone) ||
+      phone.replace(/\D/g, "").length < 7 ||
+      phone.length > 24 ||
+      !address ||
+      address.length > 1000 ||
+      address.includes("\0")
+    ) {
+      throw { name: "InvalidShippingProfile" };
+    }
+    const user = await prisma.user.update({
+      where: { id: req.user.id },
+      data: { phone, address },
+      select: accountFields,
+    });
+    res.json(user);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function listUsers(req, res, next) {
+  try {
+    const { page: rawPage = "1" } = req.query;
+    const page = typeof rawPage === "string" ? Number(rawPage) : NaN;
+    const pageSize = 50;
+    if (!Number.isSafeInteger(page) || page < 1 || page > 1_000_000) {
+      throw { name: "InvalidPage" };
+    }
+    const users = await prisma.user.findMany({
+      select: publicUser,
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize + 1,
+    });
+    res.json({
+      users: users.slice(0, pageSize),
+      hasMore: users.length > pageSize,
+    });
+  } catch (error) {
+    next(error);
+  }
 }

@@ -1,10 +1,63 @@
 import multer from "multer";
-import { HttpError } from "../helpers/http-error.js";
+
+const errorResponses = {
+  CartItemNotFound: [404, "Item keranjang tidak ditemukan."],
+  InvalidCartItem: [
+    400,
+    "Pilih produk dan kategori, lalu isi jumlah yang valid.",
+  ],
+  ProductOrCategoryNotFound: [404, "Produk atau kategori tidak ditemukan."],
+  CartQuantityLimit: [409, "Jumlah produk melebihi batas keranjang."],
+  InvalidCartQuantity: [400, "Jumlah produk tidak valid."],
+  InvalidPage: [400, "Nomor halaman tidak valid."],
+  InvalidPageSize: [400, "Ukuran halaman tidak valid."],
+  InvalidProductFilter: [400, "Filter produk tidak valid."],
+  ProductNotFound: [404, "Produk tidak ditemukan."],
+  InvalidProductDetails: [400, "Isi nama, harga rupiah, dan deskripsi produk."],
+  InvalidNewProductDetails: [
+    400,
+    "Isi nama, harga rupiah, deskripsi, dan gambar produk.",
+  ],
+  InvalidProductImage: [
+    400,
+    "Gunakan gambar JPG, PNG, atau WebP hingga 5 MB dan 25 megapiksel.",
+  ],
+  InvalidRegistration: [
+    400,
+    "Isi nama dan email yang valid, serta kata sandi minimal 8 karakter dan maksimal 72 byte.",
+  ],
+  EmailAlreadyRegistered: [409, "Email ini sudah terdaftar."],
+  InvalidLogin: [400, "Isi email dan kata sandi yang valid."],
+  InvalidCredentials: [401, "Email atau kata sandi keliru."],
+  SignInAgain: [401, "Silakan masuk kembali."],
+  InvalidResetEmail: [400, "Masukkan email yang valid."],
+  InvalidPasswordReset: [400, "Periksa kembali tautan dan kata sandi baru."],
+  UnavailableResetLink: [400, "Tautan sudah kedaluwarsa atau telah digunakan."],
+  InvalidShippingProfile: [
+    400,
+    "Isi nomor telepon dan alamat pengiriman yang valid.",
+  ],
+  OrderNotFound: [404, "Pesanan tidak ditemukan."],
+  InvalidMidtransSignature: [401, "Tanda tangan Midtrans tidak valid."],
+  InvalidMidtransTransactionId: [400, "ID transaksi Midtrans tidak valid."],
+  InvalidShippingStatus: [400, "Status pengiriman tidak valid."],
+  CheckoutConflict: [409],
+  ShippingConflict: [409],
+  AuthenticationRequired: [401, "Silakan masuk terlebih dahulu."],
+  AdminRequired: [403, "Halaman ini hanya untuk admin."],
+  PaymentUnavailable: [
+    503,
+    "Layanan pembayaran Midtrans belum tersedia. Coba lagi sebentar.",
+  ],
+  RequestOriginForbidden: [403, "Asal permintaan tidak diizinkan."],
+  ApiRouteNotFound: [404, "Alamat API tidak ditemukan."],
+};
 
 export function errorHandler(err, _req, res, next) {
   if (res.headersSent) return next(err);
-  if (err instanceof HttpError) {
-    return res.status(err.status).json({ message: err.message });
+  if (Object.hasOwn(errorResponses, err?.name)) {
+    const [status, message = err.message] = errorResponses[err.name];
+    return res.status(status).json({ message });
   }
   if (err instanceof multer.MulterError) {
     const message =
@@ -15,7 +68,7 @@ export function errorHandler(err, _req, res, next) {
       .status(err.code === "LIMIT_FILE_SIZE" ? 413 : 400)
       .json({ message });
   }
-  if (err.status === 400 || err.status === 413) {
+  if (err?.status === 400 || err?.status === 413) {
     return res
       .status(err.status)
       .json({ message: "Format atau ukuran permintaan tidak valid." });
