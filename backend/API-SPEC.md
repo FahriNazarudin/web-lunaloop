@@ -68,6 +68,7 @@ Base URL lokal: `http://localhost:4000`
 - **User → PasswordReset (one-to-one)**. Satu pengguna dapat memiliki paling banyak satu token reset.
 - **Category → Product (one-to-many)**. Relasi opsional untuk data produk lama.
 - **User, Product, Category → CartItem (one-to-many)**. Satu item per kombinasi pengguna, produk, dan kategori pilihan. Penghapusan salah satu data yang dirujuk ikut menghapus item keranjang yang terkait.
+- **User → Order → OrderItem**. Satu pengguna memiliki banyak pesanan. Setiap pesanan menyimpan item, kategori, harga satuan, jumlah, total rupiah, dan alamat penerima saat checkout.
 
 ## Endpoints
 
@@ -84,21 +85,28 @@ Endpoint publik
 - `GET /api/categories`
 - `GET /api/products`
 - `GET /api/products/:id`
-- `GET /api/products/:id/image`
+- `POST /api/payments/midtrans/webhook` (memerlukan tanda tangan Midtrans)
 
 Endpoint dengan autentikasi
 
 - `GET /api/auth/me`
+- `PATCH /api/auth/me`
 - `GET /api/carts`
 - `GET /api/carts/:id`
 - `POST /api/carts`
 - `PUT /api/carts/:id`
 - `DELETE /api/carts/:id`
+- `POST /api/orders/checkout`
+- `GET /api/orders`
+- `GET /api/orders/:id`
+- `POST /api/orders/:id/payment-status`
 
 Endpoint dengan autentikasi dan otorisasi admin
 
 - `GET /api/admin/dashboard`
 - `GET /api/admin/users`
+- `GET /api/admin/orders`
+- `PATCH /api/admin/orders/:id/shipping`
 - `POST /api/products`
 - `PUT /api/products/:id`
 - `DELETE /api/products/:id`
@@ -108,13 +116,13 @@ Endpoint dengan autentikasi dan otorisasi admin
 
 Semua endpoint admin membutuhkan access token milik akun dengan peran `admin`.
 
-| Endpoint | Respons |
-| --- | --- |
-| `GET /api/admin/dashboard` | `200` dengan `{ customerCount, productCount }`. Jumlah customer mencakup peran `user`. Jumlah produk mencakup kedua status. |
-| `GET /api/admin/users?page=1` | `200` dengan `{ users, hasMore }`. Setiap halaman berisi hingga 50 akun dengan `id`, `name`, `email`, dan `role`. |
-| `PUT /api/products/:id` | `200` dengan detail terbaru dan `status`. Kirim `name`, `price`, dan `description`. Gunakan multipart untuk menyertakan file `image` opsional. |
-| `DELETE /api/products/:id` | `204`. Ubah status menjadi `inactive`. |
-| `PATCH /api/products/:id/reactivate` | `204`. Ubah status menjadi `active`. |
+| Endpoint                             | Respons                                                                                                                                        |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/admin/dashboard`           | `200` dengan `{ customerCount, productCount }`. Jumlah customer mencakup peran `user`. Jumlah produk mencakup kedua status.                    |
+| `GET /api/admin/users?page=1`        | `200` dengan `{ users, hasMore }`. Setiap halaman berisi hingga 50 akun dengan `id`, `name`, `email`, dan `role`.                              |
+| `PUT /api/products/:id`              | `200` dengan detail terbaru dan `status`. Kirim `name`, `price`, dan `description`. Gunakan multipart untuk menyertakan file `image` opsional. |
+| `DELETE /api/products/:id`           | `204`. Ubah status menjadi `inactive`.                                                                                                         |
+| `PATCH /api/products/:id/reactivate` | `204`. Ubah status menjadi `active`.                                                                                                           |
 
 Admin memakai endpoint daftar dan detail yang sama dengan akun biasa. Bearer token yang valid memberi akses baca ke produk `inactive` jika akun memiliki peran `admin`. Produk `inactive` tidak dapat ditambahkan ke keranjang.
 
@@ -123,6 +131,24 @@ Admin memakai endpoint daftar dan detail yang sama dengan akun biasa. Bearer tok
 Login dan pendaftaran mengembalikan JWT access token dengan masa berlaku 15 menit serta cookie `lunaloop_refresh` yang berlaku 7 hari. Cookie memakai atribut `HttpOnly`, `SameSite=Lax`, dan `Path=/api/auth`, serta `Secure` di produksi. Frontend menyimpan access token di `localStorage` dan mengirimkannya sebagai `Authorization: Bearer <accessToken>` pada endpoint yang dilindungi.
 
 Panggil `POST /api/auth/refresh` dengan cookie refresh untuk memperoleh access token baru. Logout membatalkan refresh token di perangkat tersebut. Reset kata sandi membatalkan semua refresh token akun. Access token yang sudah diterbitkan berlaku sampai waktu kedaluwarsanya.
+
+`GET /api/auth/me` menyertakan `phone` dan `address`. Nilainya `null` untuk profil yang belum lengkap. `PATCH /api/auth/me` menerima `{ phone, address }` dan mengembalikan profil akun yang sudah diperbarui.
+
+## Checkout, pembayaran, dan pengiriman
+
+| Endpoint | Request dan respons |
+| --- | --- |
+| `POST /api/orders/checkout` | Kirim tanpa body. Backend membaca nama, telepon, dan alamat dari profil akun. Respons `201` berisi `{ id, redirectUrl }`. Backend menentukan isi keranjang dan total, membuat sesi Snap, lalu menyimpan pesanan dan mengosongkan item yang dipesan dalam satu transaksi database. |
+| `GET /api/orders?page=1` | Respons `200` berisi `{ orders, hasMore }` dengan maksimal 20 pesanan milik akun per halaman. |
+| `GET /api/orders/:id` | Respons `200` berisi detail, item, status, serta `redirectUrl` jika pembayaran dapat dilanjutkan. Pesanan milik akun lain mengembalikan `404`. |
+| `POST /api/orders/:id/payment-status` | Tanpa body. Backend meminta status dari Midtrans dan mengembalikan detail terbaru milik akun. |
+| `POST /api/payments/midtrans/webhook` | Webhook bertanda tangan SHA-512. Backend mengambil status resmi lewat Get Status API dan mencocokkan ID pesanan, mata uang bila tersedia, serta total sebelum menyimpan. Respons `200` mengakui notifikasi, `401` menolak tanda tangan, dan `503` menandakan verifikasi ke Midtrans perlu dicoba ulang. |
+| `GET /api/admin/orders?page=1` | Respons `200` berisi `{ orders, hasMore }` dengan rincian item dan alamat pesanan. |
+| `PATCH /api/admin/orders/:id/shipping` | Kirim `{ shippingStatus: "shipped" }` atau `{ shippingStatus: "delivered" }`. Respons `204` jika berhasil atau status sudah sama, dan `409` jika urutan atau syarat pembayaran belum terpenuhi. |
+
+`paymentStatus` dimulai dari `pending`. Respons Midtrans `settlement` yang berhasil atau `capture` yang disetujui fraud detection mengubah status ke `paid`. Status lain yang dicatat adalah `denied`, `cancelled`, `expired`, `refunded`, dan `partially_refunded`. Selama Midtrans belum memiliki transaksi untuk sesi Snap, status pembayaran tetap seperti yang terakhir tersimpan.
+
+`shippingStatus` dimulai dari `null` dan menjadi `processing` setelah pembayaran terkonfirmasi. Saat admin memilih `shipped`, server mengecek ulang pembayaran ke Midtrans. Admin dapat menandai pengiriman yang sudah berjalan sebagai `delivered`.
 
 ## 1. POST /api/auth/register
 
@@ -457,34 +483,7 @@ Response (404 - Not Found)
 }
 ```
 
-## 9. GET /api/products/:id/image
-
-Request
-
-- params:
-
-```json
-{
-  "id": "3cfa7f8b-26db-4c68-a55f-7c581dc0b33f"
-}
-```
-
-Response (200 - OK)
-
-- headers: `Content-Type: image/webp` dan `Cache-Control: public, max-age=0, must-revalidate`
-- body: data biner gambar WebP
-
-Response (304 - Not Modified)
-
-- body kosong untuk permintaan bersyarat saat gambar belum berubah
-
-Response (404 - Not Found)
-
-```json
-{
-  "message": "Gambar tidak ditemukan."
-}
-```
+Respons daftar dan detail produk memuat `imageUri` berupa data URI WebP (`data:image/webp;base64,…`) yang dapat langsung dipakai sebagai `src` elemen gambar.
 
 ## 10. POST /api/products
 
@@ -573,15 +572,15 @@ Lihat [Global Error](#global-error) untuk respons sesi tidak valid.
 
 Semua endpoint keranjang memerlukan access token. Server mengambil pemilik keranjang dari token dan membaca nama serta harga dari data produk.
 
-| Method | Path | Body JSON | Respons |
-| ------ | ---- | --------- | ------- |
-| GET | `/api/carts` | — | `200` dengan `{ "items": [...] }` |
-| GET | `/api/carts/:id` | — | `200` dengan item |
-| POST | `/api/carts` | `{ "productId": "<UUID>", "categoryId": "<UUID>", "quantity": 2 }` | `200` dengan item. Jumlah ditambahkan jika kombinasi produk dan kategori sudah ada. |
-| PUT | `/api/carts/:id` | `{ "quantity": 3 }` | `200` dengan item setelah jumlah diganti. |
-| DELETE | `/api/carts/:id` | — | `204` tanpa body |
+| Method | Path             | Body JSON                                                          | Respons                                                                             |
+| ------ | ---------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| GET    | `/api/carts`     | —                                                                  | `200` dengan `{ "items": [...] }`                                                   |
+| GET    | `/api/carts/:id` | —                                                                  | `200` dengan item                                                                   |
+| POST   | `/api/carts`     | `{ "productId": "<UUID>", "categoryId": "<UUID>", "quantity": 2 }` | `200` dengan item. Jumlah ditambahkan jika kombinasi produk dan kategori sudah ada. |
+| PUT    | `/api/carts/:id` | `{ "quantity": 3 }`                                                | `200` dengan item setelah jumlah diganti.                                           |
+| DELETE | `/api/carts/:id` | —                                                                  | `204` tanpa body                                                                    |
 
-Objek item berisi `id`, `productId`, `categoryId`, `quantity`, `name`, `price`, dan `categoryName`. Parameter `:id` memakai ID item keranjang.
+Objek item berisi `id`, `productId`, `categoryId`, `quantity`, `name`, `price`, `imageUri`, dan `categoryName`. Parameter `:id` memakai ID item keranjang.
 
 `400` menunjukkan input tidak valid dan `401` menunjukkan sesi tidak tersedia. `404` berlaku jika produk, kategori, atau item tidak ditemukan, termasuk saat item milik akun lain. `409` berlaku jika penambahan melampaui batas jumlah.
 

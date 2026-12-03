@@ -13,6 +13,10 @@ export const routes = {
     detail: "/products/:id",
   },
   cart: "/cart",
+  order: {
+    index: "/orders",
+    detail: "/orders/:id",
+  },
   profile: "/profile",
   admin: {
     index: "/admin",
@@ -25,4 +29,8 @@ export const routes = {
 
 export function productDetailPath(id) {
   return generatePath(routes.product.detail, { id: encodeURIComponent(id) });
+}
+
+export function orderDetailPath(id) {
+  return generatePath(routes.order.detail, { id: encodeURIComponent(id) });
 }

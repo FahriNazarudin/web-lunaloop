@@ -16,11 +16,14 @@ model User {
   name          String         @db.VarChar(100)
   email         String         @unique @db.VarChar(254)
   password      String
+  phone         String?        @db.VarChar(24)
+  address       String?        @db.VarChar(1000)
   role          Role           @default(user)
   createdAt     DateTime       @default(now())
   refreshTokens RefreshToken[]
   reset         PasswordReset?
   cartItems     CartItem[]
+  orders        Order[]
 }
 
 model RefreshToken {
@@ -81,4 +84,54 @@ model CartItem {
   @@unique([userId, productId, categoryId])
   @@index([productId])
   @@index([categoryId])
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  denied
+  cancelled
+  expired
+  refunded
+  partially_refunded
+}
+
+enum ShippingStatus {
+  processing
+  shipped
+  delivered
+}
+
+model Order {
+  id                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                String          @db.Uuid
+  total                 Int
+  recipientName         String          @db.VarChar(100)
+  recipientPhone        String          @db.VarChar(24)
+  shippingAddress       String          @db.VarChar(1000)
+  paymentStatus         PaymentStatus   @default(pending)
+  shippingStatus        ShippingStatus?
+  midtransRedirectUrl   String
+  midtransStatus        String?
+  midtransTransactionId String?
+  paidAt                DateTime?
+  createdAt             DateTime        @default(now())
+  user                  User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items                 OrderItem[]
+
+  @@index([userId, createdAt, id])
+  @@index([createdAt, id])
+}
+
+model OrderItem {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId      String @db.Uuid
+  productId    String @db.Uuid
+  productName  String @db.VarChar(120)
+  categoryName String @db.VarChar(100)
+  unitPrice    Int
+  quantity     Int
+  order        Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
 }

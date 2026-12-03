@@ -1,7 +1,14 @@
 import multer from "multer";
+import { MidtransUnavailable } from "../helpers/midtrans.js";
 
 export function errorHandler(err, _req, res, next) {
   if (res.headersSent) return next(err);
+  if (err instanceof MidtransUnavailable) {
+    return res.status(503).json({
+      message:
+        "Layanan pembayaran Midtrans belum tersedia. Coba lagi sebentar.",
+    });
+  }
   if (err instanceof multer.MulterError) {
     const message =
       err.code === "LIMIT_FILE_SIZE"

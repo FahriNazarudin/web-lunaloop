@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 import { PackageOpen } from "lucide-react";
-import { productImage } from "../../api-backend/product-backend";
 import { formatPrice } from "../../utils/format-idr";
 import { routes, productDetailPath } from "../../utils/routes";
 
@@ -12,7 +11,7 @@ export function ProductGrid({ products }) {
           <Link to={productDetailPath(product.id)}>
             <div className="product-picture">
               <img
-                src={productImage(product.id)}
+                src={product.imageUri}
                 alt={product.name}
                 width="850"
                 height="850"

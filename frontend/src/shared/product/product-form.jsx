@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ImagePlus } from "lucide-react";
-import productAPI, { productImage } from "../../api-backend/product-backend";
+import productAPI from "../../api-backend/product-backend";
 import {
   imageTypes,
   productFieldsSchema,
@@ -17,7 +17,7 @@ export default function ProductForm({ initialProduct, onSaved, onPending }) {
   const [product, setProduct] = useState(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const imageSrc = preview || (editing ? productImage(initialProduct.id) : "");
+  const imageSrc = preview || (editing ? initialProduct.imageUri : "");
 
   useEffect(
     () => () => {

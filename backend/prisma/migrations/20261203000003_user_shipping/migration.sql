@@ -1,0 +1,3 @@
+ALTER TABLE "User"
+ADD COLUMN "phone" VARCHAR(24),
+ADD COLUMN "address" VARCHAR(1000);

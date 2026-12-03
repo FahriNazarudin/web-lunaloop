@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ShoppingCart } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useLoaderData } from "react-router";
-import { productImage } from "../../api-backend/product-backend";
+import { Link, Navigate, useLoaderData } from "react-router";
 import { addCartItem } from "../../store/cart/actions";
 import { formatPrice } from "../../utils/format-idr";
 import { routes } from "../../utils/routes";
@@ -13,6 +12,9 @@ const maxQuantity = 2_147_483_647;
 function AddToCartForm({ product, categories }) {
   const dispatch = useDispatch();
   const accountId = useSelector((state) => state.auth.session.user?.id);
+  const admin = useSelector(
+    (state) => state.auth.session.user?.role === "admin",
+  );
   const loading = useSelector((state) => state.auth.session.loading);
   const { userId, isLoading, saving, loadError, error } = useSelector(
     (state) => state.cart,
@@ -27,13 +29,13 @@ function AddToCartForm({ product, categories }) {
     );
 
   useEffect(() => {
-    if (!loginOpen || !accountId || userId !== accountId) return;
+    if (!loginOpen || admin || !accountId || userId !== accountId) return;
     const action = pendingAdd.current;
     pendingAdd.current = null;
     setLoginOpen(false);
     setResult(action ? "submitted" : "error");
     if (action) dispatch(action);
-  }, [accountId, dispatch, loginOpen, userId]);
+  }, [accountId, admin, dispatch, loginOpen, userId]);
 
   function dismissLogin() {
     pendingAdd.current = null;
@@ -80,6 +82,7 @@ function AddToCartForm({ product, categories }) {
     if (action) dispatch(action);
   }
 
+  if (loginOpen && admin) return <Navigate to={routes.admin.index} replace />;
   if (!categories.length) {
     return <p className="message message-error">Kategori belum tersedia.</p>;
   }
@@ -174,7 +177,7 @@ export default function ProductDetailContent() {
       <div className="product-detail">
         <div className="product-picture">
           <img
-            src={productImage(product.id)}
+            src={product.imageUri}
             alt={product.name}
             width="850"
             height="850"

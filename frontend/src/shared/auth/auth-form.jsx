@@ -2,7 +2,13 @@ import { useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import PasswordInput from "../../components/common/password-input";
 import AuthLayout from "../../components/layout/auth-layout";
-import { Link, Navigate, useLocation, useSearchParams } from "react-router";
+import {
+  Link,
+  matchPath,
+  Navigate,
+  useLocation,
+  useSearchParams,
+} from "react-router";
 import { authSchemas, resetTokenSchema } from "../../schemas/auth-schema";
 import { authRequested } from "../../store/auth/actions";
 import { routes } from "../../utils/routes";
@@ -49,11 +55,17 @@ export default function AuthForm({ mode, inDialog = false }) {
   const message = request.id === id && request.message;
 
   if (!inDialog && user && (login || register)) {
+    if (user.role === "admin")
+      return <Navigate to={routes.admin.index} replace />;
     if (fromCart) return <Navigate to={routes.cart} replace />;
-    const goToAdmin = user.role === "admin" && state?.from !== routes.profile;
-    return (
-      <Navigate to={goToAdmin ? routes.admin.index : routes.profile} replace />
-    );
+    if (
+      state?.from === routes.order.index ||
+      (typeof state?.from === "string" &&
+        matchPath(routes.order.detail, state.from))
+    ) {
+      return <Navigate to={state.from} replace />;
+    }
+    return <Navigate to={routes.profile} replace />;
   }
 
   function submit(event) {

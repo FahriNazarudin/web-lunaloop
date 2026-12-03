@@ -10,7 +10,6 @@ import { uploadImage } from "../middlewares/upload.js";
 export const products = Router();
 
 products.get("/", optionalAuthentication, ProductController.getProduct);
-products.get("/:id/image", ProductController.getProductImage);
 products.get("/:id", optionalAuthentication, ProductController.getProductById);
 products.post(
   "/",

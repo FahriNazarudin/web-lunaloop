@@ -5,7 +5,7 @@ const authenticated = { requiresAuth: true };
 const productAPI = {
   getProductList: (
     { page, page_size, sort_by, sort_order, keyword, is_active } = {},
-    signal
+    signal,
   ) => {
     const params = { page, page_size, sort_by, sort_order, keyword, is_active };
     return axiosInstance.get("/products", {
@@ -25,18 +25,16 @@ const productAPI = {
     axiosInstance.put(
       `/products/${encodeURIComponent(id)}`,
       body,
-      authenticated
+      authenticated,
     ),
   reactivateProduct: (id) =>
     axiosInstance.patch(
       `/products/${encodeURIComponent(id)}/reactivate`,
       undefined,
-      authenticated
+      authenticated,
     ),
   deleteProduct: (id) =>
     axiosInstance.delete(`/products/${encodeURIComponent(id)}`, authenticated),
 };
 
 export default productAPI;
-export const productImage = (id) =>
-  `/api/products/${encodeURIComponent(id)}/image`;

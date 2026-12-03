@@ -9,6 +9,7 @@ export const refreshCookieOptions = {
   path: "/api/auth",
 };
 export const publicUser = { id: true, name: true, email: true, role: true };
+export const accountFields = { ...publicUser, phone: true, address: true };
 
 const lifetime = 7 * 24 * 60 * 60 * 1000;
 export const hashToken = (value) =>

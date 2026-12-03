@@ -35,7 +35,11 @@ export default function authReducer(state = initialState, action) {
             session: { user: data, loading: false, error: "" },
           };
         case REFRESH_AUTH:
-          if (!state.session.user) return state;
+          if (
+            !state.session.user ||
+            (data && data.id !== state.session.user.id)
+          )
+            return state;
           return {
             ...state,
             session: { user: data, loading: false, error: "" },

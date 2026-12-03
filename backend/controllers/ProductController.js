@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { imageUri } from "../helpers/image-uri.js";
 import { prisma } from "../src/config.js";
 
 const productFields = {
@@ -8,7 +9,12 @@ const productFields = {
   description: true,
   createdAt: true,
   status: true,
+  image: true,
 };
+
+function productData({ image, ...product }) {
+  return { ...product, imageUri: imageUri(image) };
+}
 
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,7 +68,7 @@ export default class ProductController {
       take: pageSize + 1,
     });
     res.json({
-      products: rows.slice(0, pageSize),
+      products: rows.slice(0, pageSize).map(productData),
       hasMore: rows.length > pageSize && page < 1000,
     });
   }
@@ -79,23 +85,7 @@ export default class ProductController {
       : null;
     if (!product)
       return res.status(404).json({ message: "Produk tidak ditemukan." });
-    res.json(product);
-  }
-
-  static async getProductImage(req, res) {
-    const { id } = req.params;
-    const product = uuidPattern.test(id)
-      ? await prisma.product.findUnique({
-          where: { id },
-          select: { image: true },
-        })
-      : null;
-    if (!product)
-      return res.status(404).json({ message: "Gambar tidak ditemukan." });
-    res
-      .set("Cache-Control", "public, max-age=0, must-revalidate")
-      .type("webp")
-      .send(Buffer.from(product.image));
+    res.json(productData(product));
   }
 
   static postProduct(req, res) {
@@ -154,7 +144,7 @@ export default class ProductController {
           data,
           select: productFields,
         });
-        return res.json(product);
+        return res.json(productData(product));
       } catch (error) {
         if (error.code !== "P2025") throw error;
         return res.status(404).json({ message: "Produk tidak ditemukan." });
@@ -165,7 +155,7 @@ export default class ProductController {
       data,
       select: productFields,
     });
-    res.status(201).json(product);
+    res.status(201).json(productData(product));
   }
 
   static async convertImage(file) {

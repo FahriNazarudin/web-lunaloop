@@ -13,8 +13,8 @@ import RouteError from "./pages/not-found";
 import { store } from "./store";
 import { routes } from "./utils/routes";
 
-function lazyPage(load) {
-  return async () => ({ Component: (await load()).default });
+function lazyPage(load, name = "default") {
+  return async () => ({ Component: (await load())[name] });
 }
 
 function InitialPage() {
@@ -41,7 +41,10 @@ const router = createBrowserRouter([
         path: routes.admin.addProduct,
         lazy: lazyPage(() => import("./pages/product/add")),
       },
-      { path: routes.admin.payment, element: <h1>Payment</h1> },
+      {
+        path: routes.admin.payment,
+        lazy: lazyPage(() => import("./pages/orders"), "AdminOrders"),
+      },
       { path: routes.admin.customer, element: <h1>Customer</h1> },
     ],
   },
@@ -72,6 +75,16 @@ const router = createBrowserRouter([
       {
         path: routes.cart,
         lazy: lazyPage(() => import("./pages/cart")),
+        HydrateFallback: InitialPage,
+      },
+      {
+        path: routes.order.index,
+        lazy: lazyPage(() => import("./pages/orders")),
+        HydrateFallback: InitialPage,
+      },
+      {
+        path: routes.order.detail,
+        lazy: lazyPage(() => import("./pages/orders"), "OrderDetail"),
         HydrateFallback: InitialPage,
       },
       {

@@ -1,8 +1,13 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
 import { LogOut, PackageOpen, UserRound } from "lucide-react";
-import { authRequested } from "../../store/auth/actions";
+import authAPI from "../../api-backend/auth-backend";
+import { REFRESH_AUTH } from "../../store/auth/actionType";
+import {
+  apiAuthResponseSuccess,
+  authRequested,
+} from "../../store/auth/actions";
 import { routes } from "../../utils/routes";
 
 export default function ProfileContent() {
@@ -12,6 +17,27 @@ export default function ProfileContent() {
   const id = useId();
   const error = request.id === id && request.error;
   const admin = user.role === "admin";
+  const [saving, setSaving] = useState(false);
+  const [shippingError, setShippingError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  async function saveShipping(event) {
+    event.preventDefault();
+    if (saving) return;
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    setShippingError("");
+    setSaved(false);
+    setSaving(true);
+    try {
+      const account = await authAPI.updateShippingProfile(fields);
+      dispatch(apiAuthResponseSuccess(REFRESH_AUTH, account));
+      setSaved(true);
+    } catch (failure) {
+      setShippingError(failure.message);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   function logout() {
     dispatch(authRequested({ id, mode: "logout" }));
@@ -71,7 +97,56 @@ export default function ProfileContent() {
           >
             {admin ? "Kelola produk" : "Jelajahi koleksi"}
           </Link>
+          <Link className="button button-outline ml-2" to={routes.order.index}>
+            Pesanan saya
+          </Link>
         </div>
+      </div>
+      <div className="panel mt-5">
+        <h2>Data pengiriman</h2>
+        <form
+          key={user.id}
+          className="stack-form mt-4 grid max-w-xl gap-4"
+          onSubmit={saveShipping}
+          onChange={() => setSaved(false)}
+        >
+          <label>
+            Nomor telepon
+            <input
+              type="tel"
+              name="phone"
+              autoComplete="tel"
+              required
+              minLength={7}
+              maxLength={24}
+              defaultValue={user.phone ?? ""}
+            />
+          </label>
+          <label>
+            Alamat lengkap
+            <textarea
+              name="address"
+              autoComplete="street-address"
+              required
+              maxLength={1000}
+              rows={3}
+              defaultValue={user.address ?? ""}
+            />
+          </label>
+          {shippingError ? (
+            <p className="message message-error" role="alert">
+              {shippingError}
+            </p>
+          ) : null}
+          {saved ? (
+            <p className="message message-success" role="status">
+              Data pengiriman tersimpan.
+            </p>
+          ) : null}
+          <button type="submit" className="button" disabled={saving}>
+            {saving ? "Menyimpan…" : "Simpan data pengiriman"}
+          </button>
+        </form>
       </div>
     </section>
   );

@@ -1,9 +1,10 @@
 import { prisma } from "../src/config.js";
+import { imageUri } from "../helpers/image-uri.js";
 
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const maxQuantity = 2_147_483_647;
-const productFields = { name: true, price: true };
+const productFields = { name: true, price: true, image: true };
 const categoryFields = { name: true };
 const cartFields = {
   id: true,
@@ -22,8 +23,13 @@ function isQuantity(value) {
   return Number.isInteger(value) && value >= 1 && value <= maxQuantity;
 }
 
-function cartItem({ product, category, ...item }) {
-  return { ...item, ...product, categoryName: category.name };
+function cartItem({ product: { image, ...product }, category, ...item }) {
+  return {
+    ...item,
+    ...product,
+    imageUri: imageUri(image),
+    categoryName: category.name,
+  };
 }
 
 function notFound(res) {

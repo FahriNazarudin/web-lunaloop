@@ -1,6 +1,6 @@
 import { prisma } from "../src/config.js";
 import { verifyAccessToken } from "../helpers/jwt.js";
-import { publicUser } from "../helpers/refresh-token.js";
+import { accountFields } from "../helpers/refresh-token.js";
 
 export function optionalAuthentication(req, res, next) {
   if (req.get("Authorization") === undefined) return next();
@@ -13,7 +13,7 @@ export async function authentication(req, res, next) {
   if (typeof claims?.sub === "string") {
     const user = await prisma.user.findUnique({
       where: { id: claims.sub },
-      select: publicUser,
+      select: accountFields,
     });
     if (user) {
       req.user = user;

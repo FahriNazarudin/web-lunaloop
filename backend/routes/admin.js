@@ -1,4 +1,8 @@
 import { Router } from "express";
+import {
+  listAdminOrders,
+  updateShipping,
+} from "../controllers/OrderController.js";
 import { listUsers } from "../controllers/UserController.js";
 import { authentication } from "../middlewares/authentication.js";
 import { authorization } from "../middlewares/authorization.js";
@@ -20,3 +24,5 @@ admin.get("/dashboard", async (_req, res) => {
   res.json({ customerCount, productCount });
 });
 admin.get("/users", listUsers);
+admin.get("/orders", listAdminOrders);
+admin.patch("/orders/:id/shipping", updateShipping);

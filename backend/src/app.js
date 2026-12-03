@@ -4,16 +4,18 @@ import { fileURLToPath } from "node:url";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
+import { midtransWebhook } from "../controllers/OrderController.js";
 import ProductController from "../controllers/ProductController.js";
 import { errorHandler } from "../middlewares/errorHandler.js";
 import { admin } from "../routes/admin.js";
 import { authRouter } from "../routes/auth.js";
 import { carts } from "../routes/carts.js";
+import { orders } from "../routes/orders.js";
 import { products } from "../routes/products.js";
 import { appUrl } from "./config.js";
 
 const frontend = fileURLToPath(
-  new URL("../../frontend/dist/", import.meta.url),
+  new URL("../../frontend/dist/", import.meta.url)
 );
 
 export function createApp(sendResetEmail) {
@@ -48,8 +50,10 @@ export function createApp(sendResetEmail) {
   api.get("/categories", ProductController.listCategories);
   api.use("/products", products);
   api.use("/carts", carts);
+  api.use("/orders", orders);
+  api.post("/payments/midtrans/webhook", midtransWebhook);
   api.use((_req, res) =>
-    res.status(404).json({ message: "Alamat API tidak ditemukan." }),
+    res.status(404).json({ message: "Alamat API tidak ditemukan." })
   );
   app.use("/api", api);
 

@@ -43,6 +43,17 @@ npm run dev
 
 Buka [LunaLoop di localhost](http://localhost:5173). Proxy `/api` Vite mengikuti `PORT` dari `backend/.env` atau variabel lingkungan `PORT` jika diatur.
 
+### Pembayaran Midtrans
+
+1. Isi `MIDTRANS_SERVER_KEY` di `backend/.env` dengan Server Key dari dashboard Midtrans Sandbox dan gunakan `MIDTRANS_IS_PRODUCTION=false`. Simpan Server Key di backend.
+2. Jalankan `cd backend && npm run db:migrate`, lalu restart backend.
+3. Daftarkan `https://<domain-api>/api/payments/midtrans/webhook` sebagai **Payment Notification URL** di dashboard Midtrans. Untuk uji lokal yang mencakup webhook, gunakan URL HTTPS publik yang meneruskan permintaan ke backend lokal.
+4. Simpan nomor telepon dan alamat di **Profil**, lalu pilih **Bayar dengan Midtrans** di keranjang. Setelah kembali dari Snap, halaman pesanan memeriksa status ke Midtrans melalui backend. Admin mengelola pengiriman di menu **Pesanan**.
+
+`APP_URL` menentukan alamat frontend untuk kembali dari Snap. Gunakan URL HTTPS frontend saat deploy. Untuk mode produksi, ganti Server Key dengan kredensial produksi, atur `MIDTRANS_IS_PRODUCTION=true`, lalu daftarkan webhook di dashboard produksi. [Panduan Midtrans Snap](https://docs.midtrans.com/docs/snap-snap-integration-guide)
+
+Checkout mencatat pesanan dan rincian harga dalam rupiah, lalu memindahkan item dari keranjang ke pesanan setelah Snap berhasil dibuat. Total berasal dari harga produk saat checkout. Pengiriman dicatat manual oleh admin. Pembeli dapat melanjutkan pembayaran dari riwayat selama tautan Snap masih aktif.
+
 ## Struktur backend
 
 - `helpers/` berisi fungsi bcrypt, JWT, refresh token, dan validasi email.

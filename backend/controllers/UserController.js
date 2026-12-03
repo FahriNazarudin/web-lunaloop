@@ -7,6 +7,7 @@ import {
 import { normalizeEmail, validEmail } from "../helpers/email.js";
 import { accessTokenLifetime, signAccessToken } from "../helpers/jwt.js";
 import {
+  accountFields,
   createRefreshToken,
   hashToken,
   publicUser,
@@ -80,7 +81,7 @@ export async function login(req, res) {
   });
   const matches = await comparePassword(
     password,
-    record?.password ?? fallbackHash
+    record?.password ?? fallbackHash,
   );
   if (!record || !matches) {
     return res.status(401).json({ message: "Email atau kata sandi keliru." });
@@ -146,7 +147,7 @@ export function forgotPassword(sendResetEmail) {
         create: { ...data, userId: user.id },
       });
       sendResetEmail(email, value).catch((err) =>
-        console.error("Pengiriman email reset gagal:", err.message)
+        console.error("Pengiriman email reset gagal:", err.message),
       );
     }
     res.json({
@@ -201,6 +202,30 @@ export async function resetPassword(req, res) {
 
 export function me(req, res) {
   res.json(req.user);
+}
+
+export async function updateMe(req, res) {
+  const input = req.body ?? {};
+  const phone = typeof input.phone === "string" ? input.phone.trim() : "";
+  const address = typeof input.address === "string" ? input.address.trim() : "";
+  if (
+    !/^\+?[0-9][0-9 ()-]{6,23}$/.test(phone) ||
+    phone.replace(/\D/g, "").length < 7 ||
+    phone.length > 24 ||
+    !address ||
+    address.length > 1000 ||
+    address.includes("\0")
+  ) {
+    return res
+      .status(400)
+      .json({ message: "Isi nomor telepon dan alamat pengiriman yang valid." });
+  }
+  const user = await prisma.user.update({
+    where: { id: req.user.id },
+    data: { phone, address },
+    select: accountFields,
+  });
+  res.json(user);
 }
 
 export async function listUsers(req, res) {

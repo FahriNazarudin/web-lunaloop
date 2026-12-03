@@ -1,7 +1,8 @@
 import { Minus, Plus } from "lucide-react";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
-import { productImage } from "../../api-backend/product-backend";
+import orderAPI from "../../api-backend/order-backend";
 import {
   deleteCartItem,
   getCart,
@@ -43,16 +44,40 @@ export default function CartContent() {
     (state) => state.cart,
   );
   const dispatch = useDispatch();
+  const { name, phone, address } = useSelector(
+    (state) => state.auth.session.user,
+  );
+  const [checkingOut, setCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
+  const busy = saving || checkingOut;
   const total = items.reduce((sum, item) => sum + subtotal(item), 0n);
   const maxQuantity = userId ? 2_147_483_647 : Number.MAX_SAFE_INTEGER;
 
+  async function checkout() {
+    if (busy || !phone || !address) return;
+    setCheckoutError("");
+    setCheckingOut(true);
+    try {
+      const { redirectUrl } = await orderAPI.checkout();
+      window.location.assign(redirectUrl);
+    } catch (failure) {
+      setCheckoutError(failure.message);
+      setCheckingOut(false);
+    }
+  }
+
   return (
-    <section className="shell content-page" aria-busy={saving}>
+    <section className="shell content-page" aria-busy={busy}>
       <div className="section-heading catalog-heading">
         <h1>Keranjang</h1>
-        <Link className="button button-outline" to={routes.product.index}>
-          Lihat koleksi
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link className="button button-outline" to={routes.order.index}>
+            Pesanan saya
+          </Link>
+          <Link className="button button-outline" to={routes.product.index}>
+            Lihat koleksi
+          </Link>
+        </div>
       </div>
       {error ? (
         <p className="message message-error" role="alert">
@@ -84,7 +109,7 @@ export default function CartContent() {
               >
                 <img
                   className="aspect-square w-full object-cover"
-                  src={productImage(item.productId)}
+                  src={item.imageUri}
                   alt=""
                   width="96"
                   height="96"
@@ -100,7 +125,7 @@ export default function CartContent() {
                   </div>
                   <QuantityControl
                     item={item}
-                    saving={saving}
+                    saving={busy}
                     maxQuantity={maxQuantity}
                     onAdjust={(delta) =>
                       dispatch(
@@ -118,7 +143,7 @@ export default function CartContent() {
                     type="button"
                     className="text-link text-sm"
                     aria-label={`Hapus ${item.name} kategori ${item.categoryName}`}
-                    disabled={saving}
+                    disabled={busy}
                     onClick={() => dispatch(deleteCartItem(item))}
                   >
                     Hapus
@@ -130,6 +155,37 @@ export default function CartContent() {
           <div className="mt-5 flex flex-wrap justify-between gap-x-4 text-lg font-semibold">
             <span>Total</span>
             <span>{formatPrice(total)}</span>
+          </div>
+          <div className="mt-8 grid gap-4">
+            <h2 className="text-3xl">Pengiriman</h2>
+            {phone && address ? (
+              <div className="break-words">
+                <div>
+                  {name} · {phone}
+                </div>
+                <div className="whitespace-pre-wrap">{address}</div>
+                <Link className="text-link" to={routes.profile}>
+                  Ubah alamat di profil
+                </Link>
+              </div>
+            ) : (
+              <Link className="text-link" to={routes.profile}>
+                Lengkapi nomor telepon dan alamat di profil
+              </Link>
+            )}
+            {checkoutError ? (
+              <p className="message message-error" role="alert">
+                {checkoutError}
+              </p>
+            ) : null}
+            <button
+              className="button"
+              type="button"
+              disabled={busy || !phone || !address}
+              onClick={checkout}
+            >
+              {checkingOut ? "Membuka Midtrans…" : "Bayar dengan Midtrans"}
+            </button>
           </div>
         </div>
       ) : (
