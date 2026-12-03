@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { HttpError } from "../helpers/http-error.js";
 import { imageUri } from "../helpers/image-uri.js";
 import { prisma } from "../src/config.js";
 
@@ -36,20 +37,20 @@ export default class ProductController {
       typeof keyword === "string" ? keyword.trim().slice(0, 120) : "";
     const page = typeof rawPage === "string" ? Number(rawPage) : NaN;
     if (!Number.isInteger(page) || page < 1 || page > 1000) {
-      return res.status(400).json({ message: "Nomor halaman tidak valid." });
+      throw new HttpError(400, "Nomor halaman tidak valid.");
     }
 
     const pageSize =
       typeof rawPageSize === "string" ? Number(rawPageSize) : NaN;
     if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
-      return res.status(400).json({ message: "Ukuran halaman tidak valid." });
+      throw new HttpError(400, "Ukuran halaman tidak valid.");
     }
     if (
       !["created_at", "name", "price"].includes(sortBy) ||
       !["asc", "desc"].includes(sortOrder) ||
       (isActive !== undefined && !["true", "false"].includes(isActive))
     ) {
-      return res.status(400).json({ message: "Filter produk tidak valid." });
+      throw new HttpError(400, "Filter produk tidak valid.");
     }
     if (!admin && isActive === "false") {
       return res.json({ products: [], hasMore: false });
@@ -83,8 +84,7 @@ export default class ProductController {
           select: productFields,
         })
       : null;
-    if (!product)
-      return res.status(404).json({ message: "Produk tidak ditemukan." });
+    if (!product) throw new HttpError(404, "Produk tidak ditemukan.");
     res.json(productData(product));
   }
 
@@ -98,7 +98,7 @@ export default class ProductController {
 
   static async save(req, res, id) {
     if (id && !uuidPattern.test(id)) {
-      return res.status(404).json({ message: "Produk tidak ditemukan." });
+      throw new HttpError(404, "Produk tidak ditemukan.");
     }
     const { name, price, description } = req.body ?? {};
     const title = typeof name === "string" ? name.trim() : "";
@@ -119,21 +119,22 @@ export default class ProductController {
       amount > 2_000_000_000 ||
       (!id && !req.file)
     ) {
-      return res.status(400).json({
-        message: id
+      throw new HttpError(
+        400,
+        id
           ? "Isi nama, harga rupiah, dan deskripsi produk."
           : "Isi nama, harga rupiah, deskripsi, dan gambar produk.",
-      });
+      );
     }
 
     let image;
     try {
       if (req.file) image = await ProductController.convertImage(req.file);
     } catch {
-      return res.status(400).json({
-        message:
-          "Gunakan gambar JPG, PNG, atau WebP hingga 5 MB dan 25 megapiksel.",
-      });
+      throw new HttpError(
+        400,
+        "Gunakan gambar JPG, PNG, atau WebP hingga 5 MB dan 25 megapiksel.",
+      );
     }
 
     const data = { name: title, price: amount, description: details, image };
@@ -147,7 +148,7 @@ export default class ProductController {
         return res.json(productData(product));
       } catch (error) {
         if (error.code !== "P2025") throw error;
-        return res.status(404).json({ message: "Produk tidak ditemukan." });
+        throw new HttpError(404, "Produk tidak ditemukan.");
       }
     }
 
@@ -155,7 +156,10 @@ export default class ProductController {
       data,
       select: productFields,
     });
-    res.status(201).json(productData(product));
+    res
+      .location(`${req.baseUrl}/${product.id}`)
+      .status(201)
+      .json(productData(product));
   }
 
   static async convertImage(file) {
@@ -187,9 +191,7 @@ export default class ProductController {
     const result = uuidPattern.test(id)
       ? await prisma.product.updateMany({ where: { id }, data: { status } })
       : null;
-    if (!result?.count) {
-      return res.status(404).json({ message: "Produk tidak ditemukan." });
-    }
+    if (!result?.count) throw new HttpError(404, "Produk tidak ditemukan.");
     res.status(204).end();
   }
 

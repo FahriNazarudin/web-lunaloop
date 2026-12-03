@@ -3,7 +3,9 @@ import { useSelector } from "react-redux";
 import { routes } from "../../utils/routes";
 
 export default function RequireSession({ children, admin = false }) {
-  const { user, loading, error } = useSelector((state) => state.auth.session);
+  const {
+    session: { user, loading, error },
+  } = useSelector((state) => state.auth);
   const { pathname } = useLocation();
   if (loading)
     return (

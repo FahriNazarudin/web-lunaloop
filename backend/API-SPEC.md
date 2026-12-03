@@ -130,6 +130,8 @@ Admin memakai endpoint daftar dan detail yang sama dengan akun biasa. Bearer tok
 
 Login dan pendaftaran mengembalikan JWT access token dengan masa berlaku 15 menit serta cookie `lunaloop_refresh` yang berlaku 7 hari. Cookie memakai atribut `HttpOnly`, `SameSite=Lax`, dan `Path=/api/auth`, serta `Secure` di produksi. Frontend menyimpan access token di `localStorage` dan mengirimkannya sebagai `Authorization: Bearer <accessToken>` pada endpoint yang dilindungi.
 
+Endpoint yang memakai autentikasi Bearer mengembalikan `401` dengan header `WWW-Authenticate: Bearer` jika token tidak dikirim, atau `WWW-Authenticate: Bearer error="invalid_token"` jika token ditolak. Jika akun berhasil diautentikasi tetapi perannya tidak memenuhi syarat endpoint admin, responsnya `403`. Respons error memakai JSON `{ "message": "..." }`.
+
 Panggil `POST /api/auth/refresh` dengan cookie refresh untuk memperoleh access token baru. Logout membatalkan refresh token di perangkat tersebut. Reset kata sandi membatalkan semua refresh token akun. Access token yang sudah diterbitkan berlaku sampai waktu kedaluwarsanya.
 
 `GET /api/auth/me` menyertakan `phone` dan `address`. Nilainya `null` untuk profil yang belum lengkap. `PATCH /api/auth/me` menerima `{ phone, address }` dan mengembalikan profil akun yang sudah diperbarui.
@@ -512,6 +514,8 @@ Request
 Di Postman, pilih `form-data` dan tipe `File` untuk `image`. Postman akan membuat boundary multipart.
 
 Response (201 - Created)
+
+- Header `Location` berisi `/api/products/<id>`.
 
 ```json
 {

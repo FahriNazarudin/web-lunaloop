@@ -1,0 +1,114 @@
+import { createSlice } from "@reduxjs/toolkit";
+import { all, call, put, takeLatest, takeLeading } from "redux-saga/effects";
+import orderAPI from "../../api-backend/order-backend";
+
+const order = createSlice({
+  name: "order",
+  initialState: { orderList: {}, orderDetail: {}, checkout: {}, shipping: {} },
+  reducers: {
+    getOrders(state, { payload: { key } }) {
+      state.orderList = { key, loading: true };
+    },
+    ordersLoaded(state, { payload }) {
+      if (state.orderList.key === payload.key) state.orderList = payload;
+    },
+    getOrderDetail(state, { payload: { key } }) {
+      state.orderDetail = { key, loading: true };
+    },
+    leaveOrderDetail(state) {
+      state.orderDetail = {};
+    },
+    orderDetailLoaded(state, { payload }) {
+      if (state.orderDetail.key === payload.key) state.orderDetail = payload;
+    },
+    checkoutRequested(state, { payload: { key } }) {
+      state.checkout = { key, loading: true };
+    },
+    checkoutFailed(state, { payload }) {
+      state.checkout = payload;
+    },
+    checkoutFinished(state) {
+      state.checkout = {};
+    },
+    changeShipping(state, { payload: { key, id } }) {
+      state.shipping = { key, id };
+    },
+    shippingFinished(state, { payload }) {
+      if (state.shipping.key === payload.key) state.shipping = payload;
+    },
+  },
+});
+
+export const {
+  getOrders,
+  getOrderDetail,
+  leaveOrderDetail,
+  checkoutRequested,
+  changeShipping,
+} = order.actions;
+const {
+  ordersLoaded,
+  orderDetailLoaded,
+  checkoutFailed,
+  checkoutFinished,
+  shippingFinished,
+} = order.actions;
+export default order.reducer;
+
+function* loadOrders({ payload: { admin, page, key } }) {
+  const controller = new AbortController();
+  try {
+    const data = yield call(orderAPI.list, admin, page, controller.signal);
+    yield put(ordersLoaded({ key, data }));
+  } catch (error) {
+    yield put(ordersLoaded({ key, error: error.message }));
+  } finally {
+    controller.abort();
+  }
+}
+
+function* loadOrderDetail({ type, payload }) {
+  if (type === leaveOrderDetail.type) return;
+  const { id, key } = payload;
+  const controller = new AbortController();
+  let data;
+  try {
+    data = yield call(orderAPI.get, id, controller.signal);
+    yield put(orderDetailLoaded({ key, data, loading: true }));
+    data = yield call(orderAPI.refresh, id, controller.signal);
+    yield put(orderDetailLoaded({ key, data }));
+  } catch (error) {
+    yield put(orderDetailLoaded({ key, data, error: error.message }));
+  } finally {
+    controller.abort();
+  }
+}
+
+function* checkout({ payload: { key, onSuccess } }) {
+  try {
+    const { redirectUrl } = yield call(orderAPI.checkout);
+    yield call(onSuccess, redirectUrl);
+    yield put(checkoutFinished());
+  } catch (error) {
+    yield put(checkoutFailed({ key, error: error.message }));
+  }
+}
+
+function* updateShipping({ payload: { id, status, key, onSuccess } }) {
+  try {
+    yield call(orderAPI.updateShipping, id, status);
+    yield put(shippingFinished({ key }));
+    yield call(onSuccess);
+  } catch (error) {
+    yield put(shippingFinished({ key, error: error.message }));
+  }
+}
+
+export function* orderSaga() {
+  yield all([
+    takeLatest(getOrders.type, loadOrders),
+    takeLatest([getOrderDetail.type, leaveOrderDetail.type], loadOrderDetail),
+    takeLeading(checkoutRequested.type, checkout),
+    takeLeading(changeShipping.type, updateShipping),
+  ]);
+}

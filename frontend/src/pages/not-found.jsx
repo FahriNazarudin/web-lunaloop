@@ -2,7 +2,10 @@ import { Link, useRouteError } from "react-router";
 import { routes } from "../utils/routes";
 
 export default function RouteError() {
-  const error = useRouteError();
+  return <PageError error={useRouteError()} />;
+}
+
+export function PageError({ error }) {
   return (
     <section className="shell content-page narrow">
       <h1>

@@ -14,7 +14,7 @@ import { routes } from "../../utils/routes";
 const links = [
   { label: "Dashboard", to: routes.admin.index, Icon: LayoutGrid, end: true },
   { label: "Product", to: routes.admin.products, Icon: ShoppingBag },
-  { label: "Pesanan", to: routes.admin.payment, Icon: CreditCard },
+  { label: "Pesanan", to: routes.admin.orders, Icon: CreditCard },
   { label: "Customer", to: routes.admin.customer, Icon: UsersRound },
 ];
 

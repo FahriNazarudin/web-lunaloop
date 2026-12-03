@@ -58,23 +58,33 @@ Checkout mencatat pesanan dan rincian harga dalam rupiah, lalu memindahkan item 
 
 - `helpers/` berisi fungsi bcrypt, JWT, refresh token, dan validasi email.
 - `middlewares/` menangani autentikasi, akses admin, unggahan, dan error.
-- `controllers/` menangani akun, produk, dan keranjang. `routes/` menghubungkan controller dan middleware ke endpoint Express.
+- `controllers/` menangani akun, produk, dan keranjang. `controllers/orders/` memuat handler pesanan, transaksi checkout, rekonsiliasi pembayaran dan pengiriman, serta adapter Midtrans.
+- `routes/` menghubungkan controller dan middleware ke endpoint Express, termasuk rute pesanan di `routes/orders.js`.
 
 Access token JWT berlaku 15 menit dan disimpan di `localStorage`. Frontend memperbaruinya otomatis dengan cookie refresh HttpOnly yang berlaku 7 hari. Hash refresh token tersimpan di PostgreSQL agar logout dan penggantian kata sandi bisa membatalkan akses refresh.
 
-Baca [API Spec LunaLoop](backend/API-SPEC.md) untuk contoh request dan response setiap endpoint. [Draf OpenAPI](backend/openapi.yaml) dapat diimpor ke Postman.
+Baca [API Spec LunaLoop](backend/API-SPEC.md) untuk contoh request dan response setiap endpoint.
 
 ## Struktur frontend
 
 - `src/main.jsx` memulai React. `src/App.jsx` mendaftarkan rute.
-- `src/pages/` berisi halaman autentikasi, beranda, profil, dan produk, termasuk formulir admin.
+- `src/pages/` berisi layar storefront, akun, keranjang, Pesanan, dan admin.
 - `src/components/layout/` berisi layout situs dan pemeriksaan akses halaman.
 - `src/shared/` berisi formulir akun dan tampilan katalog yang dipakai ulang.
-- `src/api-backend/` mengelompokkan permintaan API akun, produk, dan keranjang melalui satu instance Axios.
-- `src/store/auth/` berisi reducer dan saga untuk sesi, login, pendaftaran, logout, dan reset kata sandi. Komponen membaca statusnya dengan React Redux.
+- `src/api-backend/` mengelompokkan permintaan HTTP akun, produk, keranjang, dan pesanan melalui satu instance Axios.
+- `src/store/` berisi action, reducer, dan saga per fitur. Layar membaca slice lewat `useSelector` dan mengirim action lewat `useDispatch`. Saga menjalankan permintaan HTTP.
+- `src/store/auth/` mengelola sesi, login, pendaftaran, logout, reset kata sandi, dan pembaruan profil.
+- `src/store/product/` mengelola daftar, detail, tambah, edit, nonaktifkan, dan aktifkan kembali produk. `src/store/order/` mengelola checkout, riwayat, pembayaran, dan pengiriman. `src/store/admin/` memuat ringkasan dashboard.
 - `src/store/cart/` berisi action, saga, dan reducer untuk memuat dan mengubah keranjang akun melalui API. Pengunjung perlu masuk untuk menambahkan produk.
 - `src/schemas/` berisi validasi Zod untuk formulir akun dan produk. `src/utils/` berisi pemformatan harga.
 - `src/index.css` menggunakan Tailwind melalui PostCSS. Ikon menggunakan Lucide React.
+
+## Menelusuri fitur
+
+| Fitur | Layar dan state frontend | Endpoint, implementasi, dan data |
+| --- | --- | --- |
+| Checkout | [Keranjang](frontend/src/pages/cart/index.jsx) → [Store Pesanan](frontend/src/store/order/index.js) | [POST /api/orders/checkout](backend/routes/orders.js) → [transaksi checkout](backend/controllers/orders/checkout.js) → [Order dan OrderItem](backend/prisma/schema.prisma#L105) |
+| Terbitkan produk | [Form produk](frontend/src/shared/product/product-form.jsx) → [Saga produk](frontend/src/store/product/sagas.js) | [POST /api/products](backend/routes/products.js) → [ProductController](backend/controllers/ProductController.js) → [Product](backend/prisma/schema.prisma#L57) |
 
 ## Halaman
 
@@ -86,7 +96,10 @@ Baca [API Spec LunaLoop](backend/API-SPEC.md) untuk contoh request dan response 
 | `/login` dan `/register`                 | Masuk dan daftar                                                                           |
 | `/forgot-password` dan `/reset-password` | Meminta tautan dan mengganti kata sandi                                                    |
 | `/profile`                               | Profil pengguna atau admin dan tombol keluar                                               |
-| `/admin`                                 | Daftar produk admin dengan pencarian otomatis dan pagination                               |
+| `/orders` dan `/orders/:id`               | Riwayat, rincian pesanan, dan status pembayaran                                             |
+| `/admin`                                 | Dashboard ringkasan customer dan produk                                                     |
+| `/admin/products`                        | Daftar produk admin dengan pencarian otomatis dan pagination                               |
+| `/admin/payment`                         | Daftar pesanan admin dan pembaruan pengiriman                                               |
 | `/admin/products/new`                    | Menerbitkan produk dengan nama, harga, deskripsi, dan foto JPG, PNG, atau WebP hingga 5 MB |
 
 ## Email dan build
@@ -118,7 +131,7 @@ Jalankan `npm run build` dari folder `frontend`, lalu `npm start` dari folder `b
 
 ## Uji integrasi
 
-Migrasikan database PostgreSQL khusus pengujian, lalu jalankan `TEST_DATABASE_URL=postgresql://... npm test` dari folder `backend`. Pengujian membuat akun dan produk sementara, menggunakan penerima email pengganti, dan menghapus data yang dibuatnya saat selesai.
+Jalankan `npm test` dari folder `backend` untuk memeriksa respons error dan proteksi Bearer lewat HTTP. Untuk menguji pendaftaran, login, otorisasi admin, dan siklus produk, migrasikan database PostgreSQL khusus pengujian lalu jalankan `TEST_DATABASE_URL=postgresql://... npm test`. Tes integrasi menghapus akun dan produk uji setelah selesai.
 
 ## Format kode
 

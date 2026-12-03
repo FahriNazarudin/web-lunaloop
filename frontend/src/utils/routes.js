@@ -21,7 +21,7 @@ export const routes = {
   admin: {
     index: "/admin",
     products: "/admin/products",
-    payment: "/admin/payment",
+    orders: "/admin/payment",
     customer: "/admin/customer",
     addProduct: "/admin/products/new",
   },

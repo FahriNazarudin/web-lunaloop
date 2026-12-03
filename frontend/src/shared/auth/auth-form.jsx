@@ -46,8 +46,10 @@ export default function AuthForm({ mode, inDialog = false }) {
   const fromCart = state?.from === routes.cart;
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";
-  const user = useSelector((store) => store.auth.session.user);
-  const request = useSelector((store) => store.auth.request);
+  const {
+    session: { user },
+    request,
+  } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const id = useId();
   const [validationError, setValidationError] = useState("");

@@ -1,4 +1,4 @@
-import { all, call, put, spawn, takeEvery } from "redux-saga/effects";
+import { all, call, put, takeEvery, takeLatest } from "redux-saga/effects";
 import productAPI from "../../api-backend/product-backend";
 import { apiProductResponseError, apiProductResponseSuccess } from "./actions";
 import {
@@ -6,45 +6,44 @@ import {
   DELETE_PRODUCT,
   GET_PRODUCT,
   GET_PRODUCT_BY_ID,
+  REACTIVATE_PRODUCT,
   UPDATE_PRODUCT,
 } from "./actionType";
 
-function* readProduct(requests, { type, payload }) {
-  requests.get(type)?.abort();
-  const controller = new AbortController();
-  requests.set(type, controller);
-
-  const { signal } = controller;
-  const { filter, id, onError } = payload;
-  try {
-    const data =
-      type === GET_PRODUCT
-        ? yield call(productAPI.getProductList, filter, signal)
-        : yield call(productAPI.getProductById, id, signal);
-    if (!signal.aborted) yield put(apiProductResponseSuccess(type, data));
-  } catch (error) {
-    if (signal.aborted) return;
-    yield put(apiProductResponseError(type, error.message));
-    if (typeof onError === "function") {
-      yield spawn(onError, error);
-    }
-  } finally {
-    if (requests.get(type) === controller) requests.delete(type);
-    controller.abort();
-  }
+function loadList({ filter }, signal) {
+  return productAPI.getProductList(filter, signal);
 }
 
-function createProduct({ data, files }) {
-  if (data instanceof FormData && !files) return productAPI.createProduct(data);
-
-  const image = Array.isArray(files) ? files[0] : files;
-  const fields = data instanceof FormData ? data : Object.entries(data);
-  const body = new FormData();
-  for (const [name, value] of fields) {
-    body.append(name, value);
+function* loadDetail({ id, includeCategories }, signal) {
+  if (!includeCategories) {
+    return { product: yield call(productAPI.getProductById, id, signal) };
   }
-  if (image) body.set("image", image);
-  return productAPI.createProduct(body);
+  const [product, categoryData] = yield all([
+    call(productAPI.getProductById, id, signal),
+    call(() => productAPI.getCategories(signal).catch(() => null)),
+  ]);
+  return { product, categories: categoryData?.categories ?? [] };
+}
+
+function* readProduct(request, { type, payload }) {
+  const controller = new AbortController();
+  try {
+    const data = yield call(request, payload, controller.signal);
+    yield put(apiProductResponseSuccess(type, data, payload.key));
+  } catch (error) {
+    yield put(
+      apiProductResponseError(
+        type,
+        {
+          message: error.message,
+          status: error.status,
+        },
+        payload.key,
+      ),
+    );
+  } finally {
+    controller.abort();
+  }
 }
 
 function* saveProduct(request, { type, payload }) {
@@ -53,28 +52,28 @@ function* saveProduct(request, { type, payload }) {
     response = yield call(request, payload);
   } catch (error) {
     yield put(apiProductResponseError(type, error.message));
+    if (payload.onError) yield call(payload.onError, error);
     return;
   }
-
   yield put(apiProductResponseSuccess(type, response));
-  if (typeof payload.onSuccess === "function") {
-    const args = type === ADD_PRODUCT ? [response.id] : [];
-    yield spawn(payload.onSuccess, ...args);
-  }
+  if (payload.onSuccess) yield call(payload.onSuccess, response);
 }
 
-export function* watchProduct() {
-  const requests = new Map();
+export default function* watchProduct() {
   yield all([
-    takeEvery([GET_PRODUCT, GET_PRODUCT_BY_ID], readProduct, requests),
-    takeEvery(ADD_PRODUCT, saveProduct, createProduct),
-    takeEvery(UPDATE_PRODUCT, saveProduct, ({ data }) =>
-      productAPI.updateProduct(data.id, data),
+    takeLatest(GET_PRODUCT, readProduct, loadList),
+    takeLatest(GET_PRODUCT_BY_ID, readProduct, loadDetail),
+    takeEvery(ADD_PRODUCT, saveProduct, ({ data }) =>
+      productAPI.createProduct(data),
     ),
-    takeEvery(DELETE_PRODUCT, saveProduct, ({ data, id }) =>
-      productAPI.deleteProduct(id ?? data?.id),
+    takeEvery(UPDATE_PRODUCT, saveProduct, ({ id, data }) =>
+      productAPI.updateProduct(id, data),
+    ),
+    takeEvery(DELETE_PRODUCT, saveProduct, ({ id }) =>
+      productAPI.deleteProduct(id),
+    ),
+    takeEvery(REACTIVATE_PRODUCT, saveProduct, ({ id }) =>
+      productAPI.reactivateProduct(id),
     ),
   ]);
 }
-
-export default watchProduct;

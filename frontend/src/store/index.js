@@ -1,6 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 import createSagaMiddleware from "redux-saga";
-import { ADD_PRODUCT } from "./product/actionType";
+import { ADD_PRODUCT, UPDATE_PRODUCT } from "./product/actionType";
 import rootReducer from "./reducers";
 import rootSaga from "./sagas";
 
@@ -12,7 +12,7 @@ export const store = configureStore({
     getDefaultMiddleware({
       thunk: false,
       serializableCheck: {
-        ignoredActions: [ADD_PRODUCT],
+        ignoredActions: [ADD_PRODUCT, UPDATE_PRODUCT],
         ignoredActionPaths: [
           "meta.arg",
           "meta.baseQueryMeta",

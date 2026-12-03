@@ -15,9 +15,12 @@ function Brand() {
 }
 
 function Header() {
-  const user = useSelector((state) => state.auth.session.user);
+  const {
+    session: { user },
+  } = useSelector((state) => state.auth);
   const admin = user?.role === "admin";
-  const hasItems = useSelector((state) => state.cart.items.length > 0);
+  const { items } = useSelector((state) => state.cart);
+  const hasItems = items.length > 0;
   return (
     <header>
       <div className="announcement">Perlengkapan rumah pilihan</div>

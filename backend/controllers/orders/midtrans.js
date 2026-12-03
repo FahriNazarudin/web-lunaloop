@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import Midtrans from "midtrans-client";
-import { appUrl } from "../src/config.js";
+import { appUrl } from "../../src/config.js";
 
 const serverKey = process.env.MIDTRANS_SERVER_KEY?.trim();
 const isProduction = process.env.MIDTRANS_IS_PRODUCTION === "true";

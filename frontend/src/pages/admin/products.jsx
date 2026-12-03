@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link } from "react-router";
 import {
   Ellipsis,
@@ -8,33 +8,34 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
-import productAPI from "../../api-backend/product-backend";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  deleteProduct,
+  getProduct,
+  getProductById,
+  reactivateProduct,
+} from "../../store/action";
 import Modal from "../../components/common/modal";
-import ProductForm from "../product/product-form";
+import ProductForm from "../../shared/product/product-form";
 import { formatPrice } from "../../utils/format-idr";
 import { routes } from "../../utils/routes";
 
 const pageSize = 10;
 
 function EditProduct({ id, onSaved, onPending }) {
-  const [product, setProduct] = useState(null);
-  const [error, setError] = useState("");
+  const dispatch = useDispatch();
+  const viewId = useId();
+  const { productById } = useSelector((state) => state.product);
   const [attempt, setAttempt] = useState(0);
+  const key = JSON.stringify([viewId, id, attempt]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    productAPI
-      .getProductById(id, signal)
-      .then((data) => {
-        if (!signal.aborted) setProduct(data);
-      })
-      .catch((failure) => {
-        if (!signal.aborted) setError(failure.message);
-      });
-    return () => controller.abort();
-  }, [id, attempt]);
+    dispatch(getProductById({ id, key }));
+  }, [dispatch, id, key]);
 
+  const current = productById.key === key;
+  const error = current && productById.error?.message;
+  const product = current && productById.data?.product;
   if (error)
     return (
       <>
@@ -45,7 +46,6 @@ function EditProduct({ id, onSaved, onPending }) {
           className="admin-button"
           type="button"
           onClick={() => {
-            setError("");
             setAttempt((current) => current + 1);
           }}
         >
@@ -63,18 +63,30 @@ function EditProduct({ id, onSaved, onPending }) {
   );
 }
 
-export default function AdminListContent() {
+export default function AdminProductsPage() {
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ page: 1, keyword: "" });
-  const [result, setResult] = useState(null);
+  const [revision, setRevision] = useState(0);
+  const dispatch = useDispatch();
+  const viewId = useId();
+  const {
+    session: { user },
+  } = useSelector((state) => state.auth);
+  const { productList } = useSelector((state) => state.product);
   const [action, setAction] = useState(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   const keyword = search.trim();
   const searchPending = keyword !== filters.keyword;
-  const loading = result?.filters !== filters;
-  const { products = [], hasMore = false, error } = result ?? {};
+  const { page, keyword: debouncedKeyword } = filters;
+  const key = JSON.stringify([viewId, page, debouncedKeyword, revision]);
+  const loading = productList.key !== key || productList.isLoading;
+  const { products = [], hasMore = false } = loading
+    ? {}
+    : (productList.data ?? {});
+  const error = !loading && productList.error?.message;
+  const role = user?.role;
 
   useEffect(() => {
     if (!searchPending) return;
@@ -85,22 +97,19 @@ export default function AdminListContent() {
   }, [keyword, searchPending]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    const { page, keyword } = filters;
-    productAPI
-      .getProductList({ page, page_size: pageSize, keyword }, signal)
-      .then((data) => {
-        if (!signal.aborted) setResult({ filters, ...data });
-      })
-      .catch((failure) => {
-        if (!signal.aborted) setResult({ filters, error: failure.message });
-      });
-    return () => controller.abort();
-  }, [filters]);
+    if (role === "admin") {
+      dispatch(
+        getProduct({
+          key,
+          filter: { page, page_size: pageSize, keyword: debouncedKeyword },
+        }),
+      );
+    }
+  }, [dispatch, key, role, page, debouncedKeyword]);
 
   function refresh(page = filters.page) {
     setFilters((current) => ({ ...current, page }));
+    setRevision((current) => current + 1);
   }
 
   function saved(message, page) {
@@ -109,20 +118,28 @@ export default function AdminListContent() {
     refresh(page);
   }
 
-  async function changeStatus() {
+  function changeStatus() {
+    if (busy) return;
     const { product, type } = action;
     const deleting = type === "delete";
+    const change = deleting ? deleteProduct : reactivateProduct;
     setBusy(true);
     setActionError("");
-    try {
-      if (deleting) await productAPI.deleteProduct(product.id);
-      else await productAPI.reactivateProduct(product.id);
-      saved(deleting ? "Produk dinonaktifkan." : "Produk diaktifkan kembali.");
-    } catch (failure) {
-      setActionError(failure.message);
-    } finally {
-      setBusy(false);
-    }
+    dispatch(
+      change({
+        id: product.id,
+        onSuccess: () => {
+          setBusy(false);
+          saved(
+            deleting ? "Produk dinonaktifkan." : "Produk diaktifkan kembali.",
+          );
+        },
+        onError: (failure) => {
+          setBusy(false);
+          setActionError(failure.message);
+        },
+      }),
+    );
   }
 
   function openActions(product) {

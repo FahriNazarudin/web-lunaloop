@@ -32,6 +32,14 @@ function* checkSession({ type }) {
 
 function* authenticate({ type, payload: { mode, fields } }) {
   try {
+    if (mode === "shipping-profile") {
+      const user = yield call(authAPI.updateShippingProfile, fields);
+      return apiAuthResponseSuccess(type, {
+        mode,
+        user,
+        response: { message: "Data pengiriman tersimpan." },
+      });
+    }
     const response =
       mode === "logout"
         ? yield call(authAPI.logoutSession)
@@ -63,7 +71,8 @@ function changesAuthentication(action) {
   const { actionType, data } = action.payload;
   return (
     actionType === CHECK_SESSION ||
-    (actionType === SUBMIT_AUTH && data.mode !== "forgot-password")
+    (actionType === SUBMIT_AUTH &&
+      !["forgot-password", "shipping-profile"].includes(data.mode))
   );
 }
 

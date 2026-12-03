@@ -9,10 +9,8 @@ export default function AdminAccount() {
   const id = useId();
   const dispatch = useDispatch();
   const {
-    pending,
-    error,
-    id: requestId,
-  } = useSelector((state) => state.auth.request);
+    request: { pending, error, id: requestId },
+  } = useSelector((state) => state.auth);
 
   useEffect(() => {
     if (!open) return;

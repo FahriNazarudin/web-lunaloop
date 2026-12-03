@@ -4,13 +4,13 @@ import { fileURLToPath } from "node:url";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
-import { midtransWebhook } from "../controllers/OrderController.js";
 import ProductController from "../controllers/ProductController.js";
+import { HttpError } from "../helpers/http-error.js";
 import { errorHandler } from "../middlewares/errorHandler.js";
 import { admin } from "../routes/admin.js";
 import { authRouter } from "../routes/auth.js";
 import { carts } from "../routes/carts.js";
-import { orders } from "../routes/orders.js";
+import { orderPayments, orders } from "../routes/orders.js";
 import { products } from "../routes/products.js";
 import { appUrl } from "./config.js";
 
@@ -30,16 +30,14 @@ export function createApp(sendResetEmail) {
   });
 
   api.use(cors({ origin: appUrl.origin, credentials: true }));
-  api.use((req, res, next) => {
+  api.use((req, _res, next) => {
     const origin = req.get("Origin");
     if (
       !["GET", "HEAD", "OPTIONS"].includes(req.method) &&
       origin &&
       origin !== appUrl.origin
     ) {
-      return res
-        .status(403)
-        .json({ message: "Asal permintaan tidak diizinkan." });
+      throw new HttpError(403, "Asal permintaan tidak diizinkan.");
     }
     next();
   });
@@ -51,10 +49,10 @@ export function createApp(sendResetEmail) {
   api.use("/products", products);
   api.use("/carts", carts);
   api.use("/orders", orders);
-  api.post("/payments/midtrans/webhook", midtransWebhook);
-  api.use((_req, res) =>
-    res.status(404).json({ message: "Alamat API tidak ditemukan." })
-  );
+  api.use("/payments", orderPayments);
+  api.use(() => {
+    throw new HttpError(404, "Alamat API tidak ditemukan.");
+  });
   app.use("/api", api);
 
   if (existsSync(frontend)) {

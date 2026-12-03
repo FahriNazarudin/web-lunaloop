@@ -1,27 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId } from "react";
 import { ShoppingBag, UsersRound } from "lucide-react";
-import axiosInstance from "../../api-backend/axios-instance";
+import { useDispatch, useSelector } from "react-redux";
+import { getDashboard } from "../../store/admin";
 
 const formatCount = new Intl.NumberFormat("id-ID");
 
 export default function AdminDashboard() {
-  const [counts, setCounts] = useState(null);
-  const [error, setError] = useState("");
-  const [attempt, setAttempt] = useState(0);
+  const key = useId();
+  const dispatch = useDispatch();
+  const { dashboard } = useSelector((state) => state.admin);
+  const { data: counts, error } = dashboard.key === key ? dashboard : {};
 
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    axiosInstance
-      .get("/admin/dashboard", { requiresAuth: true, signal })
-      .then((data) => {
-        if (!signal.aborted) setCounts(data);
-      })
-      .catch((failure) => {
-        if (!signal.aborted) setError(failure.message);
-      });
-    return () => controller.abort();
-  }, [attempt]);
+    dispatch(getDashboard(key));
+  }, [dispatch, key]);
 
   return (
     <section>
@@ -36,10 +28,7 @@ export default function AdminDashboard() {
           <button
             className="admin-button"
             type="button"
-            onClick={() => {
-              setError("");
-              setAttempt((current) => current + 1);
-            }}
+            onClick={() => dispatch(getDashboard(key))}
           >
             Coba lagi
           </button>

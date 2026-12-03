@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ImagePlus } from "lucide-react";
-import productAPI from "../../api-backend/product-backend";
+import { useDispatch, useSelector } from "react-redux";
+import { addProduct, updateProduct } from "../../store/product/actions";
 import {
   imageTypes,
   productFieldsSchema,
@@ -15,7 +16,8 @@ export default function ProductForm({ initialProduct, onSaved, onPending }) {
   const [preview, setPreview] = useState("");
   const [fileName, setFileName] = useState("");
   const [product, setProduct] = useState(null);
-  const [pending, setPending] = useState(false);
+  const dispatch = useDispatch();
+  const { saving: pending } = useSelector((state) => state.product);
   const [error, setError] = useState("");
   const imageSrc = preview || (editing ? initialProduct.imageUri : "");
 
@@ -44,8 +46,9 @@ export default function ProductForm({ initialProduct, onSaved, onPending }) {
     setPreview(URL.createObjectURL(file));
   }
 
-  async function submit(event) {
+  function submit(event) {
     event.preventDefault();
+    if (pending) return;
     setProduct(null);
     setError("");
     const form = event.currentTarget;
@@ -61,25 +64,29 @@ export default function ProductForm({ initialProduct, onSaved, onPending }) {
     const body = new FormData();
     for (const [name, value] of Object.entries(result.data))
       body.set(name, value);
-    setPending(true);
     onPending?.(true);
-    try {
-      if (editing) {
-        await productAPI.updateProduct(initialProduct.id, body);
-        onSaved();
-      } else {
-        const data = await productAPI.createProduct(body);
-        form.reset();
-        setPreview("");
-        setFileName("");
-        setProduct(data);
-      }
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setPending(false);
-      onPending?.(false);
-    }
+    const save = editing ? updateProduct : addProduct;
+    dispatch(
+      save({
+        id: initialProduct?.id,
+        data: body,
+        onSuccess: (savedProduct) => {
+          onPending?.(false);
+          if (editing) {
+            onSaved();
+            return;
+          }
+          form.reset();
+          setPreview("");
+          setFileName("");
+          setProduct(savedProduct);
+        },
+        onError: (failure) => {
+          onPending?.(false);
+          setError(failure.message);
+        },
+      }),
+    );
   }
 
   return (

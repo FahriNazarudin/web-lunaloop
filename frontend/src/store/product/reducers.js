@@ -5,71 +5,42 @@ import {
   DELETE_PRODUCT,
   GET_PRODUCT,
   GET_PRODUCT_BY_ID,
-  RESET_PRODUCT,
+  REACTIVATE_PRODUCT,
   UPDATE_PRODUCT,
 } from "./actionType";
 
 const initialState = {
-  productList: [],
-  productById: [],
-  error: "",
+  productList: {},
+  productById: {},
   saving: false,
-  isSuccess: false,
-  isLoading: false,
 };
 
-export default function MasterProduct(state = initialState, action) {
-  switch (action.type) {
-    case RESET_PRODUCT:
-      return initialState;
+const reads = {
+  [GET_PRODUCT]: "productList",
+  [GET_PRODUCT_BY_ID]: "productById",
+};
 
+export default function productReducer(
+  state = initialState,
+  { type, payload },
+) {
+  switch (type) {
     case GET_PRODUCT:
     case GET_PRODUCT_BY_ID:
-      return { ...state, isLoading: true, error: "" };
-
+      return { ...state, [reads[type]]: { key: payload.key, isLoading: true } };
     case ADD_PRODUCT:
     case UPDATE_PRODUCT:
     case DELETE_PRODUCT:
-      return { ...state, saving: true, isSuccess: false, error: "" };
-
-    case API_PRODUCT_RESPONSE_SUCCESS: {
-      const { actionType, data } = action.payload;
-      switch (actionType) {
-        case GET_PRODUCT:
-          return { ...state, productList: data, isLoading: false, error: "" };
-        case GET_PRODUCT_BY_ID:
-          return { ...state, productById: data, isLoading: false, error: "" };
-        case ADD_PRODUCT:
-        case UPDATE_PRODUCT:
-        case DELETE_PRODUCT:
-          return {
-            ...state,
-            saving: false,
-            isSuccess: true,
-            response: data,
-            error: "",
-          };
-        default:
-          return state;
-      }
-    }
-
+    case REACTIVATE_PRODUCT:
+      return { ...state, saving: true };
+    case API_PRODUCT_RESPONSE_SUCCESS:
     case API_PRODUCT_RESPONSE_ERROR: {
-      const { actionType, error } = action.payload;
-      switch (actionType) {
-        case GET_PRODUCT:
-          return { ...state, productList: null, isLoading: false, error };
-        case GET_PRODUCT_BY_ID:
-          return { ...state, productById: {}, isLoading: false, error };
-        case ADD_PRODUCT:
-        case UPDATE_PRODUCT:
-        case DELETE_PRODUCT:
-          return { ...state, saving: false, isSuccess: false, error };
-        default:
-          return state;
-      }
+      const { actionType, data, error, key } = payload;
+      const field = reads[actionType];
+      if (!field) return { ...state, saving: false };
+      if (state[field].key !== key) return state;
+      return { ...state, [field]: { key, data, error, isLoading: false } };
     }
-
     default:
       return state;
   }

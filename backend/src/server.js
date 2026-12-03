@@ -15,7 +15,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     throw new Error("APP_URL produksi harus menggunakan HTTPS.");
   if ((production || SMTP_URL || MAIL_FROM) && !(SMTP_URL && MAIL_FROM)) {
     throw new Error(
-      "Isi SMTP_URL dan MAIL_FROM untuk mengirim email reset kata sandi.",
+      "Isi SMTP_URL dan MAIL_FROM untuk mengirim email reset kata sandi."
     );
   }
 
@@ -39,6 +39,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 4000);
   const host = process.env.HOST || (production ? "0.0.0.0" : "127.0.0.1");
   app.listen(port, host, () =>
-    console.info(`LunaLoop API aktif di http://localhost:${port}`),
+    console.info(`LunaLoop API aktif di http://localhost:${port}`)
   );
 }

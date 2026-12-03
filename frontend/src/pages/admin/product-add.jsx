@@ -1,8 +1,8 @@
 import { Link } from "react-router";
-import ProductForm from "./product-form";
+import ProductForm from "../../shared/product/product-form";
 import { routes } from "../../utils/routes";
 
-export default function ProductAddContent() {
+export default function ProductAddPage() {
   return (
     <section>
       <nav className="breadcrumb" aria-label="Jejak navigasi">

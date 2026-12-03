@@ -6,9 +6,9 @@ import {
 } from "react-router";
 import { Provider } from "react-redux";
 import StorefrontLayout from "./components/layout/storefront-layout";
-import Home, { loadHome } from "./pages/home";
-import Catalog, { loadProducts } from "./pages/product";
-import ProductDetail, { loadProduct } from "./pages/product/detail";
+import Home from "./pages/home";
+import Catalog from "./pages/product";
+import ProductDetail from "./pages/product/detail";
 import RouteError from "./pages/not-found";
 import { store } from "./store";
 import { routes } from "./utils/routes";
@@ -32,18 +32,18 @@ const router = createBrowserRouter([
     lazy: lazyPage(() => import("./pages/admin")),
     HydrateFallback: InitialPage,
     children: [
-      { index: true, lazy: lazyPage(() => import("./shared/admin/dashboard")) },
+      { index: true, lazy: lazyPage(() => import("./pages/admin/dashboard")) },
       {
         path: routes.admin.products,
-        lazy: lazyPage(() => import("./shared/admin/list-content")),
+        lazy: lazyPage(() => import("./pages/admin/products")),
       },
       {
         path: routes.admin.addProduct,
-        lazy: lazyPage(() => import("./pages/product/add")),
+        lazy: lazyPage(() => import("./pages/admin/product-add")),
       },
       {
-        path: routes.admin.payment,
-        lazy: lazyPage(() => import("./pages/orders"), "AdminOrders"),
+        path: routes.admin.orders,
+        lazy: lazyPage(() => import("./pages/orders/list"), "AdminOrders"),
       },
       { path: routes.admin.customer, element: <h1>Customer</h1> },
     ],
@@ -53,21 +53,18 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        loader: loadHome,
         Component: Home,
         HydrateFallback: InitialPage,
         errorElement: <RouteError />,
       },
       {
         path: routes.product.index,
-        loader: loadProducts,
         Component: Catalog,
         HydrateFallback: InitialPage,
         errorElement: <RouteError />,
       },
       {
         path: routes.product.detail,
-        loader: loadProduct,
         Component: ProductDetail,
         HydrateFallback: InitialPage,
         errorElement: <RouteError />,
@@ -79,12 +76,12 @@ const router = createBrowserRouter([
       },
       {
         path: routes.order.index,
-        lazy: lazyPage(() => import("./pages/orders")),
+        lazy: lazyPage(() => import("./pages/orders/list")),
         HydrateFallback: InitialPage,
       },
       {
         path: routes.order.detail,
-        lazy: lazyPage(() => import("./pages/orders"), "OrderDetail"),
+        lazy: lazyPage(() => import("./pages/orders/detail")),
         HydrateFallback: InitialPage,
       },
       {

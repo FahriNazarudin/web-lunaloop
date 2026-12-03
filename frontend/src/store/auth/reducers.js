@@ -53,6 +53,8 @@ export default function authReducer(state = initialState, action) {
           };
           if (mode === "forgot-password") return { ...state, request };
 
+          if (mode === "shipping-profile" && user.id !== state.session.user?.id)
+            return { ...state, request };
           return {
             ...state,
             request,
