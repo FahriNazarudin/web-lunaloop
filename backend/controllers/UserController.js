@@ -80,7 +80,7 @@ export async function login(req, res) {
   });
   const matches = await comparePassword(
     password,
-    record?.password ?? fallbackHash,
+    record?.password ?? fallbackHash
   );
   if (!record || !matches) {
     return res.status(401).json({ message: "Email atau kata sandi keliru." });
@@ -146,7 +146,7 @@ export function forgotPassword(sendResetEmail) {
         create: { ...data, userId: user.id },
       });
       sendResetEmail(email, value).catch((err) =>
-        console.error("Pengiriman email reset gagal:", err.message),
+        console.error("Pengiriman email reset gagal:", err.message)
       );
     }
     res.json({
@@ -216,5 +216,8 @@ export async function listUsers(req, res) {
     skip: (page - 1) * pageSize,
     take: pageSize + 1,
   });
-  res.json({ users: users.slice(0, pageSize), hasMore: users.length > pageSize });
+  res.json({
+    users: users.slice(0, pageSize),
+    hasMore: users.length > pageSize,
+  });
 }

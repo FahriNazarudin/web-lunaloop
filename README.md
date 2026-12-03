@@ -71,7 +71,7 @@ Baca [API Spec LunaLoop](backend/API-SPEC.md) untuk contoh request dan response 
 | ---------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `/`                                      | Beranda dan produk terbaru                                                                 |
 | `/products` dan `/products/:id`          | Katalog, pencarian, dan detail produk                                                      |
-| `/cart`                                  | Lihat keranjang, ubah jumlah, atau hapus item                                               |
+| `/cart`                                  | Lihat keranjang, ubah jumlah, atau hapus item                                              |
 | `/login` dan `/register`                 | Masuk dan daftar                                                                           |
 | `/forgot-password` dan `/reset-password` | Meminta tautan dan mengganti kata sandi                                                    |
 | `/profile`                               | Profil pengguna atau admin dan tombol keluar                                               |
@@ -80,7 +80,28 @@ Baca [API Spec LunaLoop](backend/API-SPEC.md) untuk contoh request dan response 
 
 ## Email dan build
 
-Pada mode pengembangan tanpa SMTP, tautan reset dicetak di terminal API dan berlaku 30 menit. Untuk mengirim email, atur `SMTP_URL` dan `MAIL_FROM` di `backend/.env`. Di produksi, isi keduanya dan arahkan `APP_URL` ke alamat HTTPS website.
+Pada mode pengembangan tanpa SMTP, tautan reset dicetak di terminal API dan berlaku 30 menit. Untuk mengirim ke inbox, isi `SMTP_URL` dan `MAIL_FROM` di `backend/.env` dengan kredensial SMTP dan alamat pengirim yang diizinkan penyedia.
+
+Untuk uji lokal dengan Gmail:
+
+1. Aktifkan Verifikasi 2 Langkah pada akun Gmail pengirim, lalu buat [App Password](https://myaccount.google.com/apppasswords) khusus LunaLoop. Salin nilainya langsung ke `backend/.env`.
+2. Ganti `namaakun` dengan nama akun pengirim di kedua baris berikut. Ganti `APP_PASSWORD` dengan App Password tanpa spasi. Pertahankan `%40` untuk karakter `@` pada username di URL.
+
+   ```dotenv
+   SMTP_URL=smtps://namaakun%40gmail.com:APP_PASSWORD@smtp.gmail.com:465
+   MAIL_FROM="LunaLoop <namaakun@gmail.com>"
+   APP_URL=http://localhost:5173
+   ```
+
+3. Dari folder `backend`, verifikasi koneksi dan autentikasi SMTP.
+
+   ```sh
+   node --env-file=.env --input-type=module -e 'import nodemailer from "nodemailer"; await nodemailer.createTransport(process.env.SMTP_URL).verify(); console.log("SMTP siap");'
+   ```
+
+4. Restart backend, minta tautan dari [Lupa kata sandi](http://localhost:5173/forgot-password), lalu periksa inbox dan spam untuk alamat akun LunaLoop yang terdaftar dan bisa kamu akses. Buka tautannya di perangkat yang menjalankan LunaLoop.
+
+Untuk pengguna di perangkat lain, deploy LunaLoop dan isi `APP_URL` dengan URL HTTPS publik. Di produksi, gunakan penyedia email transaksional dengan domain pengirim terverifikasi dan pasang catatan SPF, DKIM, serta DMARC sesuai petunjuk penyedia.
 
 Jalankan `npm run build` dari folder `frontend`, lalu `npm start` dari folder `backend` untuk melayani hasil build dan API dari Express. Atur `APP_URL=http://localhost:4000` di `backend/.env` saat membuka hasil build melalui Express secara lokal.
 

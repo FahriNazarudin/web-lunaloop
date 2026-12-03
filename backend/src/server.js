@@ -3,6 +3,7 @@ import nodemailer from "nodemailer";
 import { jwtSecret } from "../helpers/jwt.js";
 import { createApp } from "./app.js";
 import { appUrl, prisma, production } from "./config.js";
+import { passwordResetEmail } from "./password-reset-email.js";
 
 export { createApp };
 
@@ -29,8 +30,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     await mailer.sendMail({
       from: MAIL_FROM,
       to: email,
-      subject: "Atur ulang kata sandi LunaLoop",
-      text: `Gunakan tautan ini dalam 30 menit untuk mengatur ulang kata sandi LunaLoop kamu:\n\n${link}\n\nAbaikan email ini jika kamu tidak memintanya.`,
+      ...passwordResetEmail(link),
     });
   });
 
