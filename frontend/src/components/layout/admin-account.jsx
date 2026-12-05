@@ -1,3 +1,4 @@
+import { statusClasses } from "../common/status";
 import { useEffect, useId, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { authRequested } from "../../store/auth/actions";
@@ -25,7 +26,7 @@ export default function AdminAccount() {
 
   return (
     <div
-      className="admin-account"
+      className="relative"
       ref={containerRef}
       onBlur={(event) => {
         if (
@@ -44,7 +45,7 @@ export default function AdminAccount() {
     >
       <button
         ref={buttonRef}
-        className="admin-avatar"
+        className="grid size-11 place-items-center rounded-full border border-outline bg-subtle font-bold text-ink hover:bg-surface"
         type="button"
         aria-label="Menu admin"
         aria-expanded={open}
@@ -53,8 +54,14 @@ export default function AdminAccount() {
       >
         A
       </button>
-      <div className="admin-account-dropdown" id={id} hidden={!open}>
+      <div
+        className="admin-account-panel absolute right-0 top-full z-20 mt-2 w-64 rounded-control border border-outline bg-surface p-1.5 shadow-lg"
+        id={id}
+        hidden={!open}
+        inert={!open}
+      >
         <button
+          className="min-h-11 w-full rounded-control px-3 py-2 text-left text-sm text-ink hover:bg-subtle disabled:opacity-50"
           type="button"
           disabled={pending}
           onClick={() => dispatch(authRequested({ id, mode: "logout" }))}
@@ -62,7 +69,7 @@ export default function AdminAccount() {
           {pending && requestId === id ? "Memproses…" : "Logout"}
         </button>
         {requestId === id && error ? (
-          <p className="message message-error" role="alert">
+          <p className={`${statusClasses("error")} !mb-0 mt-1`} role="alert">
             {error}
           </p>
         ) : null}

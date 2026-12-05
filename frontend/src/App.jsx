@@ -4,7 +4,9 @@ import {
   RouterProvider,
   useLocation,
 } from "react-router";
+import { Toaster } from "react-hot-toast";
 import { Provider } from "react-redux";
+import Status from "./components/common/status";
 import StorefrontLayout from "./components/layout/storefront-layout";
 import Home from "./pages/home";
 import Catalog from "./pages/product";
@@ -20,9 +22,11 @@ function lazyPage(load, name = "default") {
 function InitialPage() {
   const { pathname } = useLocation();
   return (
-    <p className="shell content-page" role="status">
-      {pathname === routes.home ? "Memuat LunaLoop…" : "Memuat halaman…"}
-    </p>
+    <div className="page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
+      <Status>
+        {pathname === routes.home ? "Memuat LunaLoop…" : "Memuat halaman…"}
+      </Status>
+    </div>
   );
 }
 
@@ -45,8 +49,40 @@ const router = createBrowserRouter([
         path: routes.admin.orders,
         lazy: lazyPage(() => import("./pages/orders/list"), "AdminOrders"),
       },
-      { path: routes.admin.customer, element: <h1>Customer</h1> },
+      {
+        path: routes.admin.customer,
+        element: (
+          <section>
+            <div className="admin-heading mb-6 flex flex-wrap items-center justify-between gap-4  pb-4">
+              <h1>Pelanggan</h1>
+            </div>
+            <p className="grid justify-items-center gap-3 rounded-panel border border-outline bg-subtle px-5 py-10 text-center">
+              Daftar pelanggan belum tersedia.
+            </p>
+          </section>
+        ),
+      },
     ],
+  },
+  {
+    path: routes.auth.login,
+    lazy: lazyPage(() => import("./pages/auth/login")),
+    HydrateFallback: InitialPage,
+  },
+  {
+    path: routes.auth.register,
+    lazy: lazyPage(() => import("./pages/auth/register")),
+    HydrateFallback: InitialPage,
+  },
+  {
+    path: routes.auth.forgotPassword,
+    lazy: lazyPage(() => import("./pages/auth/forgot-password")),
+    HydrateFallback: InitialPage,
+  },
+  {
+    path: routes.auth.resetPassword,
+    lazy: lazyPage(() => import("./pages/auth/reset-password")),
+    HydrateFallback: InitialPage,
   },
   {
     Component: StorefrontLayout,
@@ -85,26 +121,6 @@ const router = createBrowserRouter([
         HydrateFallback: InitialPage,
       },
       {
-        path: routes.auth.login,
-        lazy: lazyPage(() => import("./pages/auth/login")),
-        HydrateFallback: InitialPage,
-      },
-      {
-        path: routes.auth.register,
-        lazy: lazyPage(() => import("./pages/auth/register")),
-        HydrateFallback: InitialPage,
-      },
-      {
-        path: routes.auth.forgotPassword,
-        lazy: lazyPage(() => import("./pages/auth/forgot-password")),
-        HydrateFallback: InitialPage,
-      },
-      {
-        path: routes.auth.resetPassword,
-        lazy: lazyPage(() => import("./pages/auth/reset-password")),
-        HydrateFallback: InitialPage,
-      },
-      {
         path: routes.profile,
         lazy: lazyPage(() => import("./pages/profile")),
         HydrateFallback: InitialPage,
@@ -129,6 +145,7 @@ export default function App() {
   return (
     <Provider store={store}>
       <RouterProvider router={router} />
+      <Toaster position="top-center" />
     </Provider>
   );
 }

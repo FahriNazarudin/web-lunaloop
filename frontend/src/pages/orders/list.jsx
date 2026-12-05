@@ -1,6 +1,11 @@
+import { statusClasses } from "../../components/common/status";
+import StoreButton from "../../components/common/button";
+import { Button } from "../../components/ui/button";
+import { Card } from "../../components/ui/card";
 import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
+import Status from "../../components/common/status";
 import RequireSession from "../../components/layout/require-session";
 import { formatPrice } from "../../utils/format-idr";
 import { orderDate, OrderDetails, OrderStatus } from "./order-summary";
@@ -22,7 +27,8 @@ function OrderList({ admin = false }) {
   const { data, error: loadError } = orderList.key === key ? orderList : {};
   const error = loadError || (shipping.key === key && shipping.error);
   const rowSaving = shipping.key === key && shipping.id;
-  const button = admin ? "admin-button" : "button button-outline";
+  const OrderButton = admin ? Button : StoreButton;
+  const OrderCard = admin ? Card : "div";
 
   useEffect(() => {
     if (userId) dispatch(getOrders({ key, admin, page }));
@@ -39,109 +45,138 @@ function OrderList({ admin = false }) {
   }
 
   return (
-    <section className={admin ? undefined : "shell content-page"}>
-      <div className={admin ? "admin-page-heading" : "section-heading"}>
-        <h1>{admin ? "Pesanan" : "Pesanan saya"}</h1>
-        <button
+    <section
+      className={
+        admin
+          ? undefined
+          : "page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16"
+      }
+    >
+      <div
+        className={
+          admin
+            ? "admin-heading mb-6 flex flex-wrap items-center justify-between gap-4  pb-4"
+            : "mb-5 tablet:mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4"
+        }
+      >
+        <h1 className="break-anywhere text-4xl tablet:text-5xl lg:text-6xl">
+          {admin ? "Pesanan" : "Pesanan saya"}
+        </h1>
+        <OrderButton
           type="button"
-          className={button}
+          variant="outline"
+          className="min-h-11"
           disabled={Boolean(rowSaving)}
           onClick={() => reload()}
         >
           Muat ulang
-        </button>
+        </OrderButton>
       </div>
       {error ? (
-        <p className="message message-error" role="alert">
+        <p className={statusClasses("error")} role="alert">
           {error}
         </p>
       ) : null}
       {data ? (
         <>
           {data.orders.length ? (
-            <ul className="grid list-none gap-4 p-0">
+            <ul className="grid list-none gap-4 p-0" role="list">
               {data.orders.map((order) => (
-                <li className="panel break-words" key={order.id}>
-                  <h2 className="text-2xl">
+                <li key={order.id}>
+                  <OrderCard
+                    className={`${admin ? "p-4 tablet:p-6" : "rounded-panel border border-outline bg-surface p-5 tablet:p-8"} grid items-start gap-x-6 gap-y-3 break-anywhere tablet:grid-cols-2`}
+                  >
+                    <div>
+                      <h2 className="mb-2 text-2xl">
+                        {admin ? (
+                          orderDate.format(new Date(order.createdAt))
+                        ) : (
+                          <Link
+                            className="font-semibold underline underline-offset-4"
+                            to={orderDetailPath(order.id)}
+                          >
+                            {orderDate.format(new Date(order.createdAt))}
+                          </Link>
+                        )}
+                      </h2>
+                      <div className="text-sm text-muted">{order.id}</div>
+                      <div>{formatPrice(order.total)}</div>
+                    </div>
+                    <OrderStatus order={order} compact />
                     {admin ? (
-                      "Pesanan"
-                    ) : (
-                      <Link to={orderDetailPath(order.id)}>Lihat pesanan</Link>
-                    )}
-                  </h2>
-                  <div className="text-sm text-muted">{order.id}</div>
-                  <div>
-                    {orderDate.format(new Date(order.createdAt))} ·{" "}
-                    {formatPrice(order.total)}
-                  </div>
-                  <OrderStatus order={order} />
-                  {admin ? (
-                    <>
-                      <details>
-                        <summary className="cursor-pointer">
-                          Rincian pesanan
-                        </summary>
-                        <OrderDetails order={order} />
-                      </details>
-                      {order.shippingStatus === "processing" &&
-                      order.paymentStatus === "paid" ? (
-                        <button
-                          type="button"
-                          className="admin-button mt-4"
-                          disabled={Boolean(rowSaving)}
-                          onClick={() => moveShipping(order.id, "shipped")}
-                        >
-                          {rowSaving === order.id
-                            ? "Menyimpan…"
-                            : "Tandai dikirim"}
-                        </button>
-                      ) : null}
-                      {order.shippingStatus === "shipped" ? (
-                        <button
-                          type="button"
-                          className="admin-button mt-4"
-                          disabled={Boolean(rowSaving)}
-                          onClick={() => moveShipping(order.id, "delivered")}
-                        >
-                          {rowSaving === order.id
-                            ? "Menyimpan…"
-                            : "Tandai sampai di lokasi"}
-                        </button>
-                      ) : null}
-                    </>
-                  ) : null}
+                      <div className="col-span-full border-t border-outline pt-3">
+                        <details>
+                          <summary className="min-h-11 w-fit cursor-pointer content-center">
+                            Rincian pesanan
+                          </summary>
+                          <OrderDetails order={order} />
+                        </details>
+                        {order.shippingStatus === "processing" &&
+                        order.paymentStatus === "paid" ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="mt-4 min-h-11"
+                            disabled={Boolean(rowSaving)}
+                            onClick={() => moveShipping(order.id, "shipped")}
+                          >
+                            {rowSaving === order.id
+                              ? "Menyimpan…"
+                              : "Tandai dikirim"}
+                          </Button>
+                        ) : null}
+                        {order.shippingStatus === "shipped" ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="mt-4 min-h-11"
+                            disabled={Boolean(rowSaving)}
+                            onClick={() => moveShipping(order.id, "delivered")}
+                          >
+                            {rowSaving === order.id
+                              ? "Menyimpan…"
+                              : "Tandai sampai di lokasi"}
+                          </Button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </OrderCard>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="empty-state">Belum ada pesanan.</p>
+            <p className="grid justify-items-center gap-3 rounded-panel border border-outline bg-subtle px-5 py-10 text-center">
+              Belum ada pesanan.
+            </p>
           )}
           {page > 1 || data.hasMore ? (
             <nav
               className="mt-5 flex flex-wrap gap-3"
               aria-label="Halaman pesanan"
             >
-              <button
+              <OrderButton
                 type="button"
-                className={button}
+                variant="outline"
+                className="min-h-11"
                 disabled={page === 1 || Boolean(rowSaving)}
                 onClick={() => reload(page - 1)}
               >
                 Sebelumnya
-              </button>
-              <button
+              </OrderButton>
+              <OrderButton
                 type="button"
-                className={button}
+                variant="outline"
+                className="min-h-11"
                 disabled={!data.hasMore || Boolean(rowSaving)}
                 onClick={() => reload(page + 1)}
               >
                 Berikutnya
-              </button>
+              </OrderButton>
             </nav>
           ) : null}
         </>
       ) : !error ? (
-        <p role="status">Memuat pesanan…</p>
+        <Status>Memuat pesanan…</Status>
       ) : null}
     </section>
   );

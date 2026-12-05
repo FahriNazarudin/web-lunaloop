@@ -1,7 +1,9 @@
+import { statusClasses } from "../../components/common/status";
+import Button from "../../components/common/button";
+import Input from "../../components/common/input";
 import { useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router";
-import { LogOut, PackageOpen, UserRound } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { authRequested } from "../../store/auth/actions";
 import RequireSession from "../../components/layout/require-session";
 import { routes } from "../../utils/routes";
@@ -36,109 +38,101 @@ function ProfileContent() {
   }
 
   return (
-    <section className="shell content-page">
-      <div className="section-heading">
+    <section className="page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
+      <div className="mb-5 tablet:mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
-          <span className="eyebrow">Profil</span>
-          <h1>Halo, {user.name}.</h1>
+          <span className="mb-3 block w-fit text-xs font-bold uppercase tracking-widest text-muted">
+            Profil
+          </span>
+          <h1 className="break-anywhere text-4xl tablet:text-5xl lg:text-6xl">
+            Halo, {user.name}.
+          </h1>
         </div>
-        <button
-          className="button button-outline"
-          onClick={logout}
-          disabled={request.pending}
-        >
+        <Button variant="outline" onClick={logout} disabled={request.pending}>
           <LogOut size={17} aria-hidden="true" />{" "}
           {request.pending ? "Memproses…" : "Keluar"}
-        </button>
+        </Button>
       </div>
       {error ? (
-        <p className="message message-error" role="alert">
+        <p className={statusClasses("error")} role="alert">
           {error}
         </p>
       ) : null}
-      <div className="profile-grid">
-        <div className="panel">
-          <UserRound size={25} aria-hidden="true" />
-          <h2>Profil akun</h2>
-          <dl className="profile">
-            <div>
-              <dt>Nama</dt>
-              <dd>{user.name}</dd>
-            </div>
-            <div>
-              <dt>Email</dt>
-              <dd>{user.email}</dd>
-            </div>
-            <div>
-              <dt>Peran</dt>
-              <dd>{admin ? "Admin" : "Pengguna"}</dd>
-            </div>
-          </dl>
+      <div className="grid items-start gap-4 tablet:grid-cols-2 tablet:gap-8">
+        <div className="grid gap-4">
+          <div className="rounded-panel border border-outline bg-surface p-5 tablet:p-8">
+            <h2 className="mb-4 mt-2 text-4xl">Profil akun</h2>
+            <dl className="profile-details grid gap-3">
+              <div>
+                <dt>Nama</dt>
+                <dd>{user.name}</dd>
+              </div>
+              <div>
+                <dt>Email</dt>
+                <dd>{user.email}</dd>
+              </div>
+              <div>
+                <dt>Peran</dt>
+                <dd>{admin ? "Admin" : "Pengguna"}</dd>
+              </div>
+            </dl>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button to={admin ? routes.admin.index : routes.product.index}>
+              {admin ? "Kelola produk" : "Jelajahi koleksi"}
+            </Button>
+            <Button variant="outline" to={routes.order.index}>
+              Pesanan saya
+            </Button>
+          </div>
         </div>
-        <div className="panel">
-          <PackageOpen size={25} aria-hidden="true" />
-          <h2>{admin ? "Kelola katalog" : "Koleksi LunaLoop"}</h2>
-          <p>
-            {admin
-              ? "Tambahkan produk beserta foto, harga, dan deskripsi."
-              : "Jelajahi perlengkapan rumah dan lihat detail setiap produk."}
-          </p>
-          <Link
-            className="button"
-            to={admin ? routes.admin.index : routes.product.index}
+        <div className="rounded-panel border border-outline bg-surface p-5 tablet:p-8">
+          <h2 className="mb-4 mt-2 text-4xl">Data pengiriman</h2>
+          <form
+            key={user.id}
+            className="mt-4 grid max-w-xl gap-4"
+            onSubmit={saveShipping}
+            onChange={() => setEdited(true)}
           >
-            {admin ? "Kelola produk" : "Jelajahi koleksi"}
-          </Link>
-          <Link className="button button-outline ml-2" to={routes.order.index}>
-            Pesanan saya
-          </Link>
+            <label className="grid gap-1.5 text-sm font-semibold">
+              Nomor telepon
+              <Input
+                type="tel"
+                name="phone"
+                autoComplete="tel"
+                required
+                minLength={7}
+                maxLength={24}
+                defaultValue={user.phone ?? ""}
+              />
+            </label>
+            <label className="grid gap-1.5 text-sm font-semibold">
+              Alamat lengkap
+              <Input
+                as="textarea"
+                name="address"
+                autoComplete="street-address"
+                required
+                maxLength={1000}
+                rows={3}
+                defaultValue={user.address ?? ""}
+              />
+            </label>
+            {shippingError ? (
+              <p className={`${statusClasses("error")} !m-0`} role="alert">
+                {shippingError}
+              </p>
+            ) : null}
+            {saved ? (
+              <p className={`${statusClasses("success")} !m-0`} role="status">
+                {saved}
+              </p>
+            ) : null}
+            <Button type="submit" disabled={request.pending}>
+              {saving ? "Menyimpan…" : "Simpan data pengiriman"}
+            </Button>
+          </form>
         </div>
-      </div>
-      <div className="panel mt-5">
-        <h2>Data pengiriman</h2>
-        <form
-          key={user.id}
-          className="stack-form mt-4 grid max-w-xl gap-4"
-          onSubmit={saveShipping}
-          onChange={() => setEdited(true)}
-        >
-          <label>
-            Nomor telepon
-            <input
-              type="tel"
-              name="phone"
-              autoComplete="tel"
-              required
-              minLength={7}
-              maxLength={24}
-              defaultValue={user.phone ?? ""}
-            />
-          </label>
-          <label>
-            Alamat lengkap
-            <textarea
-              name="address"
-              autoComplete="street-address"
-              required
-              maxLength={1000}
-              rows={3}
-              defaultValue={user.address ?? ""}
-            />
-          </label>
-          {shippingError ? (
-            <p className="message message-error" role="alert">
-              {shippingError}
-            </p>
-          ) : null}
-          {saved ? (
-            <p className="message message-success" role="status">
-              {saved}
-            </p>
-          ) : null}
-          <button type="submit" className="button" disabled={request.pending}>
-            {saving ? "Menyimpan…" : "Simpan data pengiriman"}
-          </button>
-        </form>
       </div>
     </section>
   );

@@ -1,17 +1,17 @@
 import { lazy, Suspense } from "react";
 import Modal from "../../components/common/modal";
+import Status from "../../components/common/status";
 
 const AuthForm = lazy(() => import("./auth-form"));
 
 export default function LoginDialog({ onDismiss }) {
   return (
     <Modal
-      className="account-card"
       title="Masuk ke akunmu"
       description="Masuk untuk menyimpan produk ke keranjang."
       onDismiss={onDismiss}
     >
-      <Suspense fallback={<p role="status">Memuat formulir…</p>}>
+      <Suspense fallback={<Status>Memuat formulir…</Status>}>
         <AuthForm mode="login" inDialog />
       </Suspense>
     </Modal>

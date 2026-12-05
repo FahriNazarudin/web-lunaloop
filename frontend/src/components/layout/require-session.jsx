@@ -1,5 +1,8 @@
+import { statusClasses } from "../common/status";
+import { buttonClasses } from "../common/button";
 import { Navigate, useLocation } from "react-router";
 import { useSelector } from "react-redux";
+import Status from "../common/status";
 import { routes } from "../../utils/routes";
 
 export default function RequireSession({ children, admin = false }) {
@@ -9,18 +12,18 @@ export default function RequireSession({ children, admin = false }) {
   const { pathname } = useLocation();
   if (loading)
     return (
-      <p className="shell content-page" role="status">
-        Memuat akun…
-      </p>
+      <div className="page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
+        <Status>Memuat akun…</Status>
+      </div>
     );
   if (error)
     return (
-      <div className="shell content-page">
-        <p className="message message-error" role="alert">
+      <div className="page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
+        <p className={statusClasses("error")} role="alert">
           {error}
         </p>
         <button
-          className="button button-outline"
+          className={buttonClasses("outline")}
           onClick={() => window.location.reload()}
         >
           Coba lagi

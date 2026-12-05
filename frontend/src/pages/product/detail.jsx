@@ -8,6 +8,10 @@ import { routes } from "../../utils/routes";
 import LoginDialog from "../../shared/auth/login-dialog";
 import { getProductById } from "../../store/product/actions";
 import { PageError } from "../not-found";
+import Button from "../../components/common/button";
+import Input from "../../components/common/input";
+import Status from "../../components/common/status";
+import { coverType } from "../../shared/product/cover-type";
 
 const maxQuantity = 2_147_483_647;
 
@@ -86,22 +90,23 @@ function AddToCartForm({ product, categories }) {
 
   if (loginOpen && admin) return <Navigate to={routes.admin.index} replace />;
   if (!categories.length) {
-    return <p className="message message-error">Kategori belum tersedia.</p>;
+    return <Status tone="error">Kategori belum tersedia.</Status>;
   }
 
   return (
     <>
       <form
-        className="stack-form mb-4 grid gap-4"
+        className="mb-4 grid gap-4"
         onSubmit={submit}
         onChange={() => setResult(null)}
         noValidate={!accountId}
         aria-busy={loading || isLoading || saving}
       >
-        <div className="cart-fields">
-          <label>
+        <div className="flex w-full max-w-sm gap-3">
+          <label className="grid gap-1.5 text-sm font-semibold min-w-0 flex-1">
             Kategori
-            <select
+            <Input
+              as="select"
               name="category"
               defaultValue=""
               required
@@ -115,11 +120,11 @@ function AddToCartForm({ product, categories }) {
                   {name}
                 </option>
               ))}
-            </select>
+            </Input>
           </label>
-          <label>
+          <label className="grid gap-1.5 text-sm font-semibold w-24 shrink-0">
             Jumlah
-            <input
+            <Input
               name="quantity"
               type="number"
               min="1"
@@ -130,34 +135,38 @@ function AddToCartForm({ product, categories }) {
             />
           </label>
         </div>
-        <button className="button" type="submit" disabled={disabled}>
+        <Button className="!w-full !max-w-sm" type="submit" disabled={disabled}>
           <ShoppingCart size={18} aria-hidden="true" />
           Masukkan ke keranjang
-        </button>
+        </Button>
         {result === "submitted" && error ? (
-          <p className="message message-error" role="alert">
-            {error}
-          </p>
+          <Status tone="error">{error}</Status>
         ) : loadError && result !== "success" ? (
-          <p className="message message-error" role="alert">
+          <Status tone="error">
             {loadError}{" "}
-            <Link className="text-link" to={routes.cart}>
+            <Link
+              className="font-semibold underline underline-offset-4"
+              to={routes.cart}
+            >
               Buka keranjang
             </Link>
-          </p>
+          </Status>
         ) : null}
         {result === "error" ? (
-          <p className="message message-error" role="alert">
+          <Status tone="error">
             Pilih kategori dan masukkan jumlah yang valid.
-          </p>
+          </Status>
         ) : null}
         {result === "success" ? (
-          <p className="message message-success" role="status">
+          <Status tone="success">
             Produk ditambahkan.{" "}
-            <Link className="text-link" to={routes.cart}>
+            <Link
+              className="font-semibold underline underline-offset-4"
+              to={routes.cart}
+            >
               Lihat keranjang
             </Link>
-          </p>
+          </Status>
         ) : null}
       </form>
       {loginOpen && !accountId ? (
@@ -180,21 +189,25 @@ export default function ProductDetailPage() {
 
   if (productById.key !== key || productById.isLoading)
     return (
-      <p className="shell content-page" role="status">
-        Memuat produk…
-      </p>
+      <div className="page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
+        <Status>Memuat produk…</Status>
+      </div>
     );
   if (productById.error) return <PageError error={productById.error} />;
   const { product, categories } = productById.data;
+  const type = coverType(product.name);
   return (
-    <section className="shell content-page">
-      <nav aria-label="Jejak navigasi" className="breadcrumb">
+    <section className="page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
+      <nav
+        aria-label="Jejak navigasi"
+        className="breadcrumb mb-6 flex flex-wrap items-center gap-2 break-anywhere text-sm text-muted"
+      >
         <Link to={routes.product.index}>Koleksi</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{product.name}</span>
       </nav>
-      <div className="product-detail">
-        <div className="product-picture">
+      <div className="grid items-start gap-6 tablet:grid-cols-2 tablet:gap-10 lg:gap-16">
+        <div className="product-photo relative aspect-square min-w-0 rounded-control bg-photo-surface border border-outline !rounded-panel product-detail-photo">
           <img
             src={product.imageUri}
             alt={product.name}
@@ -202,18 +215,29 @@ export default function ProductDetailPage() {
             height="850"
           />
         </div>
-        <div className="detail-info">
-          <h1>{product.name}</h1>
-          <p className="detail-price">{formatPrice(product.price)}</p>
-          <p className="description">{product.description}</p>
+        <div className="min-w-0 tablet:py-6">
+          {type ? (
+            <p className="w-fit rounded bg-tinted-surface px-2 py-1 text-xs font-bold text-primary mb-3">
+              {type}
+            </p>
+          ) : null}
+          <h1 className="break-anywhere text-4xl tablet:text-5xl lg:text-6xl">
+            {product.name}
+          </h1>
+          <p className="mt-4 text-xl font-semibold text-ink">
+            {formatPrice(product.price)}
+          </p>
+          <p className="mb-6 mt-5 max-w-lg whitespace-pre-wrap leading-relaxed text-muted break-anywhere">
+            {product.description}
+          </p>
           <AddToCartForm
             key={product.id}
             product={product}
             categories={categories}
           />
-          <Link to={routes.product.index} className="button button-outline">
+          <Button to={routes.product.index} variant="outline">
             Kembali ke koleksi
-          </Link>
+          </Button>
         </div>
       </div>
     </section>

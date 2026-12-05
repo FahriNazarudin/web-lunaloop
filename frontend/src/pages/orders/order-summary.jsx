@@ -19,9 +19,9 @@ export const orderDate = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
 });
 
-export function OrderStatus({ order }) {
+export function OrderStatus({ order, compact = false }) {
   return (
-    <dl className="my-3 flex flex-wrap gap-x-8 gap-y-2">
+    <dl className={`flex flex-wrap gap-x-8 gap-y-2 ${compact ? "" : "my-3"}`}>
       <div>
         <dt className="text-sm text-muted">Pembayaran</dt>
         <dd className="font-semibold">{paymentLabels[order.paymentStatus]}</dd>

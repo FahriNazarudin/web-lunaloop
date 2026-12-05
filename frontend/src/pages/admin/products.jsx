@@ -1,7 +1,10 @@
-import { useEffect, useId, useState } from "react";
+import { statusClasses } from "../../components/common/status";
+import { useEffect, useId, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { Link } from "react-router";
 import {
   Ellipsis,
+  EllipsisVertical,
   Pencil,
   Plus,
   RotateCcw,
@@ -16,13 +19,31 @@ import {
   reactivateProduct,
 } from "../../store/action";
 import Modal from "../../components/common/modal";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
+import { Card } from "../../components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../../components/ui/dropdown-menu";
+import { Input } from "../../components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../components/ui/table";
 import ProductForm from "../../shared/product/product-form";
 import { formatPrice } from "../../utils/format-idr";
 import { routes } from "../../utils/routes";
 
 const pageSize = 10;
 
-function EditProduct({ id, onSaved, onPending }) {
+function EditProduct({ id, onSaved, onPending, onCancel }) {
   const dispatch = useDispatch();
   const viewId = useId();
   const { productById } = useSelector((state) => state.product);
@@ -39,18 +60,19 @@ function EditProduct({ id, onSaved, onPending }) {
   if (error)
     return (
       <>
-        <p className="message message-error" role="alert">
+        <p className={statusClasses("error")} role="alert">
           {error}
         </p>
-        <button
-          className="admin-button"
+        <Button
+          variant="outline"
+          className="min-h-11"
           type="button"
           onClick={() => {
             setAttempt((current) => current + 1);
           }}
         >
           Coba lagi
-        </button>
+        </Button>
       </>
     );
   if (!product) return <p role="status">Memuat produk…</p>;
@@ -59,7 +81,69 @@ function EditProduct({ id, onSaved, onPending }) {
       initialProduct={product}
       onSaved={onSaved}
       onPending={onPending}
+      onCancel={onCancel}
     />
+  );
+}
+
+function ProductActions({ product, onSelect }) {
+  const trigger = useRef(null);
+  const selectedAction = useRef(null);
+
+  function openSelectedAction(event) {
+    const type = selectedAction.current;
+    if (!type) return;
+
+    selectedAction.current = null;
+    event.preventDefault();
+    trigger.current?.focus();
+    onSelect(product, type);
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          ref={trigger}
+          type="button"
+          variant="outline"
+          size="icon"
+          className="size-7 border-none"
+          aria-label={`Aksi untuk ${product.name}`}
+        >
+          <EllipsisVertical size={18} aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" onCloseAutoFocus={openSelectedAction}>
+        <DropdownMenuItem
+          onSelect={() => {
+            selectedAction.current = "edit";
+          }}
+        >
+          <Pencil className="shrink-0" size={17} aria-hidden="true" /> Ubah
+        </DropdownMenuItem>
+        {product.status === "active" ? (
+          <DropdownMenuItem
+            className="text-error-text focus:bg-error-surface"
+            onSelect={() => {
+              selectedAction.current = "delete";
+            }}
+          >
+            <Trash2 className="shrink-0" size={17} aria-hidden="true" />{" "}
+            Nonaktifkan
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem
+            onSelect={() => {
+              selectedAction.current = "reactivate";
+            }}
+          >
+            <RotateCcw className="shrink-0" size={17} aria-hidden="true" />{" "}
+            Aktifkan kembali
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -76,7 +160,6 @@ export default function AdminProductsPage() {
   const [action, setAction] = useState(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
-  const [notice, setNotice] = useState("");
   const keyword = search.trim();
   const searchPending = keyword !== filters.keyword;
   const { page, keyword: debouncedKeyword } = filters;
@@ -102,7 +185,7 @@ export default function AdminProductsPage() {
         getProduct({
           key,
           filter: { page, page_size: pageSize, keyword: debouncedKeyword },
-        }),
+        })
       );
     }
   }, [dispatch, key, role, page, debouncedKeyword]);
@@ -114,7 +197,7 @@ export default function AdminProductsPage() {
 
   function saved(message, page) {
     setAction(null);
-    setNotice(message);
+    toast.success(message);
     refresh(page);
   }
 
@@ -131,186 +214,176 @@ export default function AdminProductsPage() {
         onSuccess: () => {
           setBusy(false);
           saved(
-            deleting ? "Produk dinonaktifkan." : "Produk diaktifkan kembali.",
+            deleting ? "Produk dinonaktifkan." : "Produk diaktifkan kembali."
           );
         },
         onError: (failure) => {
           setBusy(false);
           setActionError(failure.message);
         },
-      }),
+      })
     );
   }
 
-  function openActions(product) {
-    setNotice("");
+  function chooseAction(product, type) {
     setActionError("");
-    setAction({ product, type: "menu" });
-  }
-
-  function chooseAction(type) {
-    setAction({ product: action.product, type });
+    setAction({ product, type });
   }
 
   const deleting = action?.type === "delete";
 
+  function dismissAction() {
+    setAction(null);
+  }
+
   return (
     <section>
-      <div className="admin-page-heading">
-        <h1>Product</h1>
-        <Link
-          className="admin-button admin-button-primary"
-          to={routes.admin.addProduct}
-        >
-          <Plus size={18} aria-hidden="true" /> Tambah produk
-        </Link>
-      </div>
-      <div className="admin-panel">
-        <div className="admin-table-toolbar">
-          <label className="admin-search-field">
-            <Search size={19} aria-hidden="true" />
+      <div className="admin-heading mb-6 flex flex-wrap items-center justify-end gap-x-4 gap-y-3 ">
+        <h1 className="me-auto basis-full mobile:basis-auto">Produk</h1>
+        <div className="flex min-w-0 max-w-full items-center justify-end gap-2">
+          <label
+            className={`group relative block w-[120px] min-w-0 ${
+              search ? "" : "max-w-11 focus-within:max-w-none"
+            }`}
+          >
+            {!search && (
+              <Search
+                className="pointer-events-none absolute inset-0 m-auto text-muted group-focus-within:invisible"
+                size={19}
+                aria-hidden="true"
+              />
+            )}
             <span className="sr-only">Cari produk</span>
-            <input
+            <Input
+              className="h-11 min-w-0 rounded-none border-0 border-b border-transparent shadow-none transition-none focus:border-b-primary focus:outline-none focus-visible:ring-0 md:text-base"
               type="search"
-              placeholder="Cari produk"
               maxLength={120}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
           </label>
-          <p role="status">{notice}</p>
+          <Button
+            asChild
+            className="h-11 shrink-0 whitespace-nowrap rounded-2xl"
+          >
+            <Link to={routes.admin.addProduct}>Tambah produk</Link>
+          </Button>
         </div>
+      </div>
+
+      <Card>
         {loading ? (
-          <p className="admin-table-message" role="status">
+          <p className="border-t border-outline p-4" role="status">
             Memuat produk…
           </p>
         ) : error ? (
-          <div className="admin-table-message">
-            <p className="message message-error" role="alert">
+          <div className="border-t border-outline p-4">
+            <p className={statusClasses("error")} role="alert">
               {error}
             </p>
-            <button
-              className="admin-button"
+            <Button
+              variant="outline"
+              className="min-h-11"
               type="button"
               onClick={() => refresh()}
             >
               Coba lagi
-            </button>
+            </Button>
           </div>
         ) : products.length ? (
-          <div className="admin-table-scroll">
-            <table className="admin-table" aria-label="Daftar produk">
-              <thead>
-                <tr>
-                  <th scope="col">Nama produk</th>
-                  <th scope="col">Harga</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {products.map((product) => (
-                  <tr key={product.id}>
-                    <th scope="row">{product.name}</th>
-                    <td>{formatPrice(product.price)}</td>
-                    <td>
-                      <span
-                        className={`admin-status admin-status-${product.status}`}
-                      >
-                        {product.status}
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="admin-icon-button"
-                        aria-label={`Action untuk ${product.name}`}
-                        aria-haspopup="dialog"
-                        onClick={() => openActions(product)}
-                      >
-                        <Ellipsis size={20} aria-hidden="true" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table aria-label="Daftar produk">
+            <TableHeader className="border-t bg-paper">
+              <TableRow>
+                <TableHead scope="col" className="ps-4">
+                  Nama produk
+                </TableHead>
+                <TableHead scope="col">Harga</TableHead>
+                <TableHead scope="col">Status</TableHead>
+                <TableHead scope="col" className="text-right pe-4">
+                  Aksi
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {products.map((product) => (
+                <TableRow key={product.id} className="last:border-0">
+                  <TableHead
+                    scope="row"
+                    className="break-anywhere py-2 ps-4 font-semibold text-ink"
+                  >
+                    {product.name}
+                  </TableHead>
+                  <TableCell className="whitespace-nowrap">
+                    {formatPrice(product.price)}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant="secondary"
+                      className={
+                        product.status === "active"
+                          ? "bg-success-surface text-success-text"
+                          : "text-muted"
+                      }
+                    >
+                      {product.status === "active" ? "Aktif" : "Nonaktif"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right p-4">
+                    <ProductActions product={product} onSelect={chooseAction} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         ) : (
-          <p className="admin-table-message">
+          <p className="border-t border-outline p-4">
             {filters.keyword
               ? "Produk yang kamu cari belum ditemukan."
               : "Belum ada produk."}
           </p>
         )}
-        {(filters.page > 1 || (!loading && hasMore)) && !error ? (
-          <nav className="admin-pagination" aria-label="Halaman produk admin">
-            <button
-              className="admin-button"
+        {!error && (page > 1 || products.length > 0) ? (
+          <nav
+            className="flex flex-wrap items-center justify-end gap-2 border-t border-outline px-4 py-2 text-sm sm:gap-x-4"
+            aria-label="Halaman produk admin"
+          >
+            <Button
+              className="min-h-11 px-2 sm:px-4 border-none "
+              variant="outline"
               type="button"
-              disabled={loading || searchPending || filters.page === 1}
-              onClick={() => refresh(filters.page - 1)}
+              size="sm"
+              disabled={loading || searchPending || page === 1}
+              onClick={() => refresh(page - 1)}
             >
               Sebelumnya
-            </button>
-            <span>Halaman {filters.page}</span>
-            <button
-              className="admin-button"
+            </Button>
+            <span aria-current="page"> {page}</span>
+            <Button
+              className="min-h-11 px-2 sm:px-4 border-none"
               type="button"
+              variant="outline"
+              size="sm"
               disabled={loading || searchPending || !hasMore}
-              onClick={() => refresh(filters.page + 1)}
+              onClick={() => refresh(page + 1)}
             >
               Berikutnya
-            </button>
+            </Button>
           </nav>
         ) : null}
-      </div>
-      {action?.type === "menu" ? (
-        <Modal
-          title="Action produk"
-          description={action.product.name}
-          className="admin-modal"
-          onDismiss={() => setAction(null)}
-        >
-          <div className="admin-modal-actions">
-            <button
-              className="admin-button"
-              type="button"
-              onClick={() => chooseAction("edit")}
-            >
-              <Pencil size={17} aria-hidden="true" /> Edit
-            </button>
-            {action.product.status === "active" ? (
-              <button
-                className="admin-button admin-button-danger"
-                type="button"
-                onClick={() => chooseAction("delete")}
-              >
-                <Trash2 size={17} aria-hidden="true" /> Delete
-              </button>
-            ) : (
-              <button
-                className="admin-button"
-                type="button"
-                onClick={() => chooseAction("reactivate")}
-              >
-                <RotateCcw size={17} aria-hidden="true" /> Reactivate
-              </button>
-            )}
-          </div>
-        </Modal>
-      ) : action?.type === "edit" ? (
+      </Card>
+      {action?.type === "edit" ? (
         <Modal
           key="edit"
-          title="Edit produk"
-          className="admin-modal admin-edit-modal"
+          title="Ubah produk"
+          className="max-w-lg"
           busy={busy}
-          onDismiss={() => setAction(null)}
+          onDismiss={dismissAction}
         >
           <EditProduct
             id={action.product.id}
             onPending={setBusy}
             onSaved={() => saved("Perubahan produk disimpan.", 1)}
+            onCancel={dismissAction}
           />
         </Modal>
       ) : action ? (
@@ -322,26 +395,27 @@ export default function AdminProductsPage() {
               ? `“${action.product.name}” akan disembunyikan dari katalog.`
               : `“${action.product.name}” akan tampil kembali di katalog.`
           }
-          className="admin-modal"
           busy={busy}
-          onDismiss={() => setAction(null)}
+          onDismiss={dismissAction}
         >
           {actionError ? (
-            <p className="message message-error" role="alert">
+            <p className={statusClasses("error")} role="alert">
               {actionError}
             </p>
           ) : null}
-          <div className="admin-modal-actions">
-            <button
-              className="admin-button"
+          <div className="flex flex-wrap justify-end gap-2 border-t border-outline pt-4">
+            <Button
+              variant="outline"
+              className="min-h-11"
               type="button"
               disabled={busy}
-              onClick={() => setAction(null)}
+              onClick={dismissAction}
             >
               Batal
-            </button>
-            <button
-              className={`admin-button ${deleting ? "admin-button-danger" : "admin-button-primary"}`}
+            </Button>
+            <Button
+              variant={deleting ? "destructive" : "default"}
+              className="min-h-11"
               type="button"
               disabled={busy}
               onClick={changeStatus}
@@ -351,7 +425,7 @@ export default function AdminProductsPage() {
                 : deleting
                   ? "Nonaktifkan"
                   : "Aktifkan kembali"}
-            </button>
+            </Button>
           </div>
         </Modal>
       ) : null}

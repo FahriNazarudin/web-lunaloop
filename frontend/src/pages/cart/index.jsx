@@ -1,8 +1,11 @@
+import { buttonClasses } from "../../components/common/button";
+import { statusClasses } from "../../components/common/status";
 import { Minus, Plus } from "lucide-react";
 import { useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
 import RequireSession from "../../components/layout/require-session";
+import Status from "../../components/common/status";
 import { checkoutRequested } from "../../store/order";
 import {
   deleteCartItem,
@@ -16,20 +19,30 @@ const subtotal = ({ price, quantity }) => BigInt(price) * BigInt(quantity);
 
 function QuantityControl({ item, saving, maxQuantity, onAdjust }) {
   const label = `${item.name} kategori ${item.categoryName}`;
+  const button =
+    "grid size-11 shrink-0 place-items-center enabled:hover:bg-subtle disabled:cursor-default disabled:opacity-40";
 
   return (
-    <div className="cart-quantity" role="group" aria-label={`Jumlah ${label}`}>
+    <div
+      className="mt-2 inline-flex max-w-full items-center border border-outline text-center text-sm tabular-nums"
+      role="group"
+      aria-label={`Jumlah ${label}`}
+    >
       <button
         type="button"
+        className={button}
         aria-label={`Kurangi jumlah ${label}`}
         disabled={saving || item.quantity === 1}
         onClick={() => onAdjust(-1)}
       >
         <Minus size={16} aria-hidden="true" />
       </button>
-      <span aria-live="polite">{item.quantity}</span>
+      <span className="min-w-6 break-anywhere" aria-live="polite">
+        {item.quantity}
+      </span>
       <button
         type="button"
+        className={button}
         aria-label={`Tambah jumlah ${label}`}
         disabled={saving || item.quantity >= maxQuantity}
         onClick={() => onAdjust(1)}
@@ -69,48 +82,53 @@ function CartContent() {
   }
 
   return (
-    <section className="shell content-page" aria-busy={busy}>
-      <div className="section-heading catalog-heading">
-        <h1>Keranjang</h1>
+    <section
+      className="page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16"
+      aria-busy={busy}
+    >
+      <div className="mb-5 tablet:mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-outline pb-2">
+        <h1 className="break-anywhere text-4xl tablet:text-5xl lg:text-6xl">
+          Keranjang
+        </h1>
         <div className="flex flex-wrap gap-3">
-          <Link className="button button-outline" to={routes.order.index}>
+          <Link className={buttonClasses("outline")} to={routes.order.index}>
             Pesanan saya
           </Link>
-          <Link className="button button-outline" to={routes.product.index}>
+          <Link className={buttonClasses("outline")} to={routes.product.index}>
             Lihat koleksi
           </Link>
         </div>
       </div>
       {error ? (
-        <p className="message message-error" role="alert">
+        <p className={statusClasses("error")} role="alert">
           {error}
         </p>
       ) : null}
       {isLoading ? (
-        <p role="status">Memuat keranjang…</p>
+        <Status>Memuat keranjang…</Status>
       ) : loadError ? (
         <div>
-          <p className="message message-error" role="alert">
+          <p className={statusClasses("error")} role="alert">
             {loadError}
           </p>
           <button
             type="button"
-            className="button button-outline"
+            className={buttonClasses("outline")}
             onClick={() => dispatch(getCart())}
           >
             Coba lagi
           </button>
         </div>
       ) : items.length ? (
-        <div className="narrow">
-          <ul className="m-0 list-none p-0" role="list">
+        <div className="grid items-start gap-4 tablet:grid-cols-5 tablet:gap-8 lg:gap-12">
+          <ul className="m-0 list-none p-0 tablet:col-span-3" role="list">
             {items.map((item) => (
               <li
-                className="cart-item"
+                className="cart-item grid items-start gap-3 border-b border-outline py-4"
                 key={`${item.productId}:${item.categoryId}`}
               >
                 <img
-                  className="aspect-square w-full object-cover"
+                  className="aspect-square w-full rounded-control bg-photo-surface object-contain"
                   src={item.imageUri}
                   alt=""
                   width="96"
@@ -139,11 +157,11 @@ function CartContent() {
                     }
                   />
                 </div>
-                <div className="cart-item-actions">
+                <div className="col-start-2 grid justify-items-start gap-1 break-anywhere mobile:col-start-auto mobile:max-w-32 mobile:justify-items-end mobile:text-right">
                   <strong>{formatPrice(subtotal(item))}</strong>
                   <button
                     type="button"
-                    className="text-link text-sm"
+                    className="font-semibold underline underline-offset-4 min-h-11 text-sm mobile:min-h-0"
                     aria-label={`Hapus ${item.name} kategori ${item.categoryName}`}
                     disabled={busy}
                     onClick={() => dispatch(deleteCartItem(item))}
@@ -154,44 +172,61 @@ function CartContent() {
               </li>
             ))}
           </ul>
-          <div className="mt-5 flex flex-wrap justify-between gap-x-4 text-lg font-semibold">
-            <span>Total</span>
-            <span>{formatPrice(total)}</span>
-          </div>
-          <div className="mt-8 grid gap-4">
-            <h2 className="text-3xl">Pengiriman</h2>
+          <section
+            className="rounded-panel border border-outline bg-surface p-5 tablet:p-8 grid gap-4 tablet:col-span-2"
+            aria-labelledby="cart-shipping"
+          >
+            <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-b border-outline pb-4 text-lg font-bold break-anywhere">
+              <span>Total</span>
+              <span>{formatPrice(total)}</span>
+            </div>
+            <h2 id="cart-shipping">Pengiriman</h2>
             {phone && address ? (
               <div className="break-words">
                 <div>
                   {name} · {phone}
                 </div>
                 <div className="whitespace-pre-wrap">{address}</div>
-                <Link className="text-link" to={routes.profile}>
+                <Link
+                  className="font-semibold underline underline-offset-4"
+                  to={routes.profile}
+                >
                   Ubah alamat di profil
                 </Link>
               </div>
             ) : (
-              <Link className="text-link" to={routes.profile}>
+              <Link
+                className="font-semibold underline underline-offset-4"
+                to={routes.profile}
+              >
                 Lengkapi nomor telepon dan alamat di profil
               </Link>
             )}
             {checkoutError ? (
-              <p className="message message-error" role="alert">
+              <p className={statusClasses("error")} role="alert">
                 {checkoutError}
               </p>
             ) : null}
             <button
-              className="button"
+              className={`${buttonClasses("primary")} !w-full`}
               type="button"
               disabled={busy || !phone || !address}
               onClick={checkout}
             >
               {checkingOut ? "Membuka Midtrans…" : "Bayar dengan Midtrans"}
             </button>
-          </div>
+          </section>
         </div>
       ) : (
-        <div className="empty-state">Keranjang masih kosong.</div>
+        <div className="grid justify-items-center gap-3 rounded-panel border border-outline bg-subtle px-5 py-10 text-center">
+          <p>Keranjang masih kosong.</p>
+          <Link
+            className="font-semibold underline underline-offset-4 mt-2 inline-flex min-h-11 items-center text-ink hover:decoration-primary"
+            to={routes.product.index}
+          >
+            Lihat koleksi
+          </Link>
+        </div>
       )}
     </section>
   );
