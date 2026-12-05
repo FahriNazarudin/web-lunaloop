@@ -1,16 +1,8 @@
 import { statusClasses } from "../../components/common/status";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
 import { Link } from "react-router";
-import {
-  Ellipsis,
-  EllipsisVertical,
-  Pencil,
-  Plus,
-  RotateCcw,
-  Search,
-  Trash2,
-} from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   deleteProduct,
@@ -19,24 +11,9 @@ import {
   reactivateProduct,
 } from "../../store/action";
 import Modal from "../../components/common/modal";
+import TableDetailLayout from "@/components/common/table-detail-layout";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
-import { Card } from "../../components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../../components/ui/dropdown-menu";
-import { Input } from "../../components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../../components/ui/table";
 import ProductForm from "../../shared/product/product-form";
 import { formatPrice } from "../../utils/format-idr";
 import { routes } from "../../utils/routes";
@@ -86,65 +63,43 @@ function EditProduct({ id, onSaved, onPending, onCancel }) {
   );
 }
 
-function ProductActions({ product, onSelect }) {
-  const trigger = useRef(null);
-  const selectedAction = useRef(null);
-
-  function openSelectedAction(event) {
-    const type = selectedAction.current;
-    if (!type) return;
-
-    selectedAction.current = null;
-    event.preventDefault();
-    trigger.current?.focus();
-    onSelect(product, type);
-  }
+function ProductStatus({ status }) {
+  const active = status === "active";
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          ref={trigger}
-          type="button"
-          variant="outline"
-          size="icon"
-          className="size-7 border-none"
-          aria-label={`Aksi untuk ${product.name}`}
-        >
-          <EllipsisVertical size={18} aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" onCloseAutoFocus={openSelectedAction}>
-        <DropdownMenuItem
-          onSelect={() => {
-            selectedAction.current = "edit";
-          }}
-        >
-          <Pencil className="shrink-0" size={17} aria-hidden="true" /> Ubah
-        </DropdownMenuItem>
-        {product.status === "active" ? (
-          <DropdownMenuItem
-            className="text-error-text focus:bg-error-surface"
-            onSelect={() => {
-              selectedAction.current = "delete";
-            }}
-          >
-            <Trash2 className="shrink-0" size={17} aria-hidden="true" />{" "}
-            Nonaktifkan
-          </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem
-            onSelect={() => {
-              selectedAction.current = "reactivate";
-            }}
-          >
-            <RotateCcw className="shrink-0" size={17} aria-hidden="true" />{" "}
-            Aktifkan kembali
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Badge
+      variant="secondary"
+      className={active ? "bg-success-surface text-success-text" : "text-muted"}
+    >
+      {active ? "Aktif" : "Nonaktif"}
+    </Badge>
   );
+}
+
+const columns = [
+  {
+    key: "name",
+    header: "Nama produk",
+    rowHeader: true,
+    cellClassName: "break-anywhere",
+  },
+  {
+    key: "price",
+    header: "Harga",
+    cellClassName: "whitespace",
+    render: (product) => formatPrice(product.price),
+  },
+  {
+    key: "status",
+    header: "Status",
+    render: (product) => <ProductStatus status={product.status} />,
+  },
+];
+
+function productDeleteAction(product) {
+  return product.status === "active"
+    ? { label: "Nonaktifkan" }
+    : { label: "Aktifkan kembali", icon: RotateCcw, destructive: false };
 }
 
 export default function AdminProductsPage() {
@@ -185,7 +140,7 @@ export default function AdminProductsPage() {
         getProduct({
           key,
           filter: { page, page_size: pageSize, keyword: debouncedKeyword },
-        })
+        }),
       );
     }
   }, [dispatch, key, role, page, debouncedKeyword]);
@@ -214,14 +169,14 @@ export default function AdminProductsPage() {
         onSuccess: () => {
           setBusy(false);
           saved(
-            deleting ? "Produk dinonaktifkan." : "Produk diaktifkan kembali."
+            deleting ? "Produk dinonaktifkan." : "Produk diaktifkan kembali.",
           );
         },
         onError: (failure) => {
           setBusy(false);
           setActionError(failure.message);
         },
-      })
+      }),
     );
   }
 
@@ -237,141 +192,76 @@ export default function AdminProductsPage() {
   }
 
   return (
-    <section>
-      <div className="admin-heading mb-6 flex flex-wrap items-center justify-end gap-x-4 gap-y-3 ">
-        <h1 className="me-auto basis-full mobile:basis-auto">Produk</h1>
-        <div className="flex min-w-0 max-w-full items-center justify-end gap-2">
-          <label
-            className={`group relative block w-[120px] min-w-0 ${
-              search ? "" : "max-w-11 focus-within:max-w-none"
-            }`}
-          >
-            {!search && (
-              <Search
-                className="pointer-events-none absolute inset-0 m-auto text-muted group-focus-within:invisible"
-                size={19}
-                aria-hidden="true"
+    <>
+      <TableDetailLayout
+        caption="Daftar produk"
+        columns={columns}
+        rows={products}
+        propsLeft={
+          <>
+            <Button
+              asChild
+              className="h-11 shrink-0 whitespace-nowrap rounded-2xl"
+            >
+              <Link to={routes.admin.addProduct}>Tambah produk</Link>
+            </Button>
+          </>
+        }
+        searchProps={{ value: search, onChange: setSearch }}
+        loading={loading}
+        loadingText="Memuat produk…"
+        error={error}
+        onRetry={() => refresh()}
+        emptyText={
+          debouncedKeyword
+            ? "Produk yang kamu cari belum ditemukan."
+            : "Belum ada produk."
+        }
+        pagination={{
+          page,
+          hasMore,
+          disabled: searchPending,
+          onPageChange: (nextPage) => {
+            setFilters((current) => ({ ...current, page: nextPage }));
+          },
+        }}
+        handleView={(product) => chooseAction(product, "view")}
+        handleEdit={(product) => chooseAction(product, "edit")}
+        handleDelete={(product) =>
+          chooseAction(
+            product,
+            product.status === "active" ? "delete" : "reactivate",
+          )
+        }
+        deleteAction={productDeleteAction}
+      />
+      {action?.type === "view" ? (
+        <Modal
+          key="view"
+          title={action.product.name}
+          className="max-w-lg"
+          onDismiss={dismissAction}
+        >
+          <div className="grid gap-4">
+            {action.product.imageUri && (
+              <img
+                src={action.product.imageUri}
+                alt={action.product.name}
+                className="aspect-square w-full rounded-xl bg-photo-surface object-contain"
               />
             )}
-            <span className="sr-only">Cari produk</span>
-            <Input
-              className="h-11 min-w-0 rounded-none border-0 border-b border-transparent shadow-none transition-none focus:border-b-primary focus:outline-none focus-visible:ring-0 md:text-base"
-              type="search"
-              maxLength={120}
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </label>
-          <Button
-            asChild
-            className="h-11 shrink-0 whitespace-nowrap rounded-2xl"
-          >
-            <Link to={routes.admin.addProduct}>Tambah produk</Link>
-          </Button>
-        </div>
-      </div>
-
-      <Card>
-        {loading ? (
-          <p className="border-t border-outline p-4" role="status">
-            Memuat produk…
-          </p>
-        ) : error ? (
-          <div className="border-t border-outline p-4">
-            <p className={statusClasses("error")} role="alert">
-              {error}
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="font-semibold">
+                {formatPrice(action.product.price)}
+              </p>
+              <ProductStatus status={action.product.status} />
+            </div>
+            <p className="break-anywhere whitespace-pre-wrap text-sm text-muted">
+              {action.product.description}
             </p>
-            <Button
-              variant="outline"
-              className="min-h-11"
-              type="button"
-              onClick={() => refresh()}
-            >
-              Coba lagi
-            </Button>
           </div>
-        ) : products.length ? (
-          <Table aria-label="Daftar produk">
-            <TableHeader className="border-t bg-paper">
-              <TableRow>
-                <TableHead scope="col" className="ps-4">
-                  Nama produk
-                </TableHead>
-                <TableHead scope="col">Harga</TableHead>
-                <TableHead scope="col">Status</TableHead>
-                <TableHead scope="col" className="text-right pe-4">
-                  Aksi
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {products.map((product) => (
-                <TableRow key={product.id} className="last:border-0">
-                  <TableHead
-                    scope="row"
-                    className="break-anywhere py-2 ps-4 font-semibold text-ink"
-                  >
-                    {product.name}
-                  </TableHead>
-                  <TableCell className="whitespace-nowrap">
-                    {formatPrice(product.price)}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="secondary"
-                      className={
-                        product.status === "active"
-                          ? "bg-success-surface text-success-text"
-                          : "text-muted"
-                      }
-                    >
-                      {product.status === "active" ? "Aktif" : "Nonaktif"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right p-4">
-                    <ProductActions product={product} onSelect={chooseAction} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        ) : (
-          <p className="border-t border-outline p-4">
-            {filters.keyword
-              ? "Produk yang kamu cari belum ditemukan."
-              : "Belum ada produk."}
-          </p>
-        )}
-        {!error && (page > 1 || products.length > 0) ? (
-          <nav
-            className="flex flex-wrap items-center justify-end gap-2 border-t border-outline px-4 py-2 text-sm sm:gap-x-4"
-            aria-label="Halaman produk admin"
-          >
-            <Button
-              className="min-h-11 px-2 sm:px-4 border-none "
-              variant="outline"
-              type="button"
-              size="sm"
-              disabled={loading || searchPending || page === 1}
-              onClick={() => refresh(page - 1)}
-            >
-              Sebelumnya
-            </Button>
-            <span aria-current="page"> {page}</span>
-            <Button
-              className="min-h-11 px-2 sm:px-4 border-none"
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={loading || searchPending || !hasMore}
-              onClick={() => refresh(page + 1)}
-            >
-              Berikutnya
-            </Button>
-          </nav>
-        ) : null}
-      </Card>
-      {action?.type === "edit" ? (
+        </Modal>
+      ) : action?.type === "edit" ? (
         <Modal
           key="edit"
           title="Ubah produk"
@@ -429,6 +319,6 @@ export default function AdminProductsPage() {
           </div>
         </Modal>
       ) : null}
-    </section>
+    </>
   );
 }

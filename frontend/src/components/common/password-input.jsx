@@ -1,31 +1,34 @@
 import { useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import Input from "./input";
+import { Field, FieldError, FieldLabel } from "../ui/field";
+import { Input } from "@/components/ui/input";
 
 export default function PasswordInput({
   name = "password",
   isLogin,
   label,
+  error,
   ...props
 }) {
   const id = useId();
+  const errorId = error ? `${id}-error` : undefined;
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className="grid gap-1.5">
-      <label className="grid gap-1.5 text-sm font-semibold" htmlFor={id}>
-        {label}
-      </label>
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <div className="relative">
         <Input
           id={id}
-          className="!pe-12"
+          className="min-h-11 bg-paper pe-12 md:text-base"
           type={visible ? "text" : "password"}
           name={name}
           required
           minLength={isLogin ? undefined : 8}
           maxLength={72}
           autoComplete={isLogin ? "current-password" : "new-password"}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={errorId}
           {...props}
         />
         <button
@@ -46,6 +49,7 @@ export default function PasswordInput({
           )}
         </button>
       </div>
-    </div>
+      <FieldError id={errorId} error={{ message: error }} />
+    </Field>
   );
 }

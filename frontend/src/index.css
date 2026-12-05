@@ -16,6 +16,14 @@
   --primary-hover: #424242;
   --on-primary: #ffffff;
   --line: #dedede;
+  --sidebar-background: var(--surface);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--on-primary);
+  --sidebar-accent: var(--tinted-surface);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--primary);
   --control-line: #858585;
   --subtle: #f2f2f2;
   --tinted-surface: #faf1f4;
@@ -88,16 +96,6 @@
     object-position: center 68%;
   }
 
-  .cart-item {
-    grid-template-columns: 3.5rem minmax(0, 1fr);
-  }
-
-  @media (width >= 480px) {
-    .cart-item {
-      grid-template-columns: 4rem minmax(0, 1fr) auto;
-    }
-  }
-
   .profile-details > div {
     @apply grid grid-cols-4 gap-3 border-t border-outline pt-2.5;
   }
@@ -117,38 +115,6 @@
 
   .admin-account-panel {
     max-width: calc(100vw - 2.5rem);
-  }
-
-  .admin-sidebar-link.active {
-    background: var(--tinted-surface);
-  }
-
-  .admin-sidebar-link.active > svg {
-    color: var(--primary);
-  }
-
-  @media (width >= 731px) {
-    .admin-sidebar {
-      width: clamp(12rem, 19vw, 15rem);
-    }
-
-    .admin-sidebar[data-collapsed="true"] {
-      width: 4.5rem;
-    }
-
-    .admin-sidebar[data-collapsed="true"] .admin-sidebar-link {
-      @apply relative w-12 justify-center px-0;
-    }
-
-    .admin-sidebar[data-collapsed="true"] .admin-sidebar-label {
-      @apply invisible absolute left-full top-1/2 z-10 ml-3 -translate-y-1/2 whitespace-nowrap rounded-control bg-subtle px-3 py-2 text-sm font-semibold tracking-normal;
-    }
-
-    .admin-sidebar[data-collapsed="true"]
-      .admin-sidebar-link:is(:hover, :focus-visible)
-      .admin-sidebar-label {
-      visibility: visible;
-    }
   }
 
   .ui-button svg,
@@ -478,10 +444,6 @@ button:has(+ .store-nav-panel:popover-open) > .store-nav-chevron {
 
 .app-dialog[open]::backdrop {
   opacity: 1;
-}
-
-.admin-sidebar {
-  transition: width var(--panel-duration) var(--motion-ease);
 }
 
 details::details-content {

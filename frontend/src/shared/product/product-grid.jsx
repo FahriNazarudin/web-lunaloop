@@ -5,7 +5,7 @@ import { routes, productDetailPath } from "../../utils/routes";
 import CollectionProductCard from "./collection-product-card";
 import { coverType } from "./cover-type";
 
-function ProductCard({ product, heading: Heading }) {
+export function ProductCard({ product, heading: Heading = "h2" }) {
   const type = coverType(product.name);
 
   return (

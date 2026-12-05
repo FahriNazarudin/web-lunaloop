@@ -4,10 +4,10 @@ const authenticated = { requiresAuth: true };
 
 const orderAPI = {
   checkout: () => axiosInstance.post("/orders/checkout", null, authenticated),
-  list: (admin, page, signal) =>
+  list: (admin, page, signal, keyword) =>
     axiosInstance.get(admin ? "/admin/orders" : "/orders", {
       ...authenticated,
-      params: { page },
+      params: { page, keyword: admin && keyword ? keyword : undefined },
       signal,
     }),
   get: (id, signal) =>

@@ -12,20 +12,17 @@ import {
   FieldError,
   FieldLabel,
 } from "../../components/ui/field";
-import { Input } from "../../components/ui/input";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "../../components/ui/textarea";
 import { cn } from "../../lib/utils";
 import { addProduct, updateProduct } from "../../store/product/actions";
 import {
+  editProductSchema,
   imageTypes,
   productImageSchema,
   productSchema,
 } from "../../schemas/product-schema";
 import { productDetailPath } from "../../utils/routes";
-
-const editProductSchema = productSchema.extend({
-  image: productImageSchema.nullable(),
-});
 
 function ProductField({
   control,
@@ -77,12 +74,12 @@ function ProductField({
                 )}
               >
                 {input}
-                <p
+                <FieldDescription
                   id={countId}
                   className="px-3 pb-2 text-right text-xs tabular-nums text-muted"
                 >
                   {field.value.length}/{props.maxLength} karakter
-                </p>
+                </FieldDescription>
               </div>
             ) : (
               input

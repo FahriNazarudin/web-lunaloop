@@ -3,6 +3,7 @@ import { cn } from "../../lib/utils";
 
 export const DropdownMenu = DropdownMenuPrimitive.Root;
 export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
+export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 
 export function DropdownMenuContent({ className, sideOffset = 4, ...props }) {
   return (
@@ -11,7 +12,7 @@ export function DropdownMenuContent({ className, sideOffset = 4, ...props }) {
         sideOffset={sideOffset}
         className={cn(
           "dropdown-menu z-50 min-w-32 overflow-y-auto rounded-2xl border border-outline bg-paper p-1 text-ink shadow-md",
-          className
+          className,
         )}
         {...props}
       />
@@ -24,7 +25,7 @@ export function DropdownMenuItem({ className, ...props }) {
     <DropdownMenuPrimitive.Item
       className={cn(
         "flex min-h-10 cursor-pointer select-none items-center gap-2 rounded-xl px-2 py-1.5 text-sm outline-none focus:bg-accent focus-visible:!outline-none",
-        className
+        className,
       )}
       {...props}
     />

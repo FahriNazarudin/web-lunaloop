@@ -9,7 +9,12 @@ import LoginDialog from "../../shared/auth/login-dialog";
 import { getProductById } from "../../store/product/actions";
 import { PageError } from "../not-found";
 import Button from "../../components/common/button";
-import Input from "../../components/common/input";
+import { Field, FieldLabel } from "../../components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "../../components/ui/native-select";
 import Status from "../../components/common/status";
 import { coverType } from "../../shared/product/cover-type";
 
@@ -25,6 +30,7 @@ function AddToCartForm({ product, categories }) {
   const { userId, isLoading, saving, loadError, error } = useSelector(
     (state) => state.cart,
   );
+  const fieldId = useId();
   const pendingAdd = useRef(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [result, setResult] = useState(null);
@@ -103,28 +109,30 @@ function AddToCartForm({ product, categories }) {
         aria-busy={loading || isLoading || saving}
       >
         <div className="flex w-full max-w-sm gap-3">
-          <label className="grid gap-1.5 text-sm font-semibold min-w-0 flex-1">
-            Kategori
-            <Input
-              as="select"
+          <Field className="flex-1">
+            <FieldLabel htmlFor={`${fieldId}-category`}>Kategori</FieldLabel>
+            <NativeSelect
+              id={`${fieldId}-category`}
               name="category"
               defaultValue=""
               required
               disabled={disabled}
             >
-              <option value="" disabled>
+              <NativeSelectOption value="" disabled>
                 Pilih kategori
-              </option>
+              </NativeSelectOption>
               {categories.map(({ id, name }) => (
-                <option key={id} value={id}>
+                <NativeSelectOption key={id} value={id}>
                   {name}
-                </option>
+                </NativeSelectOption>
               ))}
-            </Input>
-          </label>
-          <label className="grid gap-1.5 text-sm font-semibold w-24 shrink-0">
-            Jumlah
+            </NativeSelect>
+          </Field>
+          <Field className="w-24 shrink-0">
+            <FieldLabel htmlFor={`${fieldId}-quantity`}>Jumlah</FieldLabel>
             <Input
+              id={`${fieldId}-quantity`}
+              className="min-h-11 bg-paper md:text-base"
               name="quantity"
               type="number"
               min="1"
@@ -133,7 +141,7 @@ function AddToCartForm({ product, categories }) {
               required
               disabled={disabled}
             />
-          </label>
+          </Field>
         </div>
         <Button className="!w-full !max-w-sm" type="submit" disabled={disabled}>
           <ShoppingCart size={18} aria-hidden="true" />

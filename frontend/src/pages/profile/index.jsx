@@ -1,6 +1,8 @@
 import { statusClasses } from "../../components/common/status";
 import Button from "../../components/common/button";
-import Input from "../../components/common/input";
+import { Field, FieldLabel } from "../../components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "../../components/ui/textarea";
 import { useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { LogOut } from "lucide-react";
@@ -94,9 +96,13 @@ function ProfileContent() {
             onSubmit={saveShipping}
             onChange={() => setEdited(true)}
           >
-            <label className="grid gap-1.5 text-sm font-semibold">
-              Nomor telepon
+            <Field>
+              <FieldLabel htmlFor={`${shippingId}-phone`}>
+                Nomor telepon
+              </FieldLabel>
               <Input
+                id={`${shippingId}-phone`}
+                className="min-h-11 bg-paper md:text-base"
                 type="tel"
                 name="phone"
                 autoComplete="tel"
@@ -105,11 +111,14 @@ function ProfileContent() {
                 maxLength={24}
                 defaultValue={user.phone ?? ""}
               />
-            </label>
-            <label className="grid gap-1.5 text-sm font-semibold">
-              Alamat lengkap
-              <Input
-                as="textarea"
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${shippingId}-address`}>
+                Alamat lengkap
+              </FieldLabel>
+              <Textarea
+                id={`${shippingId}-address`}
+                className="min-h-24 bg-paper md:text-base"
                 name="address"
                 autoComplete="street-address"
                 required
@@ -117,7 +126,7 @@ function ProfileContent() {
                 rows={3}
                 defaultValue={user.address ?? ""}
               />
-            </label>
+            </Field>
             {shippingError ? (
               <p className={`${statusClasses("error")} !m-0`} role="alert">
                 {shippingError}

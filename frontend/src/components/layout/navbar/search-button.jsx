@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { Form } from "react-router";
-import Input from "../../common/input";
+import { Field, FieldLabel } from "../../ui/field";
+import { Input } from "@/components/ui/input";
 import { routes } from "../../../utils/routes";
 
 const searchFormId = "nav-search";
@@ -60,17 +61,21 @@ export default function SearchButton({ label }) {
           requestAnimationFrame(() => searchButton.current?.focus());
         }}
       >
-        <Input
-          ref={searchInput}
-          id="nav-search-input"
-          type="search"
-          name="q"
-          aria-label={label}
-          placeholder={label}
-          enterKeyHint="search"
-          maxLength={120}
-          className="!rounded-none !border-x-0 !border-t-0 !border-ink !bg-transparent !px-0 !py-1"
-        />
+        <Field>
+          <FieldLabel className="sr-only" htmlFor="nav-search-input">
+            {label}
+          </FieldLabel>
+          <Input
+            ref={searchInput}
+            id="nav-search-input"
+            type="search"
+            name="q"
+            placeholder={label}
+            enterKeyHint="search"
+            maxLength={120}
+            className="min-h-11 min-w-0 shadow-none md:text-base !rounded-none !border-x-0 !border-t-0 !border-ink !bg-transparent !px-0 !py-1"
+          />
+        </Field>
       </Form>
     </div>
   );

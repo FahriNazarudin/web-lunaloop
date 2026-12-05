@@ -1,7 +1,9 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { statusClasses } from "../../components/common/status";
 import Button from "../../components/common/button";
-import Input from "../../components/common/input";
-import { useId, useState } from "react";
+import { Form } from "@/components/ui/form";
+import { TextInput } from "@/components/ui/Text-input";
+import { useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import PasswordInput from "../../components/common/password-input";
 import AuthLayout from "../../components/layout/auth-layout";
@@ -43,7 +45,7 @@ const screens = {
 export default function AuthForm({ mode, inDialog = false }) {
   const screen = screens[mode];
   const login = mode === "login";
-  const register = mode === "register";
+  const registering = mode === "register";
   const reset = mode === "reset-password";
   const { state } = useLocation();
   const fromCart = state?.from === routes.cart;
@@ -55,18 +57,10 @@ export default function AuthForm({ mode, inDialog = false }) {
   } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const id = useId();
-  const [validationIssue, setValidationIssue] = useState(null);
-  const error =
-    validationIssue?.message || (request.id === id && request.error);
-  const errorId = `${id}-error`;
+  const error = request.id === id && request.error;
   const message = request.id === id && request.message;
 
-  function fieldError(name) {
-    if (validationIssue?.path[0] !== name) return {};
-    return { "aria-invalid": true, "aria-describedby": errorId };
-  }
-
-  if (!inDialog && user && (login || register)) {
+  if (!inDialog && user && (login || registering)) {
     if (user.role === "admin")
       return <Navigate to={routes.admin.index} replace />;
     if (fromCart) return <Navigate to={routes.cart} replace />;
@@ -80,19 +74,9 @@ export default function AuthForm({ mode, inDialog = false }) {
     return <Navigate to={routes.profile} replace />;
   }
 
-  function submit(event) {
-    event.preventDefault();
+  function submit(fields) {
     if (request.pending) return;
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
-    const result = authSchemas[mode].safeParse(
-      reset ? { ...fields, token } : fields,
-    );
-    if (!result.success) {
-      setValidationIssue(result.error.issues[0]);
-      return;
-    }
-    setValidationIssue(null);
-    dispatch(authRequested({ id, mode, fields: result.data }));
+    dispatch(authRequested({ id, mode, fields }));
   }
 
   const invalidLink = reset && !resetTokenSchema.safeParse(token).success;
@@ -117,72 +101,83 @@ export default function AuthForm({ mode, inDialog = false }) {
           </Button>
         </>
       ) : (
-        <form
+        <Form
+          key={reset ? token : mode}
           className="grid gap-5"
           onSubmit={submit}
-          noValidate
+          useFormProps={{
+            resolver: zodResolver(authSchemas[mode]),
+            defaultValues: reset ? { token } : undefined,
+          }}
           aria-busy={request.pending}
         >
-          {register ? (
-            <label className="grid gap-1.5 text-sm font-semibold">
-              Nama lengkap
-              <Input
-                autoComplete="name"
-                name="name"
-                placeholder="Nama kamu"
-                required
-                maxLength={100}
-                {...fieldError("name")}
-              />
-            </label>
-          ) : null}
-          {reset ? null : (
-            <label className="grid gap-1.5 text-sm font-semibold">
-              Alamat email
-              <Input
-                type="email"
-                autoComplete="email"
-                name="email"
-                placeholder="nama@email.com"
-                required
-                autoFocus={inDialog}
-                maxLength={254}
-                {...fieldError("email")}
-              />
-            </label>
+          {({ register, formState: { errors } }) => (
+            <>
+              {registering ? (
+                <TextInput
+                  label="Nama lengkap"
+                  autoComplete="name"
+                  placeholder="Nama kamu"
+                  mandatory
+                  maxLength={100}
+                  error={errors.name?.message}
+                  {...register("name")}
+                />
+              ) : null}
+              {reset ? null : (
+                <TextInput
+                  label="Alamat email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="nama@email.com"
+                  mandatory
+                  autoFocus={inDialog}
+                  maxLength={254}
+                  error={errors.email?.message}
+                  {...register("email")}
+                />
+              )}
+              {login || registering || reset ? (
+                <PasswordInput
+                  isLogin={login}
+                  label={reset ? "Kata sandi baru" : "Kata sandi"}
+                  placeholder={
+                    login ? "Kata sandi akunmu" : "Minimal 8 karakter"
+                  }
+                  error={errors.password?.message}
+                  {...register("password")}
+                />
+              ) : null}
+              {reset ? (
+                <PasswordInput
+                  label="Ulangi kata sandi"
+                  error={errors.confirmPassword?.message}
+                  {...register("confirmPassword")}
+                />
+              ) : null}
+              {error && Object.keys(errors).length === 0 ? (
+                <p className="text-sm text-error-text" role="alert">
+                  {error}
+                </p>
+              ) : null}
+              {login ? (
+                <Link
+                  className="font-semibold underline underline-offset-4 -my-2 inline-flex min-h-11 items-center justify-self-end text-sm"
+                  to={routes.auth.forgotPassword}
+                >
+                  Lupa kata sandi?
+                </Link>
+              ) : null}
+              <Button
+                className="!w-full"
+                type="submit"
+                disabled={request.pending}
+              >
+                {request.pending ? "Memproses…" : screen.submit}
+              </Button>
+            </>
           )}
-          {login || register || reset ? (
-            <PasswordInput
-              isLogin={login}
-              label={reset ? "Kata sandi baru" : "Kata sandi"}
-              placeholder={login ? "Kata sandi akunmu" : "Minimal 8 karakter"}
-              {...fieldError("password")}
-            />
-          ) : null}
-          {reset ? (
-            <PasswordInput
-              name="confirmPassword"
-              label="Ulangi kata sandi"
-              {...fieldError("confirmPassword")}
-            />
-          ) : null}
-          {error ? (
-            <p id={errorId} className="text-sm text-error-text" role="alert">
-              {error}
-            </p>
-          ) : null}
-          {login ? (
-            <Link
-              className="font-semibold underline underline-offset-4 -my-2 inline-flex min-h-11 items-center justify-self-end text-sm"
-              to={routes.auth.forgotPassword}
-            >
-              Lupa kata sandi?
-            </Link>
-          ) : null}
-          <Button className="!w-full" type="submit" disabled={request.pending}>
-            {request.pending ? "Memproses…" : screen.submit}
-          </Button>
-        </form>
+        </Form>
       )}
       {message || invalidLink ? null : (
         <p className="mt-5 text-center text-sm text-muted auth-links">
@@ -197,7 +192,7 @@ export default function AuthForm({ mode, inDialog = false }) {
                 Daftar
               </Link>
             </>
-          ) : register ? (
+          ) : registering ? (
             <>
               Sudah punya akun?{" "}
               <Link

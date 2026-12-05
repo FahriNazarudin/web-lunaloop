@@ -17,6 +17,7 @@ const navCopy = {
     search: "Cari produk",
     cart: "Keranjang",
     cartFull: "Keranjang berisi produk",
+    orders: "Pesanan saya",
     account: {
       menu: "Menu akun",
       profile: "Profil",
@@ -33,6 +34,7 @@ const navCopy = {
     search: "Search products",
     cart: "Cart",
     cartFull: "Cart contains products",
+    orders: "My orders",
     account: {
       menu: "Account menu",
       profile: "Profile",
@@ -118,7 +120,12 @@ export default function Navbar() {
             label={copy.language}
             onSelect={selectLanguage}
           />
-          <CartButton label={copy.cart} filledLabel={copy.cartFull} />
+          <CartButton
+            label={copy.cart}
+            filledLabel={copy.cartFull}
+            ordersLabel={copy.orders}
+            language={language}
+          />
           {user ? (
             <AccountButton role={user.role} labels={copy.account} />
           ) : (

@@ -55,10 +55,16 @@ const {
 } = order.actions;
 export default order.reducer;
 
-function* loadOrders({ payload: { admin, page, key } }) {
+function* loadOrders({ payload: { admin, page, key, keyword } }) {
   const controller = new AbortController();
   try {
-    const data = yield call(orderAPI.list, admin, page, controller.signal);
+    const data = yield call(
+      orderAPI.list,
+      admin,
+      page,
+      controller.signal,
+      keyword,
+    );
     yield put(ordersLoaded({ key, data }));
   } catch (error) {
     yield put(ordersLoaded({ key, error: error.message }));

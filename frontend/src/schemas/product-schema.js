@@ -8,7 +8,7 @@ export const productImageSchema = z
   .max(5 * 1024 * 1024, "Ukuran gambar maksimal 5 MB.")
   .mime(imageTypes, "Gunakan gambar JPG, PNG, atau WebP.");
 
-export const productFieldsSchema = z.object({
+export const productSchema = z.object({
   name: z
     .string()
     .trim()
@@ -26,8 +26,9 @@ export const productFieldsSchema = z.object({
     .trim()
     .min(1, "Masukkan deskripsi produk.")
     .max(2000, "Deskripsi maksimal 2.000 karakter."),
+  image: productImageSchema,
 });
 
-export const productSchema = productFieldsSchema.extend({
-  image: productImageSchema,
+export const editProductSchema = productSchema.extend({
+  image: productImageSchema.nullable(),
 });

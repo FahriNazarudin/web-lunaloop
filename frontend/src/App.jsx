@@ -9,7 +9,6 @@ import { Provider } from "react-redux";
 import Status from "./components/common/status";
 import StorefrontLayout from "./components/layout/storefront-layout";
 import Home from "./pages/home";
-import Catalog from "./pages/product";
 import ProductDetail from "./pages/product/detail";
 import RouteError from "./pages/not-found";
 import { store } from "./store";
@@ -47,20 +46,11 @@ const router = createBrowserRouter([
       },
       {
         path: routes.admin.orders,
-        lazy: lazyPage(() => import("./pages/orders/list"), "AdminOrders"),
+        lazy: lazyPage(() => import("./pages/admin/payment")),
       },
       {
         path: routes.admin.customer,
-        element: (
-          <section>
-            <div className="admin-heading mb-6 flex flex-wrap items-center justify-between gap-4  pb-4">
-              <h1>Pelanggan</h1>
-            </div>
-            <p className="grid justify-items-center gap-3 rounded-panel border border-outline bg-subtle px-5 py-10 text-center">
-              Daftar pelanggan belum tersedia.
-            </p>
-          </section>
-        ),
+        lazy: lazyPage(() => import("./pages/admin/customer")),
       },
     ],
   },
@@ -95,7 +85,7 @@ const router = createBrowserRouter([
       },
       {
         path: routes.product.index,
-        Component: Catalog,
+        lazy: lazyPage(() => import("./pages/product")),
         HydrateFallback: InitialPage,
         errorElement: <RouteError />,
       },
