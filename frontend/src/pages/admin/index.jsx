@@ -1,18 +1,16 @@
-import { Link, Outlet, useMatch, useNavigation } from "react-router";
+import { Link, Outlet, useNavigation } from "react-router";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AdminAccount from "../../components/layout/admin-account";
 import AdminSidebar from "../../components/layout/admin-sidebar";
 import RequireSession from "../../components/layout/require-session";
-import { cn } from "../../lib/utils";
 import { routes } from "../../utils/routes";
 
 export default function AdminPage() {
   const navigation = useNavigation();
-  const dashboard = useMatch(routes.admin.index);
   return (
     <RequireSession admin>
       <SidebarProvider
-        className={cn("text-ink", dashboard ? "bg-tinted-surface" : "bg-paper")}
+        className="bg-tinted-surface text-ink"
         style={{
           "--sidebar-width": "clamp(12rem, 19vw, 15rem)",
           "--sidebar-width-icon": "4rem",
@@ -47,12 +45,7 @@ export default function AdminPage() {
           </header>
           <main
             id="admin-content"
-            className={cn(
-              "mx-auto w-full max-w-screen-2xl",
-              dashboard
-                ? "px-4 py-5 sm:p-6 xl:p-8"
-                : "px-5 py-6 admin-wide:p-8 lg:p-12",
-            )}
+            className="mx-auto w-full max-w-screen-2xl px-4 py-5 sm:p-6 xl:p-8"
             aria-busy={navigation.state === "loading"}
           >
             <Outlet />

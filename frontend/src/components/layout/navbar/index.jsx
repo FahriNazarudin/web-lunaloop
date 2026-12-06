@@ -105,7 +105,7 @@ export default function Navbar() {
       className="store-nav store-nav-header sticky top-0 z-30 bg-transparent text-ink "
       lang={language}
     >
-      <div className="px-4  store-nav-content relative flex items-center gap-2 tablet:gap-6 lg:gap-10">
+      <div className="store-nav-content relative flex items-center gap-2 px-4 py-2 tablet:gap-6 lg:gap-10">
         <Brand label={copy.home} />
         <nav
           aria-label={copy.navigation}
@@ -128,7 +128,7 @@ export default function Navbar() {
           {user ? (
             <AccountButton role={user.role} labels={copy.account} />
           ) : (
-            <LoginButton />
+            <LoginButton/>
           )}
           <button
             type="button"

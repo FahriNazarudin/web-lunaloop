@@ -1,8 +1,9 @@
+import PageBanner from "../../components/common/page-banner";
 import { statusClasses } from "../../components/common/status";
 import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
 import { Link } from "react-router";
-import { Plus, RotateCcw } from "lucide-react";
+import { Package, Plus, RotateCcw } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   deleteProduct,
@@ -216,24 +217,19 @@ export default function AdminProductsPage() {
 
   return (
     <>
+      <PageBanner title="Produk" icon={Package}>
+        <Link
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-paper px-4 text-sm font-semibold text-neutral-900 hover:bg-neutral-100"
+          to={routes.admin.addProduct}
+        >
+          <Plus size={18} aria-hidden="true" />
+          Tambah produk
+        </Link>
+      </PageBanner>
       <TableDetailLayout
         caption="Daftar produk"
         columns={columns}
         rows={products}
-        propsLeft={
-          <div className="admin-heading flex flex-wrap items-center gap-x-5 gap-y-3">
-            <h1>Produk</h1>
-            <Button
-              asChild
-              className="h-11 shrink-0 whitespace-nowrap rounded-xl"
-            >
-              <Link to={routes.admin.addProduct}>
-                <Plus size={18} data-icon="inline-start" aria-hidden="true" />
-                Tambah produk
-              </Link>
-            </Button>
-          </div>
-        }
         searchProps={{ value: search, onChange: setSearch }}
         loading={loading}
         loadingText="Memuat produk…"
@@ -274,7 +270,7 @@ export default function AdminProductsPage() {
               <img
                 src={action.product.imageUri}
                 alt={action.product.name}
-                className="aspect-square w-full rounded-xl bg-photo-surface object-contain"
+                className="max-h-64 w-full rounded-xl bg-photo-surface object-contain"
               />
             )}
             <div>
@@ -282,7 +278,7 @@ export default function AdminProductsPage() {
             </div>
             <dl className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-3 text-sm">
               {productVariants.map((name) => (
-                <div key={name}>
+                <div key={name} className="rounded-xl bg-tinted-surface p-3">
                   <dt className="text-muted">{name}</dt>
                   <dd className="font-semibold tabular-nums">
                     {formatVariantPrice(action.product, name)}
@@ -293,13 +289,31 @@ export default function AdminProductsPage() {
             <p className="break-anywhere whitespace-pre-wrap text-sm text-muted">
               {action.product.description}
             </p>
+            <div className="flex flex-wrap justify-end gap-2 border-t border-outline pt-4">
+              <Button
+                variant="outline"
+                onClick={() =>
+                  chooseAction(
+                    action.product,
+                    action.product.status === "active"
+                      ? "delete"
+                      : "reactivate",
+                  )
+                }
+              >
+                {productDeleteAction(action.product).label}
+              </Button>
+              <Button onClick={() => chooseAction(action.product, "edit")}>
+                Ubah produk
+              </Button>
+            </div>
           </div>
         </Modal>
       ) : action?.type === "edit" ? (
         <Modal
           key="edit"
           title="Ubah produk"
-          className="max-w-lg"
+          className="max-w-4xl"
           busy={busy}
           onDismiss={dismissAction}
         >

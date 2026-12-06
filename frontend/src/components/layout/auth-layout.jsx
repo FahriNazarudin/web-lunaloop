@@ -2,20 +2,32 @@ import { Link } from "react-router";
 import { routes } from "../../utils/routes";
 import { Card, CardContent, CardHeader } from "../ui/card";
 
-export default function AuthLayout({ title, description, children }) {
+const defaultShowcaseImage = {
+  src: "/images/Generated%20Image%20Sept%2009%202026%20from%20Google%20AI%20Studio%20(1).png",
+  width: 896,
+  height: 1195,
+  className: "object-[center_70%] mix-blend-multiply",
+};
+
+export default function AuthLayout({
+  title,
+  description,
+  showcaseImage = defaultShowcaseImage,
+  children,
+}) {
   return (
     <main className="auth-shell flex min-h-dvh flex-col p-3 text-ink sm:p-5 lg:p-6">
       <div className="mx-auto grid w-full max-w-[86rem] flex-1 gap-2 rounded-[2rem] bg-white/90 p-2 shadow-lg md:grid-cols-2 md:gap-3 md:p-3">
         <div className="auth-showcase hidden min-w-0 flex-col overflow-hidden rounded-[1.55rem] md:flex">
           <div className="relative min-h-80 flex-1 overflow-hidden">
             <img
-              src="/images/Generated%20Image%20Sept%2009%202026%20from%20Google%20AI%20Studio%20(1).png"
-              width={896}
-              height={1195}
+              src={showcaseImage.src}
+              width={showcaseImage.width}
+              height={showcaseImage.height}
               alt=""
               loading="lazy"
               decoding="async"
-              className="absolute inset-0 size-full object-cover object-[center_70%] mix-blend-multiply"
+              className={`absolute inset-0 size-full object-cover ${showcaseImage.className}`}
             />
           </div>
           <div className="px-7 pb-7 pt-4 lg:px-10 lg:pb-9">

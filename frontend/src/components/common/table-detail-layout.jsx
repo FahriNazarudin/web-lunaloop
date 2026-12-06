@@ -253,13 +253,13 @@ export default function TableDetailLayout({
                 <div
                   role="group"
                   aria-label="Tampilan"
-                  className="flex shrink-0 divide-x divide-primary rounded-lg border border-primary bg-background"
+                  className="flex shrink-0 overflow-hidden rounded-xl border-2 border-primary bg-paper text-primary"
                 >
                   <Button
                     type="button"
                     variant={showCards ? "ghost" : "default"}
                     size="icon"
-                    className="rounded-none rounded-l-[inherit] focus-visible:ring-2 focus-visible:ring-inset aria-pressed:focus-visible:ring-primary-foreground"
+                    className="size-11 rounded-none focus-visible:ring-2 focus-visible:ring-inset aria-pressed:focus-visible:ring-primary-foreground"
                     aria-label="Tampilan tabel"
                     aria-pressed={!showCards}
                     title="Tampilan tabel"
@@ -273,7 +273,7 @@ export default function TableDetailLayout({
                     type="button"
                     variant={showCards ? "default" : "ghost"}
                     size="icon"
-                    className="rounded-none rounded-r-[inherit] focus-visible:ring-2 focus-visible:ring-inset aria-pressed:focus-visible:ring-primary-foreground"
+                    className="size-11 rounded-none focus-visible:ring-2 focus-visible:ring-inset aria-pressed:focus-visible:ring-primary-foreground"
                     aria-label="Tampilan kartu"
                     aria-pressed={showCards}
                     title="Tampilan kartu"

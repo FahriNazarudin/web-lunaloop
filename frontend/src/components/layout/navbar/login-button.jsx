@@ -11,7 +11,7 @@ export default function LoginButton() {
     <>
       <button
         type="button"
-        className="store-nav-control store-nav-account gap-1 tablet:gap-2.5"
+        className="store-nav-control gap-1 tablet:gap-2.5"
         popoverTarget="nav-account"
       >
         Login

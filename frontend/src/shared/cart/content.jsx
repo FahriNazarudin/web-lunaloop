@@ -1,7 +1,7 @@
 import { Minus, Plus } from "lucide-react";
 import { useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import Status from "../../components/common/status";
 import TableDetailLayout from "../../components/common/table-detail-layout";
 import { Button } from "../../components/ui/button";
@@ -138,7 +138,8 @@ function CartItemCard({
 
 export default function CartContent() {
   const [search, setSearch] = useState("");
-  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [selection, setSelection] = useState(null);
+  const { state: purchase } = useLocation();
   const { items, userId, isLoading, saving, loadError, error } = useSelector(
     (state) => state.cart,
   );
@@ -153,6 +154,15 @@ export default function CartContent() {
   const checkoutError = checkoutState.key === key ? checkoutState.error : null;
   const { name, phone, address } = user;
   const busy = saving || checkingOut;
+  const purchaseItem = purchase?.productId
+    ? items.find(
+        (item) =>
+          item.productId === purchase.productId &&
+          item.categoryId === purchase.categoryId,
+      )
+    : null;
+  const selectedIds =
+    selection ?? new Set(purchaseItem ? [purchaseItem.id] : []);
   const selectedItems = items.filter(({ id }) => selectedIds.has(id));
   const total = selectedItems.reduce((sum, item) => sum + subtotal(item), 0n);
   const maxQuantity = userId ? 2_147_483_647 : Number.MAX_SAFE_INTEGER;
@@ -166,8 +176,8 @@ export default function CartContent() {
     : items;
 
   function selectItem(id, checked) {
-    setSelectedIds((current) => {
-      const next = new Set(current);
+    setSelection((current) => {
+      const next = new Set(current ?? selectedIds);
       if (checked) next.add(id);
       else next.delete(id);
       return next;

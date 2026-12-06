@@ -19,6 +19,13 @@ import { authSchemas, resetTokenSchema } from "../../schemas/auth-schema";
 import { authRequested } from "../../store/auth/actions";
 import { routes } from "../../utils/routes";
 
+const accountShowcaseImage = {
+  src: "/images/942519c7-268a-49d7-9b1e-c55ca0e34123.png",
+  width: 1586,
+  height: 992,
+  className: "object-[60%_center]",
+};
+
 const screens = {
   login: {
     title: "Selamat datang kembali",
@@ -221,7 +228,11 @@ export default function AuthForm({ mode, inDialog = false }) {
 
   if (inDialog) return content;
   return (
-    <AuthLayout title={screen.title} description={screen.description}>
+    <AuthLayout
+      title={screen.title}
+      description={screen.description}
+      showcaseImage={reset ? undefined : accountShowcaseImage}
+    >
       {content}
     </AuthLayout>
   );

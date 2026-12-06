@@ -1,3 +1,5 @@
+import { Users } from "lucide-react";
+import PageBanner from "../../components/common/page-banner";
 import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
 import { userAPI } from "../../api-backend/user-backend";
@@ -281,22 +283,11 @@ export default function CustomerAdminPage() {
 
   return (
     <>
+      <PageBanner title="Pelanggan" icon={Users} />
       <TableDetailLayout
         caption="Daftar pelanggan"
         columns={columns}
         rows={rows}
-        propsLeft={
-          <div className="admin-heading flex flex-wrap items-center gap-3">
-            <h1>Pelanggan</h1>
-            {/* <Button
-              type="button"
-              className="min-h-11"
-              onClick={() => setAction({ type: "create" })}
-            >
-              Tambah pelanggan
-            </Button> */}
-          </div>
-        }
         searchProps={{
           value: search,
           onChange: setSearch,

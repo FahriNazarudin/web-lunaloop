@@ -36,7 +36,7 @@
   --radius-panel: 0.35rem;
   --gutter: clamp(1rem, 3vw, 3.5rem);
   --content-width: 84rem;
-  --store-header-height: 4rem;
+  --store-header-height: 5rem;
   --control-duration: 160ms;
   --panel-duration: 240ms;
   --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
@@ -44,7 +44,7 @@
 
 @media (width >= 721px) {
   :root {
-    --store-header-height: 2.5rem;
+    --store-header-height: 3.75rem;
   }
 }
 
@@ -100,6 +100,18 @@
         transparent 43.7%
       ),
       linear-gradient(120deg, #412637, #79425c);
+  }
+
+  #admin-content .app-dialog {
+    @apply rounded-3xl bg-tinted-surface shadow-xl;
+  }
+
+  #admin-content .app-dialog > header {
+    @apply border-b border-outline pb-4;
+  }
+
+  #admin-content .app-dialog > header h2 {
+    @apply break-anywhere text-2xl font-semibold tracking-tight;
   }
 
   .product-card-hover {
@@ -218,9 +230,9 @@
     @apply relative inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-2 py-1 text-sm font-medium tablet:px-3 tablet:text-base;
   }
 
-  .store-nav-control:not(.store-nav-account):is(:hover, .active),
+  .store-nav-control:is(:hover, .active),
   .store-nav-control[data-active="true"],
-  .store-nav-control:not(.store-nav-account):has(+ :popover-open) {
+  .store-nav-control:has(+ :popover-open) {
     background: var(--subtle);
   }
 
@@ -374,17 +386,6 @@ a:is(:hover, :focus-visible) .link-title {
   }
 }
 
-.store-nav-account {
-  background: var(--primary);
-  color: var(--on-primary);
-  border-color: var(--primary);
-}
-
-.store-nav-account:hover,
-.store-nav-account:has(+ :popover-open) {
-  background: var(--primary-hover);
-}
-
 .store-nav-chevron {
   transition: transform var(--control-duration) var(--motion-ease);
 }
@@ -423,15 +424,12 @@ button:has(+ .store-nav-panel:popover-open) > .store-nav-chevron {
 }
 
 .store-nav-header {
-  transition:
-    background-color var(--panel-duration) var(--motion-ease),
-    box-shadow var(--panel-duration) var(--motion-ease);
+  transition: background-color var(--panel-duration) var(--motion-ease);
 }
 
 .store-nav-header[data-scrolled="true"] {
   background-color: rgb(255 255 255 / 85%);
   backdrop-filter: blur(16px);
-  box-shadow: 0 1px 0 rgb(32 32 32 / 9%);
 }
 
 .admin-header-controls {

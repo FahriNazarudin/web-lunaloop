@@ -170,29 +170,19 @@ export default function ProductForm({
 
   return (
     <form
-      className={
-        editing
-          ? "grid gap-4"
-          : "grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
-      }
+      className="grid items-start gap-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
       onSubmit={handleSubmit(submit)}
       noValidate
       aria-busy={pending}
     >
       <fieldset
         disabled={pending}
-        className={cn(
-          "m-0 grid min-w-0 gap-4",
-          !editing &&
-            "rounded-2xl border border-outline bg-paper p-5 shadow-sm tablet:p-7",
-        )}
+        className="m-0 grid min-w-0 gap-4 rounded-2xl border border-outline bg-paper p-4 sm:p-6"
       >
         <legend className="sr-only">Informasi produk</legend>
-        {!editing && (
-          <h2 className="text-xl font-semibold tracking-tight">
-            Informasi produk
-          </h2>
-        )}
+        <h2 className="text-xl font-semibold tracking-tight">
+          Informasi produk
+        </h2>
         <ProductField
           control={control}
           name="name"
@@ -206,7 +196,7 @@ export default function ProductForm({
           <legend className="mb-2 text-sm font-medium">
             Harga per variasi (Rp)
           </legend>
-          <FieldGroup className="grid-cols-3 gap-2">
+          <FieldGroup className="compact:grid-cols-3 gap-2">
             {productVariants.map((name) => (
               <ProductField
                 key={name}
@@ -252,18 +242,10 @@ export default function ProductForm({
           </p>
         ) : null}
       </fieldset>
-      <div
-        className={cn(
-          "min-w-0",
-          !editing &&
-            "rounded-2xl border border-outline bg-tinted-surface p-5 tablet:p-7",
-        )}
-      >
-        {!editing && (
-          <h2 className="mb-4 text-xl font-semibold tracking-tight">
-            Foto produk
-          </h2>
-        )}
+      <div className="min-w-0 rounded-2xl border border-outline bg-paper p-4 sm:p-6">
+        <h2 className="mb-4 text-xl font-semibold tracking-tight">
+          Foto produk
+        </h2>
         <Controller
           name="images"
           control={control}
@@ -279,12 +261,12 @@ export default function ProductForm({
         />
       </div>
       {!editing && (
-        <div className="flex justify-end border-t border-outline pt-4 lg:col-span-2">
+        <div className="flex justify-end border-t border-outline pt-4 md:col-span-2">
           {submitButton}
         </div>
       )}
       {editing ? (
-        <div className="grid gap-3 border-t border-outline pt-4">
+        <div className="grid gap-3 border-t border-outline pt-4 md:col-span-2">
           {saveError ? (
             <p className={`${statusClasses("error")} !m-0`} role="alert">
               {saveError}

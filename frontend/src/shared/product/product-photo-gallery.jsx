@@ -72,7 +72,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
         "grid min-h-0 min-w-0 gap-2",
         fullscreen
           ? "flex-1 grid-rows-[minmax(0,1fr)_auto]"
-          : multiple && "tablet:grid-cols-[3.75rem_minmax(0,1fr)]",
+          : multiple && "tablet:grid-cols-[minmax(0,1fr)_minmax(3.5rem,21%)]",
       )}
     >
       <div
@@ -80,7 +80,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
           "relative min-h-0 min-w-0 overflow-hidden",
           fullscreen
             ? "bg-background"
-            : "aspect-square rounded-3xl border border-outline bg-photo-surface",
+            : "aspect-square rounded-lg bg-photo-surface tablet:aspect-[4/5]",
         )}
       >
         <div
@@ -111,7 +111,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
                 className={cn(
                   "size-full select-none object-contain",
                   !fullscreen &&
-                    "p-3 group-hover/photo:scale-[1.015] motion-safe:transition-transform motion-safe:duration-200 tablet:p-8",
+                    "group-hover/photo:scale-[1.015] motion-safe:transition-transform motion-safe:duration-200",
                 )}
               />
             );
@@ -143,7 +143,10 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
               type="button"
               variant="outline"
               size="icon"
-              className="absolute left-2 top-1/2 size-11 -translate-y-1/2 rounded-full aria-disabled:opacity-50"
+              className={cn(
+                "absolute left-2 top-1/2 size-11 -translate-y-1/2 rounded-full aria-disabled:opacity-50",
+                !fullscreen && "tablet:hidden",
+              )}
               aria-label="Foto sebelumnya"
               onClick={() => show(active - 1)}
               aria-disabled={active === 0}
@@ -154,7 +157,10 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
               type="button"
               variant="outline"
               size="icon"
-              className="absolute right-2 top-1/2 size-11 -translate-y-1/2 rounded-full aria-disabled:opacity-50"
+              className={cn(
+                "absolute right-2 top-1/2 size-11 -translate-y-1/2 rounded-full aria-disabled:opacity-50",
+                !fullscreen && "tablet:hidden",
+              )}
               aria-label="Foto berikutnya"
               onClick={() => show(active + 1)}
               aria-disabled={active === images.length - 1}
@@ -168,7 +174,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
         <div
           className={cn(
             "relative min-w-0",
-            !fullscreen && "tablet:col-start-1 tablet:row-start-1",
+            !fullscreen && "tablet:col-start-2 tablet:row-start-1",
           )}
         >
           <ul
@@ -186,8 +192,10 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
                   variant="outline"
                   size="icon"
                   className={cn(
-                    "size-12 overflow-hidden bg-photo-surface p-0 tablet:size-[3.25rem]",
-                    index === active && "ring-1 ring-ink",
+                    "size-12 overflow-hidden rounded-md border-transparent bg-photo-surface p-0",
+                    !fullscreen &&
+                      "tablet:aspect-square tablet:h-auto tablet:w-full",
+                    index === active && "border-ink",
                   )}
                   aria-label={`Tampilkan foto ${index + 1}`}
                   aria-current={index === active ? "true" : undefined}

@@ -1,3 +1,5 @@
+import { ReceiptText } from "lucide-react";
+import PageBanner from "../../components/common/page-banner";
 import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Modal from "../../components/common/modal";
@@ -69,7 +71,7 @@ function ShippingAction({ order, rowSaving, searchPending, onMoveShipping }) {
 
 function AdminOrderCard({ order, ...shippingProps }) {
   return (
-    <Card className="h-full pt-0">
+    <Card className="h-full rounded-2xl bg-paper pt-0">
       <CardHeader>
         <CardTitle>{orderDate.format(new Date(order.createdAt))}</CardTitle>
         <p className="break-anywhere text-xs text-muted">{order.id}</p>
@@ -157,13 +159,9 @@ export default function PaymentAdminPage() {
   return (
     <>
       {!selected && shippingAlert}
+      <PageBanner title="Pesanan" icon={ReceiptText} />
       <TableDetailLayout
         caption="Daftar pesanan"
-        propsLeft={
-          <div className="admin-heading">
-            <h1>Pesanan</h1>
-          </div>
-        }
         searchProps={{
           value: search,
           onChange: setSearch,

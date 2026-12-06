@@ -15,6 +15,6 @@ const proxy = {
 export default defineConfig({
   plugins: [react()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  server: { port: 5173, strictPort: true, proxy },
-  preview: { port: 5173, strictPort: true, proxy },
+  server: { port: 5173, strictPort: true, proxy, host: "0.0.0.0" },
+  preview: { port: 5173, strictPort: true, proxy, host: "0.0.0.0" },
 });
