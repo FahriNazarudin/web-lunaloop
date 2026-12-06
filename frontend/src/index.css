@@ -113,10 +113,6 @@
     @apply text-3xl font-medium leading-tight tracking-tight;
   }
 
-  .admin-account-panel {
-    max-width: calc(100vw - 2.5rem);
-  }
-
   .ui-button svg,
   .common-button > svg {
     @apply shrink-0;
@@ -148,6 +144,7 @@
   }
 
   .store-nav-control:not(.store-nav-account):is(:hover, .active),
+  .store-nav-control[data-active="true"],
   .store-nav-control:not(.store-nav-account):has(+ :popover-open) {
     background: var(--subtle);
   }
@@ -165,7 +162,10 @@
     @apply fixed m-0 w-max rounded-2xl bg-paper p-1.5 text-ink shadow-lg;
     inset: auto;
     top: calc(var(--store-header-height) + 0.25rem);
-    right: max(var(--gutter), calc((100% - var(--content-width)) / 2));
+    right: var(
+      --store-nav-panel-right,
+      max(var(--gutter), calc((100% - var(--content-width)) / 2))
+    );
     max-width: calc(100% - 2 * var(--gutter));
   }
 
@@ -342,6 +342,15 @@ button:has(+ .store-nav-panel:popover-open) > .store-nav-chevron {
   transition: padding-bottom var(--panel-duration) var(--motion-ease);
 }
 
+.admin-header-controls {
+  --store-header-height: 4rem;
+}
+
+.admin-header-controls .store-nav-language-flag,
+.admin-header-controls .store-nav-chevron {
+  display: inline-block;
+}
+
 .store-nav-search {
   width: var(--nav-icon-width);
 }
@@ -419,7 +428,6 @@ button:has(+ .store-nav-panel:popover-open) > .store-nav-chevron {
 }
 
 .store-nav-panel,
-.admin-account-panel,
 .app-dialog {
   opacity: 0;
   translate: 0 -0.25rem;
@@ -431,7 +439,6 @@ button:has(+ .store-nav-panel:popover-open) > .store-nav-chevron {
 }
 
 .store-nav-panel:popover-open,
-.admin-account-panel:not([hidden]),
 .app-dialog[open] {
   opacity: 1;
   translate: none;
@@ -459,7 +466,6 @@ details[open]::details-content {
 
 @starting-style {
   .store-nav-panel:popover-open,
-  .admin-account-panel:not([hidden]),
   .app-dialog[open] {
     opacity: 0;
     translate: 0 -0.25rem;
@@ -478,7 +484,7 @@ details[open]::details-content {
     margin-top: 0.5rem;
   }
 
-  #nav-language {
+  .store-nav-language-panel {
     position-area: bottom span-right;
   }
 }

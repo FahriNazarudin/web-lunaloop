@@ -160,17 +160,8 @@ export default function PaymentAdminPage() {
       <TableDetailLayout
         caption="Daftar pesanan"
         propsLeft={
-          <div className="admin-heading flex flex-wrap items-center gap-3">
+          <div className="admin-heading">
             <h1>Pesanan</h1>
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11"
-              disabled={Boolean(rowSaving)}
-              onClick={reload}
-            >
-              Muat ulang
-            </Button>
           </div>
         }
         searchProps={{

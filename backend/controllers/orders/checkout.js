@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../src/config.js";
 import { createPayment } from "./midtrans.js";
 
-export async function createOrder(user) {
+export async function createOrder(user, itemIds) {
   const {
     name: recipientName,
     phone: recipientPhone,
@@ -14,13 +15,22 @@ export async function createOrder(user) {
     };
   }
 
+  const selected = itemIds
+    ? Prisma.sql`AND "id" IN (${Prisma.join(itemIds.map((id) => Prisma.sql`${id}::uuid`))})`
+    : Prisma.empty;
   return prisma.$transaction(
     async (tx) => {
       // Serialize checkouts of the same cart rows and leave concurrent new items in the cart.
       const locked = await tx.$queryRaw`
-      SELECT "id" FROM "CartItem" WHERE "userId" = ${user.id}::uuid
+      SELECT "id" FROM "CartItem" WHERE "userId" = ${user.id}::uuid ${selected}
       ORDER BY "id" FOR UPDATE
     `;
+      if (itemIds && locked.length !== itemIds.length) {
+        return {
+          message:
+            "Pilihan produk sudah berubah. Periksa keranjang dan pilih kembali.",
+        };
+      }
       if (!locked.length)
         return {
           message: "Keranjang kosong. Periksa riwayat jika sudah checkout.",
@@ -37,7 +47,7 @@ export async function createOrder(user) {
       });
       if (cart.some(({ product }) => product.status !== "active")) {
         return {
-          message: "Hapus produk yang sudah tidak tersedia dari keranjang.",
+          message: "Salah satu produk yang dipilih sudah tidak tersedia.",
         };
       }
       const total = cart.reduce(

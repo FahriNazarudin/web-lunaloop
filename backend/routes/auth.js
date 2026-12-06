@@ -9,7 +9,7 @@ import {
   register,
   resetPassword,
   updateMe,
-} from "../controllers/UserController.js";
+} from "../controllers/AuthController.js";
 import { authentication } from "../middlewares/authentication.js";
 
 const requestLimit = rateLimit({

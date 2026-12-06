@@ -105,6 +105,10 @@ Endpoint dengan autentikasi dan otorisasi admin
 
 - `GET /api/admin/dashboard`
 - `GET /api/admin/users`
+- `POST /api/admin/users`
+- `GET /api/admin/users/:id`
+- `PATCH /api/admin/users/:id`
+- `DELETE /api/admin/users/:id`
 - `GET /api/admin/orders`
 - `PATCH /api/admin/orders/:id/shipping`
 - `POST /api/products`
@@ -116,15 +120,21 @@ Endpoint dengan autentikasi dan otorisasi admin
 
 Semua endpoint admin membutuhkan access token milik akun dengan peran `admin`.
 
-| Endpoint                             | Respons                                                                                                                                        |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/admin/dashboard`           | `200` dengan `{ customerCount, productCount }`. Jumlah customer mencakup peran `user`. Jumlah produk mencakup kedua status.                    |
-| `GET /api/admin/users?page=1`        | `200` dengan `{ users, hasMore }`. Setiap halaman berisi hingga 50 akun dengan `id`, `name`, `email`, dan `role`.                              |
-| `PUT /api/products/:id`              | `200` dengan detail terbaru dan `status`. Kirim `name`, `price`, dan `description`. Gunakan multipart untuk menyertakan file `image` opsional. |
-| `DELETE /api/products/:id`           | `204`. Ubah status menjadi `inactive`.                                                                                                         |
-| `PATCH /api/products/:id/reactivate` | `204`. Ubah status menjadi `active`.                                                                                                           |
+| Endpoint                             | Respons                                                                                                                                                                                       |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/admin/dashboard`           | `200` dengan `{ customerCount, productCount }`. Jumlah customer mencakup peran `user`. Jumlah produk mencakup kedua status.                                                                   |
+| `GET /api/admin/users?page=1`        | `200` dengan `{ users, hasMore }`, hingga 50 akun per halaman. Setiap akun berisi `id`, `name`, `email`, dan `role`. Tambahkan `role=user` untuk pelanggan atau `role=admin` untuk admin.     |
+| `POST /api/admin/users`              | `201` dengan detail akun pelanggan dan header `Location`. Kirim `name`, `email`, `password`, serta `phone` dan `address` jika tersedia.                                                       |
+| `GET /api/admin/users/:id`           | `200` dengan detail akun, termasuk `phone`, `address`, dan `createdAt`.                                                                                                                       |
+| `PATCH /api/admin/users/:id`         | `200` dengan detail akun pelanggan setelah perubahan. Kirim salah satu atau beberapa dari `name`, `email`, `phone`, atau `address`. Gunakan `null` untuk mengosongkan `phone` atau `address`. |
+| `DELETE /api/admin/users/:id`        | `204` saat akun pelanggan dihapus. Respons `409` jika pelanggan memiliki riwayat pesanan.                                                                                                     |
+| `PUT /api/products/:id`              | `200` dengan detail terbaru dan `status`. Kirim `name`, `price`, dan `description`. Gunakan multipart untuk menyertakan file `image` opsional.                                                |
+| `DELETE /api/products/:id`           | `204`. Ubah status menjadi `inactive`.                                                                                                                                                        |
+| `PATCH /api/products/:id/reactivate` | `204`. Ubah status menjadi `active`.                                                                                                                                                          |
 
 Admin memakai endpoint daftar dan detail yang sama dengan akun biasa. Bearer token yang valid memberi akses baca ke produk `inactive` jika akun memiliki peran `admin`. Produk `inactive` tidak dapat ditambahkan ke keranjang.
+
+`GET /api/admin/users` menerima `keyword` opsional hingga 120 karakter untuk mencari nama atau email tanpa membedakan huruf besar dan kecil.
 
 ## Authentication
 
@@ -138,15 +148,15 @@ Panggil `POST /api/auth/refresh` dengan cookie refresh untuk memperoleh access t
 
 ## Checkout, pembayaran, dan pengiriman
 
-| Endpoint                               | Request dan respons                                                                                                                                                                                                                                                                                     |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/orders/checkout`            | Kirim tanpa body. Backend membaca nama, telepon, dan alamat dari profil akun. Respons `201` berisi `{ id, redirectUrl }`. Backend menentukan isi keranjang dan total, membuat sesi Snap, lalu menyimpan pesanan dan mengosongkan item yang dipesan dalam satu transaksi database.                       |
-| `GET /api/orders?page=1`               | Respons `200` berisi `{ orders, hasMore }` dengan maksimal 20 pesanan milik akun per halaman.                                                                                                                                                                                                           |
-| `GET /api/orders/:id`                  | Respons `200` berisi detail, item, status, serta `redirectUrl` jika pembayaran dapat dilanjutkan. Pesanan milik akun lain mengembalikan `404`.                                                                                                                                                          |
-| `POST /api/orders/:id/payment-status`  | Tanpa body. Backend meminta status dari Midtrans dan mengembalikan detail terbaru milik akun.                                                                                                                                                                                                           |
-| `POST /api/payments/midtrans/webhook`  | Webhook bertanda tangan SHA-512. Backend mengambil status resmi lewat Get Status API dan mencocokkan ID pesanan, mata uang bila tersedia, serta total sebelum menyimpan. Respons `200` mengakui notifikasi, `401` menolak tanda tangan, dan `503` menandakan verifikasi ke Midtrans perlu dicoba ulang. |
-| `GET /api/admin/orders?page=1`         | Respons `200` berisi `{ orders, hasMore }` dengan rincian item dan alamat pesanan.                                                                                                                                                                                                                      |
-| `PATCH /api/admin/orders/:id/shipping` | Kirim `{ shippingStatus: "shipped" }` atau `{ shippingStatus: "delivered" }`. Respons `204` jika berhasil atau status sudah sama, dan `409` jika urutan atau syarat pembayaran belum terpenuhi.                                                                                                         |
+| Endpoint                               | Request dan respons                                                                                                                                                                                                                                                                                            |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/orders/checkout`            | Kirim `{ itemIds: [...] }` berisi ID item keranjang yang dipilih. Backend membaca profil pengiriman, menghitung total, membuat sesi Snap, lalu menyimpan pesanan dan menghapus item terpilih dari keranjang. Respons `201` berisi `{ id, redirectUrl }`. Tanpa body, endpoint memproses seluruh isi keranjang. |
+| `GET /api/orders?page=1`               | Respons `200` berisi `{ orders, hasMore }` dengan maksimal 20 pesanan milik akun per halaman.                                                                                                                                                                                                                  |
+| `GET /api/orders/:id`                  | Respons `200` berisi detail, item, status, serta `redirectUrl` jika pembayaran dapat dilanjutkan. Pesanan milik akun lain mengembalikan `404`.                                                                                                                                                                 |
+| `POST /api/orders/:id/payment-status`  | Tanpa body. Backend meminta status dari Midtrans dan mengembalikan detail terbaru milik akun.                                                                                                                                                                                                                  |
+| `POST /api/payments/midtrans/webhook`  | Webhook bertanda tangan SHA-512. Backend mengambil status resmi lewat Get Status API dan mencocokkan ID pesanan, mata uang bila tersedia, serta total sebelum menyimpan. Respons `200` mengakui notifikasi, `401` menolak tanda tangan, dan `503` menandakan verifikasi ke Midtrans perlu dicoba ulang.        |
+| `GET /api/admin/orders?page=1`         | Respons `200` berisi `{ orders, hasMore }` dengan rincian item dan alamat pesanan.                                                                                                                                                                                                                             |
+| `PATCH /api/admin/orders/:id/shipping` | Kirim `{ shippingStatus: "shipped" }` atau `{ shippingStatus: "delivered" }`. Respons `204` jika berhasil atau status sudah sama, dan `409` jika urutan atau syarat pembayaran belum terpenuhi.                                                                                                                |
 
 `paymentStatus` dimulai dari `pending`. Respons Midtrans `settlement` yang berhasil atau `capture` yang disetujui fraud detection mengubah status ke `paid`. Status lain yang dicatat adalah `denied`, `cancelled`, `expired`, `refunded`, dan `partially_refunded`. Selama Midtrans belum memiliki transaksi untuk sesi Snap, status pembayaran tetap seperti yang terakhir tersimpan.
 

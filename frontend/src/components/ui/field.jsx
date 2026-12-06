@@ -1,5 +1,15 @@
 import { cn } from "../../lib/utils";
 
+export function FieldGroup({ className, ...props }) {
+  return (
+    <div
+      data-slot="field-group"
+      className={cn("grid min-w-0 gap-4", className)}
+      {...props}
+    />
+  );
+}
+
 export function Field({ className, ...props }) {
   return (
     <div

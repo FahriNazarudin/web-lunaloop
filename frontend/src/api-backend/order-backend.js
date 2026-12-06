@@ -3,7 +3,8 @@ import axiosInstance from "./axios-instance";
 const authenticated = { requiresAuth: true };
 
 const orderAPI = {
-  checkout: () => axiosInstance.post("/orders/checkout", null, authenticated),
+  checkout: (itemIds) =>
+    axiosInstance.post("/orders/checkout", { itemIds }, authenticated),
   list: (admin, page, signal, keyword) =>
     axiosInstance.get(admin ? "/admin/orders" : "/orders", {
       ...authenticated,

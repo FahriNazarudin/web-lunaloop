@@ -1,16 +1,27 @@
-import { LayoutDashboard, LogOut, ShieldUser, UserRound } from "lucide-react";
+import {
+  LayoutDashboard,
+  LogOut,
+  ReceiptText,
+  ShieldUser,
+  UserRound,
+} from "lucide-react";
 import { useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router";
+import { NavLink, useMatch } from "react-router";
 import { authRequested } from "../../../store/auth/actions";
 import { routes } from "../../../utils/routes";
 import { statusClasses } from "../../common/status";
 
-export default function AccountButton({ role, labels }) {
+function closeMenu(event) {
+  event.currentTarget.closest("[popover]").hidePopover();
+}
+
+export default function AccountButton({ role, labels, showLinks = true }) {
   const id = useId();
   const dispatch = useDispatch();
   const request = useSelector((state) => state.auth.request);
   const admin = role === "admin";
+  const ordersPage = useMatch({ path: routes.order.index, end: false });
   const AccountIcon = admin ? ShieldUser : UserRound;
   const DestinationIcon = admin ? LayoutDashboard : UserRound;
   const loggingOut = request.id === id && request.pending;
@@ -21,6 +32,7 @@ export default function AccountButton({ role, labels }) {
       <button
         type="button"
         className="store-nav-control store-nav-icon"
+        data-active={showLinks && Boolean(ordersPage)}
         aria-label={labels.menu}
         popoverTarget={id}
       >
@@ -32,16 +44,26 @@ export default function AccountButton({ role, labels }) {
         popover="auto"
         aria-label={labels.menu}
       >
-        <Link
-          to={admin ? routes.admin.index : routes.profile}
-          className="store-nav-item"
-          onClick={(event) =>
-            event.currentTarget.closest("[popover]").hidePopover()
-          }
-        >
-          <DestinationIcon aria-hidden="true" size={17} />
-          {admin ? labels.dashboard : labels.profile}
-        </Link>
+        {showLinks ? (
+          <>
+            <NavLink
+              to={admin ? routes.admin.index : routes.profile}
+              className="store-nav-item"
+              onClick={closeMenu}
+            >
+              <DestinationIcon aria-hidden="true" size={17} />
+              {admin ? labels.dashboard : labels.profile}
+            </NavLink>
+            <NavLink
+              to={routes.order.index}
+              className="store-nav-item"
+              onClick={closeMenu}
+            >
+              <ReceiptText aria-hidden="true" size={17} />
+              {labels.orders}
+            </NavLink>
+          </>
+        ) : null}
         <button
           type="button"
           className="store-nav-item disabled:opacity-50"

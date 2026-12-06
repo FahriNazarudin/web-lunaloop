@@ -61,10 +61,33 @@ function QuantityControl({ item, saving, maxQuantity, onAdjust }) {
   );
 }
 
-function CartItemCard({ item, busy, maxQuantity, onAdjust, onRemove }) {
+function CartItemCard({
+  item,
+  selected,
+  busy,
+  maxQuantity,
+  onSelect,
+  onAdjust,
+  onRemove,
+}) {
   return (
-    <Card className="pt-0">
-      <CardHeader className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3 p-4 sm:grid-cols-[4rem_minmax(0,1fr)] sm:px-5">
+    <Card
+      data-selected={selected}
+      className="pt-0 data-[selected=true]:border-primary"
+    >
+      <CardHeader className="grid grid-cols-[2.75rem_3.5rem_minmax(0,1fr)] items-center gap-2 p-4 sm:grid-cols-[2.75rem_4rem_minmax(0,1fr)] sm:gap-3 sm:px-5">
+        <label className="grid size-11 cursor-pointer place-items-center">
+          <input
+            type="checkbox"
+            className="size-5 cursor-pointer accent-primary disabled:cursor-not-allowed"
+            checked={selected}
+            disabled={busy}
+            onChange={(event) => onSelect(event.target.checked)}
+          />
+          <span className="sr-only">
+            Pilih {item.name} kategori {item.categoryName} untuk dibayar
+          </span>
+        </label>
         <img
           className="aspect-square w-full rounded-md bg-photo-surface object-contain"
           src={item.imageUri}
@@ -115,6 +138,7 @@ function CartItemCard({ item, busy, maxQuantity, onAdjust, onRemove }) {
 
 export default function CartContent() {
   const [search, setSearch] = useState("");
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
   const { items, userId, isLoading, saving, loadError, error } = useSelector(
     (state) => state.cart,
   );
@@ -125,13 +149,15 @@ export default function CartContent() {
   const viewId = useId();
   const key = JSON.stringify([viewId, user.id]);
   const { checkout: checkoutState } = useSelector((state) => state.order);
-  const { loading: checkingOut, error: checkoutError } =
-    checkoutState.key === key ? checkoutState : {};
+  const checkingOut = checkoutState.loading;
+  const checkoutError = checkoutState.key === key ? checkoutState.error : null;
   const { name, phone, address } = user;
   const busy = saving || checkingOut;
-  const total = items.reduce((sum, item) => sum + subtotal(item), 0n);
+  const selectedItems = items.filter(({ id }) => selectedIds.has(id));
+  const total = selectedItems.reduce((sum, item) => sum + subtotal(item), 0n);
   const maxQuantity = userId ? 2_147_483_647 : Number.MAX_SAFE_INTEGER;
-  const hasItems = !isLoading && !loadError && items.length > 0;
+  const loading = userId !== user.id || isLoading;
+  const hasItems = !loading && !loadError && items.length > 0;
   const keyword = search.trim().toLowerCase();
   const visibleItems = keyword
     ? items.filter(({ name, categoryName }) =>
@@ -139,11 +165,24 @@ export default function CartContent() {
       )
     : items;
 
+  function selectItem(id, checked) {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  const canCheckout =
+    hasItems && !busy && selectedItems.length > 0 && Boolean(phone && address);
+
   function checkout() {
-    if (busy || !phone || !address) return;
+    if (!canCheckout) return;
     dispatch(
       checkoutRequested({
         key,
+        itemIds: selectedItems.map(({ id }) => id),
         onSuccess: (redirectUrl) => window.location.assign(redirectUrl),
       }),
     );
@@ -182,8 +221,10 @@ export default function CartContent() {
             renderCard={(item) => (
               <CartItemCard
                 item={item}
+                selected={selectedIds.has(item.id)}
                 busy={busy}
                 maxQuantity={maxQuantity}
+                onSelect={(checked) => selectItem(item.id, checked)}
                 onAdjust={(delta) =>
                   dispatch(
                     updateCartItem({ item, quantity: item.quantity + delta }),
@@ -192,7 +233,7 @@ export default function CartContent() {
                 onRemove={() => dispatch(deleteCartItem(item))}
               />
             )}
-            loading={isLoading}
+            loading={loading}
             loadingText="Memuat keranjang…"
             error={loadError}
             onRetry={() => dispatch(getCart())}
@@ -232,9 +273,16 @@ export default function CartContent() {
               <CardTitle>Ringkasan pesanan</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4">
-              <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 break-anywhere text-lg font-bold">
-                <span>Total</span>
-                <span>{formatPrice(total)}</span>
+              <div aria-live="polite" className="grid gap-1">
+                <p className="text-sm text-muted">
+                  {selectedItems.length
+                    ? `${selectedItems.length} item dipilih`
+                    : "Pilih produk yang ingin dibayar."}
+                </p>
+                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 break-anywhere text-lg font-bold">
+                  <span>Total pembayaran</span>
+                  <span>{formatPrice(total)}</span>
+                </div>
               </div>
               <Separator className="bg-outline" />
               <div className="grid gap-2">
@@ -265,7 +313,7 @@ export default function CartContent() {
               <Button
                 type="button"
                 className="min-h-11 w-full"
-                disabled={busy || !phone || !address}
+                disabled={!canCheckout}
                 onClick={checkout}
               >
                 {checkingOut ? "Membuka Midtrans…" : "Bayar dengan Midtrans"}

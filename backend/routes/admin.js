@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { adminOrders } from "./orders.js";
-import { listUsers } from "../controllers/UserController.js";
+import { users } from "./user.js";
 import { authentication } from "../middlewares/authentication.js";
 import { authorization } from "../middlewares/authorization.js";
 import { prisma } from "../src/config.js";
@@ -20,5 +20,5 @@ admin.get("/dashboard", async (_req, res) => {
   ]);
   res.json({ customerCount, productCount });
 });
-admin.get("/users", listUsers);
+admin.use("/users", users);
 admin.use(adminOrders);

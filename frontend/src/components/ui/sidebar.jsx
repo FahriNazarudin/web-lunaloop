@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
-import { PanelLeft } from "lucide-react";
+import { SquareChevronLeft, SquareChevronRight } from "lucide-react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
@@ -263,6 +263,8 @@ Sidebar.displayName = "Sidebar";
 const SidebarTrigger = React.forwardRef(
   ({ className, onClick, ...props }, ref) => {
     const { isMobile, open, openMobile, toggleSidebar } = useSidebar();
+    const expanded = isMobile ? openMobile : open;
+    const Icon = expanded ? SquareChevronLeft : SquareChevronRight;
 
     return (
       <Button
@@ -272,15 +274,17 @@ const SidebarTrigger = React.forwardRef(
         variant="ghost"
         size="icon"
         className={cn("h-7 w-7", className)}
-        aria-expanded={isMobile ? openMobile : open}
+        aria-expanded={expanded}
         onClick={(event) => {
           onClick?.(event);
           toggleSidebar();
         }}
         {...props}
       >
-        <PanelLeft aria-hidden="true" />
-        <span className="sr-only">Buka atau tutup navigasi admin</span>
+        <Icon aria-hidden="true" size={24} strokeWidth={1.6} />
+        <span className="sr-only">
+          {expanded ? "Tutup navigasi admin" : "Buka navigasi admin"}
+        </span>
       </Button>
     );
   },

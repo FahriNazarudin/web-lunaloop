@@ -231,8 +231,6 @@ export default function TableDetailLayout({
   const hasActions = Boolean(handleView || handleEdit || handleDelete);
   const showCards = view === "card" && Boolean(renderCard);
   const canToggleView = Boolean(showViewToggle && renderCard && onViewChange);
-  const ViewIcon = showCards ? TableProperties : LayoutGrid;
-  const nextViewLabel = showCards ? "Tampilkan tabel" : "Tampilkan kartu";
   const showStandaloneContent =
     !loading && !error && (rows.length ? showCards : Boolean(emptyContent));
   const Container = showStandaloneContent ? "div" : Card;
@@ -251,17 +249,40 @@ export default function TableDetailLayout({
           {(rightContent || canToggleView) && (
             <div className="ms-auto flex min-w-0 max-w-full items-center justify-end gap-2">
               {canToggleView && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  className="size-11 shrink-0"
-                  aria-label={nextViewLabel}
-                  title={nextViewLabel}
-                  onClick={() => onViewChange(showCards ? "table" : "card")}
+                <div
+                  role="group"
+                  aria-label="Tampilan"
+                  className="flex shrink-0 gap-1"
                 >
-                  <ViewIcon aria-hidden="true" />
-                </Button>
+                  <Button
+                    type="button"
+                    variant={showCards ? "outline" : "default"}
+                    size="icon"
+                    className="size-11"
+                    aria-label="Tampilan tabel"
+                    aria-pressed={!showCards}
+                    title="Tampilan tabel"
+                    onClick={() => {
+                      if (showCards) onViewChange("table");
+                    }}
+                  >
+                    <TableProperties aria-hidden="true" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={showCards ? "default" : "outline"}
+                    size="icon"
+                    className="size-11"
+                    aria-label="Tampilan kartu"
+                    aria-pressed={showCards}
+                    title="Tampilan kartu"
+                    onClick={() => {
+                      if (!showCards) onViewChange("card");
+                    }}
+                  >
+                    <LayoutGrid aria-hidden="true" />
+                  </Button>
+                </div>
               )}
               {rightContent}
             </div>

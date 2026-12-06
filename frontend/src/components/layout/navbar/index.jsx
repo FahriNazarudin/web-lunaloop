@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { Menu } from "lucide-react";
 import { useSelector } from "react-redux";
 import { Link, NavLink } from "react-router";
+import { useNavLanguage } from "../../../hooks/use-nav-language";
 import { routes } from "../../../utils/routes";
 import AccountButton from "./account-button";
 import CartButton from "./cart-button";
@@ -17,10 +17,10 @@ const navCopy = {
     search: "Cari produk",
     cart: "Keranjang",
     cartFull: "Keranjang berisi produk",
-    orders: "Pesanan saya",
     account: {
       menu: "Menu akun",
       profile: "Profil",
+      orders: "Pesanan saya",
       dashboard: "Dashboard Admin",
       logout: "Keluar",
       pending: "Memproses…",
@@ -34,10 +34,10 @@ const navCopy = {
     search: "Search products",
     cart: "Cart",
     cartFull: "Cart contains products",
-    orders: "My orders",
     account: {
       menu: "Account menu",
       profile: "Profile",
+      orders: "My orders",
       dashboard: "Admin Dashboard",
       logout: "Logout",
       pending: "Signing out…",
@@ -77,25 +77,9 @@ function NavigationLinks({ className, copy, onClick }) {
 }
 
 export default function Navbar() {
-  const [language, setLanguage] = useState(() => {
-    try {
-      if (localStorage.getItem("lunaloop.nav-language") === "en") return "en";
-    } catch {
-      return "id";
-    }
-    return "id";
-  });
+  const [language, selectLanguage] = useNavLanguage();
   const copy = navCopy[language];
   const user = useSelector((state) => state.auth.session.user);
-
-  function selectLanguage(code) {
-    setLanguage(code);
-    try {
-      localStorage.setItem("lunaloop.nav-language", code);
-    } catch {
-      // The selection still works when storage is unavailable.
-    }
-  }
 
   function closePanel(event) {
     event.currentTarget.closest("[popover]").hidePopover();
@@ -120,12 +104,7 @@ export default function Navbar() {
             label={copy.language}
             onSelect={selectLanguage}
           />
-          <CartButton
-            label={copy.cart}
-            filledLabel={copy.cartFull}
-            ordersLabel={copy.orders}
-            language={language}
-          />
+          <CartButton label={copy.cart} filledLabel={copy.cartFull} />
           {user ? (
             <AccountButton role={user.role} labels={copy.account} />
           ) : (

@@ -1,4 +1,5 @@
 import { Check, ChevronDown } from "lucide-react";
+import { useId } from "react";
 
 const languages = [
   { code: "id", label: "Indonesia" },
@@ -6,12 +7,13 @@ const languages = [
 ];
 
 export default function LanguageButton({ language, label, onSelect }) {
+  const id = useId();
   return (
     <>
       <button
         type="button"
         className="store-nav-control gap-1.5 tablet:gap-2.5"
-        popoverTarget="nav-language"
+        popoverTarget={id}
         aria-label={`${label} (${language.toUpperCase()})`}
       >
         <span
@@ -26,8 +28,8 @@ export default function LanguageButton({ language, label, onSelect }) {
         />
       </button>
       <div
-        id="nav-language"
-        className="store-nav-panel shop-theme min-w-40"
+        id={id}
+        className="store-nav-panel store-nav-language-panel shop-theme min-w-40"
         popover="auto"
         aria-label={label}
       >

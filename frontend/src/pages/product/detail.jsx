@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { ShoppingCart } from "lucide-react";
+import { ArrowLeft, ShoppingCart } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, Navigate, useParams } from "react-router";
 import { addCartItem } from "../../store/cart/actions";
@@ -9,12 +9,13 @@ import LoginDialog from "../../shared/auth/login-dialog";
 import { getProductById } from "../../store/product/actions";
 import { PageError } from "../not-found";
 import Button from "../../components/common/button";
-import { Field, FieldLabel } from "../../components/ui/field";
+import { Field, FieldGroup, FieldLabel } from "../../components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   NativeSelect,
   NativeSelectOption,
 } from "../../components/ui/native-select";
+import { Separator } from "../../components/ui/separator";
 import Status from "../../components/common/status";
 import { coverType } from "../../shared/product/cover-type";
 
@@ -34,6 +35,7 @@ function AddToCartForm({ product, categories }) {
   const pendingAdd = useRef(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [result, setResult] = useState(null);
+  const defaultCategory = categories.length === 1 ? categories[0].id : "";
   const disabled =
     loading ||
     Boolean(
@@ -102,19 +104,19 @@ function AddToCartForm({ product, categories }) {
   return (
     <>
       <form
-        className="mb-4 grid gap-4"
+        className="grid gap-4"
         onSubmit={submit}
         onChange={() => setResult(null)}
         noValidate={!accountId}
         aria-busy={loading || isLoading || saving}
       >
-        <div className="flex w-full max-w-sm gap-3">
-          <Field className="flex-1">
+        <FieldGroup className="grid grid-cols-[minmax(0,1fr)_5rem] gap-3 mobile:grid-cols-[minmax(0,1fr)_6rem]">
+          <Field>
             <FieldLabel htmlFor={`${fieldId}-category`}>Kategori</FieldLabel>
             <NativeSelect
               id={`${fieldId}-category`}
               name="category"
-              defaultValue=""
+              defaultValue={defaultCategory}
               required
               disabled={disabled}
             >
@@ -128,7 +130,7 @@ function AddToCartForm({ product, categories }) {
               ))}
             </NativeSelect>
           </Field>
-          <Field className="w-24 shrink-0">
+          <Field>
             <FieldLabel htmlFor={`${fieldId}-quantity`}>Jumlah</FieldLabel>
             <Input
               id={`${fieldId}-quantity`}
@@ -138,14 +140,17 @@ function AddToCartForm({ product, categories }) {
               min="1"
               max={maxQuantity}
               step="1"
+              defaultValue="1"
               required
               disabled={disabled}
             />
           </Field>
-        </div>
-        <Button className="!w-full !max-w-sm" type="submit" disabled={disabled}>
+        </FieldGroup>
+        <Button className="!w-full min-h-12" type="submit" disabled={disabled}>
           <ShoppingCart size={18} aria-hidden="true" />
-          Masukkan ke keranjang
+          {result === "submitted" && saving
+            ? "Menambahkan…"
+            : "Masukkan ke keranjang"}
         </Button>
         {result === "submitted" && error ? (
           <Status tone="error">{error}</Status>
@@ -205,17 +210,26 @@ export default function ProductDetailPage() {
   const { product, categories } = productById.data;
   const type = coverType(product.name);
   return (
-    <section className="page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
+    <section
+      className="page-shell shop-theme pb-12 pt-6 tablet:pb-16 tablet:pt-10 lg:pb-20"
+      aria-labelledby="product-title"
+    >
       <nav
         aria-label="Jejak navigasi"
-        className="breadcrumb mb-6 flex flex-wrap items-center gap-2 break-anywhere text-sm text-muted"
+        className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 break-anywhere text-sm text-muted tablet:mb-7"
       >
-        <Link to={routes.product.index}>Koleksi</Link>
+        <Link
+          to={routes.product.index}
+          className="inline-flex min-h-11 items-center gap-2 font-medium text-ink hover:underline hover:underline-offset-4"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          Koleksi
+        </Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{product.name}</span>
       </nav>
-      <div className="grid items-start gap-6 tablet:grid-cols-2 tablet:gap-10 lg:gap-16">
-        <div className="product-photo relative aspect-square min-w-0 rounded-control bg-photo-surface border border-outline !rounded-panel product-detail-photo">
+      <div className="grid items-start gap-7 tablet:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] tablet:gap-8 lg:gap-14">
+        <div className="product-photo product-detail-photo relative aspect-square min-w-0 rounded-panel border border-outline bg-photo-surface">
           <img
             src={product.imageUri}
             alt={product.name}
@@ -223,29 +237,37 @@ export default function ProductDetailPage() {
             height="850"
           />
         </div>
-        <div className="min-w-0 tablet:py-6">
-          {type ? (
-            <p className="w-fit rounded bg-tinted-surface px-2 py-1 text-xs font-bold text-primary mb-3">
-              {type}
+        <div className="flex min-w-0 flex-col gap-6 tablet:py-3">
+          <div className="grid gap-3">
+            {type ? (
+              <p className="w-fit rounded-control bg-tinted-surface px-2.5 py-1 text-xs font-semibold text-ink">
+                {type}
+              </p>
+            ) : null}
+            <h1
+              id="product-title"
+              className="break-anywhere text-4xl font-medium leading-tight tracking-tight tablet:text-5xl lg:text-6xl"
+            >
+              {product.name}
+            </h1>
+            <p className="text-2xl font-semibold text-ink">
+              {formatPrice(product.price)}
             </p>
-          ) : null}
-          <h1 className="break-anywhere text-4xl tablet:text-5xl lg:text-6xl">
-            {product.name}
-          </h1>
-          <p className="mt-4 text-xl font-semibold text-ink">
-            {formatPrice(product.price)}
-          </p>
-          <p className="mb-6 mt-5 max-w-lg whitespace-pre-wrap leading-relaxed text-muted break-anywhere">
-            {product.description}
-          </p>
-          <AddToCartForm
-            key={product.id}
-            product={product}
-            categories={categories}
-          />
-          <Button to={routes.product.index} variant="outline">
-            Kembali ke koleksi
-          </Button>
+          </div>
+          <div className="rounded-panel border border-outline bg-surface p-4 tablet:p-5 lg:p-6">
+            <AddToCartForm
+              key={product.id}
+              product={product}
+              categories={categories}
+            />
+          </div>
+          <Separator />
+          <div className="grid gap-2">
+            <h2 className="font-semibold text-ink">Deskripsi produk</h2>
+            <p className="break-anywhere whitespace-pre-wrap leading-relaxed text-muted">
+              {product.description}
+            </p>
+          </div>
         </div>
       </div>
     </section>

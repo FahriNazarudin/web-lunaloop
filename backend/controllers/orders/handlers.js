@@ -34,7 +34,24 @@ const detailFields = {
 
 export async function checkout(req, res, next) {
   try {
-    const result = await createOrder(req.user);
+    const body = req.body ?? {};
+    let itemIds;
+    if (Array.isArray(body) || Object.keys(body).length) {
+      if (
+        !Array.isArray(body.itemIds) ||
+        !body.itemIds.length ||
+        body.itemIds.some(
+          (id) => typeof id !== "string" || !uuidPattern.test(id),
+        )
+      ) {
+        throw { name: "InvalidCheckoutSelection" };
+      }
+      itemIds = body.itemIds.map((id) => id.toLowerCase());
+      if (new Set(itemIds).size !== itemIds.length) {
+        throw { name: "InvalidCheckoutSelection" };
+      }
+    }
+    const result = await createOrder(req.user, itemIds);
     if (result.message) {
       throw { name: "CheckoutConflict", message: result.message };
     }
@@ -45,13 +62,27 @@ export async function checkout(req, res, next) {
 }
 
 async function list(req, res, userId) {
-  const { page = "1" } = req.query;
+  const { page = "1", keyword } = req.query;
   if (typeof page !== "string" || !/^[1-9]\d{0,5}$/.test(page)) {
     throw { name: "InvalidPage" };
   }
   const pageSize = 20;
+  const search =
+    !userId && typeof keyword === "string" ? keyword.trim().slice(0, 120) : "";
+  const where = { userId };
+  if (search) {
+    where.OR = [
+      {
+        recipientName: {
+          contains: search.replace(/[\\%_]/g, "\\$&"),
+          mode: "insensitive",
+        },
+      },
+    ];
+    if (uuidPattern.test(search)) where.OR.push({ id: search });
+  }
   const orders = await prisma.order.findMany({
-    where: { userId },
+    where,
     select: userId ? summaryFields : detailFields,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     skip: (Number(page) - 1) * pageSize,

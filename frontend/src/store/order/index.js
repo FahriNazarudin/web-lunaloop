@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { all, call, put, takeLatest, takeLeading } from "redux-saga/effects";
 import orderAPI from "../../api-backend/order-backend";
+import { getCart } from "../cart/actions";
 
 const order = createSlice({
   name: "order",
@@ -90,12 +91,14 @@ function* loadOrderDetail({ type, payload }) {
   }
 }
 
-function* checkout({ payload: { key, onSuccess } }) {
+function* checkout({ payload: { key, itemIds, onSuccess } }) {
   try {
-    const { redirectUrl } = yield call(orderAPI.checkout);
+    const { redirectUrl } = yield call(orderAPI.checkout, itemIds);
+    yield put(getCart());
     yield call(onSuccess, redirectUrl);
     yield put(checkoutFinished());
   } catch (error) {
+    if (error.status === 409) yield put(getCart());
     yield put(checkoutFailed({ key, error: error.message }));
   }
 }
