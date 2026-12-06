@@ -1,5 +1,8 @@
+import { isUtf8 } from "node:buffer";
 import sharp from "sharp";
-import { imageUri } from "../helpers/image-uri.js";
+import { coverImage, imageUri, productImages } from "../helpers/image-uri.js";
+import { parseVariantPrices, rupiah } from "../helpers/product-variants.js";
+import { maxProductImages } from "../middlewares/upload.js";
 import { prisma } from "../src/config.js";
 
 const productFields = {
@@ -9,11 +12,45 @@ const productFields = {
   description: true,
   createdAt: true,
   status: true,
-  image: true,
+  variantPrices: true,
 };
 
-function productData({ image, ...product }) {
-  return { ...product, imageUri: imageUri(image) };
+const detailFields = { ...productFields, images: productImages };
+
+function productData({ images, ...product }, includeImages = false) {
+  if (!includeImages) {
+    return {
+      ...product,
+      imageUri: images[0] ? imageUri(images[0].data) : null,
+    };
+  }
+  const gallery = images.map(({ data, ...image }) => ({
+    ...image,
+    imageUri: imageUri(data),
+  }));
+  return {
+    ...product,
+    images: gallery,
+    imageUri: gallery[0]?.imageUri ?? null,
+  };
+}
+
+function jsonField(value) {
+  if (typeof value !== "string") return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
+
+function imageName(file) {
+  // Multipart filenames from browsers arrive as UTF-8 bytes decoded as Latin-1.
+  const bytes = Buffer.from(file.originalname, "latin1");
+  return (isUtf8(bytes) ? bytes.toString("utf8") : file.originalname).slice(
+    0,
+    255,
+  );
 }
 
 const uuidPattern =
@@ -63,13 +100,15 @@ export default class ProductController {
           status: admin && isActive === undefined ? undefined : status,
           name: query ? { contains: query, mode: "insensitive" } : undefined,
         },
-        select: productFields,
+        select: { ...productFields, images: coverImage },
         orderBy: [{ [sortField]: sortOrder }, { id: "asc" }],
         skip: (page - 1) * pageSize,
         take: pageSize + 1,
       });
       res.json({
-        products: rows.slice(0, pageSize).map(productData),
+        products: rows
+          .slice(0, pageSize)
+          .map((product) => productData(product)),
         hasMore: rows.length > pageSize && page < 1000,
       });
     } catch (error) {
@@ -85,11 +124,11 @@ export default class ProductController {
       const product = uuidPattern.test(id)
         ? await prisma.product.findUnique({
             where: { id, status: admin ? undefined : "active" },
-            select: productFields,
+            select: detailFields,
           })
         : null;
       if (!product) throw { name: "ProductNotFound" };
-      res.json(productData(product));
+      res.json(productData(product, true));
     } catch (error) {
       next(error);
     }
@@ -107,60 +146,121 @@ export default class ProductController {
     if (id && !uuidPattern.test(id)) {
       throw { name: "ProductNotFound" };
     }
-    const { name, price, description } = req.body ?? {};
+    const { name, price, description, variantPrices, removeImageIds } =
+      req.body ?? {};
+    const singleFile = req.files?.image?.[0];
+    const files = req.files?.images ?? [];
+    if (singleFile && (files.length || removeImageIds !== undefined)) {
+      throw { name: "InvalidProductImages" };
+    }
+    const uploads = singleFile ? [singleFile] : files;
     const title = typeof name === "string" ? name.trim() : "";
     const details = typeof description === "string" ? description.trim() : "";
-    const amount =
-      typeof price === "number"
-        ? price
-        : typeof price === "string" && /^\d+$/.test(price)
-          ? Number(price)
-          : NaN;
+    const prices = parseVariantPrices(jsonField(variantPrices));
+    if (variantPrices !== undefined && !prices) {
+      throw { name: "InvalidVariantPrices" };
+    }
+    const amount = prices ? Math.min(...Object.values(prices)) : rupiah(price);
     if (
       !title ||
       title.length > 120 ||
       !details ||
       details.length > 2000 ||
-      !Number.isInteger(amount) ||
-      amount < 1 ||
-      amount > 2_000_000_000 ||
-      (!id && !req.file)
+      amount === null ||
+      (!id && !uploads.length)
     ) {
       throw {
         name: id ? "InvalidProductDetails" : "InvalidNewProductDetails",
       };
     }
 
-    let image;
+    const removed =
+      removeImageIds === undefined ? [] : jsonField(removeImageIds);
+    if (
+      !Array.isArray(removed) ||
+      removed.length > maxProductImages ||
+      removed.some(
+        (value) => typeof value !== "string" || !uuidPattern.test(value),
+      ) ||
+      (!id && removed.length)
+    ) {
+      throw { name: "InvalidProductImages" };
+    }
+    const removedIds = new Set(removed.map((value) => value.toLowerCase()));
+    const images = [];
     try {
-      if (req.file) image = await ProductController.convertImage(req.file);
+      for (const file of uploads) {
+        images.push({
+          name: imageName(file),
+          data: await ProductController.convertImage(file),
+        });
+      }
     } catch {
       throw { name: "InvalidProductImage" };
     }
 
-    const data = { name: title, price: amount, description: details, image };
+    const data = {
+      name: title,
+      price: amount,
+      description: details,
+      variantPrices: prices ?? undefined,
+    };
     if (id) {
-      try {
-        const product = await prisma.product.update({
-          where: { id },
-          data,
-          select: productFields,
+      const product = await prisma.$transaction(async (tx) => {
+        // Serialize gallery changes so concurrent edits use the latest image count and order.
+        const [current] = await tx.$queryRaw`
+          SELECT "variantPrices" FROM "Product" WHERE "id" = ${id}::uuid FOR UPDATE
+        `;
+        if (!current) throw { name: "ProductNotFound" };
+        const saved = await tx.productImage.findMany({
+          where: { productId: id },
+          select: { id: true, position: true },
+          orderBy: productImages.orderBy,
         });
-        return res.json(productData(product));
-      } catch (error) {
-        if (error.code !== "P2025") throw error;
-        throw { name: "ProductNotFound" };
-      }
+        if (singleFile && saved.length) removedIds.add(saved[0].id);
+        const retained = saved.filter((image) => !removedIds.has(image.id));
+        if (
+          retained.length + images.length < 1 ||
+          retained.length + images.length > maxProductImages
+        ) {
+          throw { name: "InvalidProductImages" };
+        }
+        const start =
+          singleFile && saved.length
+            ? saved[0].position
+            : (saved.at(-1)?.position ?? -1) + 1;
+        return tx.product.update({
+          where: { id },
+          data: {
+            ...data,
+            price: !prices && current.variantPrices ? undefined : amount,
+            images: {
+              deleteMany: { id: { in: [...removedIds] } },
+              create: images.map((image, index) => ({
+                ...image,
+                position: start + index,
+              })),
+            },
+          },
+          select: detailFields,
+        });
+      });
+      return res.json(productData(product, true));
     }
 
     const product = await prisma.product.create({
-      data,
-      select: productFields,
+      data: {
+        ...data,
+        images: {
+          create: images.map((image, position) => ({ ...image, position })),
+        },
+      },
+      select: detailFields,
     });
     res
       .location(`${req.baseUrl}/${product.id}`)
       .status(201)
-      .json(productData(product));
+      .json(productData(product, true));
   }
 
   static async convertImage(file) {

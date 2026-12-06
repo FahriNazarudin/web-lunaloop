@@ -1,5 +1,6 @@
 import {
   createBrowserRouter,
+  data,
   replace,
   RouterProvider,
   useLocation,
@@ -10,7 +11,7 @@ import Status from "./components/common/status";
 import StorefrontLayout from "./components/layout/storefront-layout";
 import Home from "./pages/home";
 import ProductDetail from "./pages/product/detail";
-import RouteError from "./pages/not-found";
+import RouteError, { NotFoundPage } from "./pages/not-found";
 import { store } from "./store";
 import { routes } from "./utils/routes";
 
@@ -21,7 +22,7 @@ function lazyPage(load, name = "default") {
 function InitialPage() {
   const { pathname } = useLocation();
   return (
-    <div className="page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
+    <div className="px-6 pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
       <Status>
         {pathname === routes.home ? "Memuat LunaLoop…" : "Memuat halaman…"}
       </Status>
@@ -120,14 +121,12 @@ const router = createBrowserRouter([
         loader: () => replace(routes.profile),
         HydrateFallback: InitialPage,
       },
-      {
-        path: "*",
-        loader: () => {
-          throw new Response(null, { status: 404 });
-        },
-        errorElement: <RouteError />,
-      },
     ],
+  },
+  {
+    path: "*",
+    loader: () => data(null, { status: 404 }),
+    Component: NotFoundPage,
   },
 ]);
 

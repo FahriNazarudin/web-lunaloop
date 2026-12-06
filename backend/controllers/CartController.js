@@ -1,10 +1,16 @@
 import { prisma } from "../src/config.js";
-import { imageUri } from "../helpers/image-uri.js";
+import { coverImage, imageUri } from "../helpers/image-uri.js";
+import { priceForVariant } from "../helpers/product-variants.js";
 
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const maxQuantity = 2_147_483_647;
-const productFields = { name: true, price: true, image: true };
+const productFields = {
+  name: true,
+  price: true,
+  variantPrices: true,
+  images: coverImage,
+};
 const categoryFields = { name: true };
 const cartFields = {
   id: true,
@@ -23,11 +29,13 @@ function isQuantity(value) {
   return Number.isInteger(value) && value >= 1 && value <= maxQuantity;
 }
 
-function cartItem({ product: { image, ...product }, category, ...item }) {
+function cartItem({ product, category, ...item }) {
+  const cover = product.images[0];
   return {
     ...item,
-    ...product,
-    imageUri: imageUri(image),
+    name: product.name,
+    price: priceForVariant(product, category.name) ?? product.price,
+    imageUri: cover ? imageUri(cover.data) : null,
     categoryName: category.name,
   };
 }
@@ -77,7 +85,11 @@ export async function addCartItem(req, res, next) {
         select: categoryFields,
       }),
     ]);
-    if (!product || !category) {
+    if (
+      !product ||
+      !category ||
+      priceForVariant(product, category.name) === null
+    ) {
       throw { name: "ProductOrCategoryNotFound" };
     }
 

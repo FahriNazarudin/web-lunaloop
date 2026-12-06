@@ -1,4 +1,6 @@
+import sharp from "sharp";
 import { prisma } from "../../src/config.js";
+import { coverImage, imageUri } from "../../helpers/image-uri.js";
 import { createOrder } from "./checkout.js";
 import { isMidtransTransactionId, verifyNotification } from "./midtrans.js";
 import { changeShipping, syncPayment } from "./payment-and-shipping.js";
@@ -12,6 +14,17 @@ const summaryFields = {
   shippingStatus: true,
   createdAt: true,
 };
+const itemFields = {
+  select: {
+    id: true,
+    productId: true,
+    productName: true,
+    categoryName: true,
+    unitPrice: true,
+    quantity: true,
+  },
+  orderBy: { id: "asc" },
+};
 const detailFields = {
   ...summaryFields,
   recipientName: true,
@@ -19,18 +32,45 @@ const detailFields = {
   shippingAddress: true,
   midtransStatus: true,
   paidAt: true,
-  items: {
-    select: {
-      id: true,
-      productId: true,
-      productName: true,
-      categoryName: true,
-      unitPrice: true,
-      quantity: true,
-    },
-    orderBy: { id: "asc" },
-  },
+  items: itemFields,
 };
+
+async function withItemImages(orders) {
+  const productIds = [
+    ...new Set(
+      orders.flatMap(({ items }) => items.map(({ productId }) => productId)),
+    ),
+  ];
+  if (!productIds.length) return orders;
+
+  const products = await prisma.product.findMany({
+    where: { id: { in: productIds } },
+    select: { id: true, images: coverImage },
+  });
+  const images = new Map(
+    await Promise.all(
+      products.map(async ({ id, images }) => {
+        if (!images.length) return [id, null];
+        try {
+          const thumbnail = await sharp(images[0].data)
+            .resize(144, 144, { fit: "inside", withoutEnlargement: true })
+            .webp({ quality: 70 })
+            .toBuffer();
+          return [id, imageUri(thumbnail)];
+        } catch {
+          return [id, null];
+        }
+      }),
+    ),
+  );
+  return orders.map((order) => ({
+    ...order,
+    items: order.items.map((item) => ({
+      ...item,
+      imageUri: images.get(item.productId) ?? null,
+    })),
+  }));
+}
 
 export async function checkout(req, res, next) {
   try {
@@ -83,13 +123,14 @@ async function list(req, res, userId) {
   }
   const orders = await prisma.order.findMany({
     where,
-    select: userId ? summaryFields : detailFields,
+    select: userId ? { ...summaryFields, items: itemFields } : detailFields,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     skip: (Number(page) - 1) * pageSize,
     take: pageSize + 1,
   });
+  const pageOrders = orders.slice(0, pageSize);
   res.json({
-    orders: orders.slice(0, pageSize),
+    orders: userId ? await withItemImages(pageOrders) : pageOrders,
     hasMore: orders.length > pageSize,
   });
 }
@@ -107,7 +148,7 @@ export async function getOrder(req, res, next) {
       select: { ...detailFields, midtransRedirectUrl: true },
     });
     if (!order) throw { name: "OrderNotFound" };
-    const { midtransRedirectUrl, ...details } = order;
+    const [{ midtransRedirectUrl, ...details }] = await withItemImages([order]);
     const canPay =
       order.paymentStatus === "pending" ||
       (order.paymentStatus === "denied" && !order.paidAt);

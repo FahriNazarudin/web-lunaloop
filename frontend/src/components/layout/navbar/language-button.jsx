@@ -39,7 +39,7 @@ export default function LanguageButton({ language, label, onSelect }) {
             type="button"
             lang={code}
             aria-pressed={language === code}
-            className="store-nav-item aria-pressed:bg-primary aria-pressed:text-on-primary"
+            className="store-nav-item"
             onClick={(event) => {
               onSelect(code);
               event.currentTarget.parentElement.hidePopover();

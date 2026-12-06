@@ -1,6 +1,5 @@
-import { Plus } from "lucide-react";
 import { Link } from "react-router";
-import { formatPrice } from "../../utils/format-idr";
+import { formatProductPrice } from "../../utils/format-idr";
 import { productDetailPath } from "../../utils/routes";
 import { coverType } from "./cover-type";
 
@@ -8,14 +7,14 @@ export default function CollectionProductCard({ product, heading: Heading }) {
   const type = coverType(product.name);
 
   return (
-    <article className="flex min-w-0 snap-start flex-col gap-3">
+    <article className="group flex min-w-0 snap-start flex-col gap-3">
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-photo-surface">
         <img
           src={product.imageUri}
           alt=""
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 size-full object-cover object-center"
+          className="absolute inset-0 size-full object-cover object-center motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-105 motion-safe:group-focus-within:scale-105"
         />
         {type && (
           <span className="absolute left-3 top-3 rounded-full bg-surface px-3 py-1 text-xs font-medium tablet:left-4 tablet:top-4 tablet:text-sm">
@@ -28,7 +27,7 @@ export default function CollectionProductCard({ product, heading: Heading }) {
           {product.name}
         </Heading>
         <p className="shrink-0 whitespace-nowrap tabular-nums">
-          {formatPrice(product.price)}
+          {formatProductPrice(product)}
         </p>
       </div>
       <Link

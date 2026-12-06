@@ -5,7 +5,7 @@ import { PageError } from "../not-found";
 import { Link, useSearchParams } from "react-router";
 import { EmptyCatalog, ProductCard } from "../../shared/product/product-grid";
 import { productDetailPath } from "../../utils/routes";
-import { formatPrice } from "../../utils/format-idr";
+import { formatProductPrice } from "../../utils/format-idr";
 import TableDetailLayout from "../../components/common/table-detail-layout";
 
 const columns = [
@@ -27,7 +27,7 @@ const columns = [
     key: "price",
     header: "Harga",
     cellClassName: "whitespace-nowrap",
-    render: (product) => formatPrice(product.price),
+    render: (product) => formatProductPrice(product),
   },
 ];
 
@@ -79,7 +79,7 @@ export default function ProductListPage() {
   }
 
   return (
-    <div className="page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
+    <div className="px-6  pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
       <TableDetailLayout
         caption="Koleksi produk"
         columns={columns}

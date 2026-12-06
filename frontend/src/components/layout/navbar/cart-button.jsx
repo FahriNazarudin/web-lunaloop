@@ -13,7 +13,7 @@ export default function CartButton({ label, filledLabel }) {
       className="store-nav-control store-nav-icon"
       aria-label={hasItems ? filledLabel : label}
     >
-      <ShoppingBag aria-hidden="true" size={18} />
+      <ShoppingBag data-cart-animation-target aria-hidden="true" size={18} />
       {hasItems ? (
         <span
           className="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary"

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
+import { priceForVariant } from "../../helpers/product-variants.js";
 import { prisma } from "../../src/config.js";
 import { createPayment } from "./midtrans.js";
 
@@ -41,18 +42,35 @@ export async function createOrder(user, itemIds) {
         select: {
           productId: true,
           quantity: true,
-          product: { select: { name: true, price: true, status: true } },
+          product: {
+            select: {
+              name: true,
+              price: true,
+              variantPrices: true,
+              status: true,
+            },
+          },
           category: { select: { name: true } },
         },
       });
-      if (cart.some(({ product }) => product.status !== "active")) {
+      const items = cart.map(({ productId, product, category, quantity }) => ({
+        productId,
+        productName: product.name,
+        categoryName: category.name,
+        unitPrice: priceForVariant(product, category.name),
+        quantity,
+      }));
+      if (
+        cart.some(({ product }) => product.status !== "active") ||
+        items.some(({ unitPrice }) => unitPrice === null)
+      ) {
         return {
           message: "Salah satu produk yang dipilih sudah tidak tersedia.",
         };
       }
-      const total = cart.reduce(
-        (sum, { product, quantity }) =>
-          sum + BigInt(product.price) * BigInt(quantity),
+      const total = items.reduce(
+        (sum, { unitPrice, quantity }) =>
+          sum + BigInt(unitPrice) * BigInt(quantity),
         0n,
       );
       if (total < 1n || total > 2_147_483_647n) {
@@ -76,13 +94,7 @@ export async function createOrder(user, itemIds) {
           ...order,
           midtransRedirectUrl: redirectUrl,
           items: {
-            create: cart.map(({ productId, product, category, quantity }) => ({
-              productId,
-              productName: product.name,
-              categoryName: category.name,
-              unitPrice: product.price,
-              quantity,
-            })),
+            create: items,
           },
         },
         select: { id: true },

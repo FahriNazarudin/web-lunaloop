@@ -55,19 +55,31 @@ enum ProductStatus {
 }
 
 model Product {
-  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name        String        @db.VarChar(120)
-  price       Int
-  description String        @db.VarChar(2000)
-  image       Bytes
-  status      ProductStatus @default(active)
-  createdAt   DateTime      @default(now())
-  categoryId  String?       @db.Uuid
-  category    Category?     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  cartItems   CartItem[]
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String         @db.VarChar(120)
+  price         Int
+  description   String         @db.VarChar(2000)
+  variantPrices Json?
+  status        ProductStatus  @default(active)
+  createdAt     DateTime       @default(now())
+  categoryId    String?        @db.Uuid
+  category      Category?      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  cartItems     CartItem[]
+  images        ProductImage[]
 
   @@index([createdAt])
   @@index([categoryId, createdAt])
+}
+
+model ProductImage {
+  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId String  @db.Uuid
+  name      String  @db.VarChar(255)
+  data      Bytes
+  position  Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, position])
 }
 
 model CartItem {

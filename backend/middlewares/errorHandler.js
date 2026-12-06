@@ -22,6 +22,11 @@ const errorResponses = {
     400,
     "Gunakan gambar JPG, PNG, atau WebP hingga 5 MB dan 25 megapiksel.",
   ],
+  InvalidProductImages: [400, "Simpan antara 1 dan 8 foto per produk."],
+  InvalidVariantPrices: [
+    400,
+    "Isi harga rupiah untuk Non-Thermal, Tennis, dan Thermal.",
+  ],
   InvalidRegistration: [
     400,
     "Isi nama dan email yang valid, serta kata sandi minimal 8 karakter dan maksimal 72 byte.",
@@ -71,7 +76,7 @@ export function errorHandler(err, _req, res, next) {
     const message =
       err.code === "LIMIT_FILE_SIZE"
         ? "Ukuran gambar maksimal 5 MB."
-        : "Unggah satu gambar dan isi data produk dengan benar.";
+        : "Unggah maksimal 8 gambar dan isi data produk dengan benar.";
     return res
       .status(err.code === "LIMIT_FILE_SIZE" ? 413 : 400)
       .json({ message });

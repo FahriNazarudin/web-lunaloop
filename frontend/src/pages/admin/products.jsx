@@ -2,7 +2,7 @@ import { statusClasses } from "../../components/common/status";
 import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
 import { Link } from "react-router";
-import { RotateCcw } from "lucide-react";
+import { Plus, RotateCcw } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   deleteProduct,
@@ -15,6 +15,7 @@ import TableDetailLayout from "@/components/common/table-detail-layout";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import ProductForm from "../../shared/product/product-form";
+import { productVariants } from "../../shared/product/variants";
 import { formatPrice } from "../../utils/format-idr";
 import { routes } from "../../utils/routes";
 
@@ -76,18 +77,40 @@ function ProductStatus({ status }) {
   );
 }
 
+function formatVariantPrice(product, name) {
+  return formatPrice(product.variantPrices?.[name] ?? product.price);
+}
+
 const columns = [
   {
     key: "name",
     header: "Nama produk",
     rowHeader: true,
-    cellClassName: "break-anywhere",
+    cellClassName: "min-w-32 break-anywhere",
+    render: (product) => (
+      <div className="flex items-center gap-3">
+        {product.imageUri ? (
+          <img
+            src={product.imageUri}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="size-10 shrink-0 rounded-lg bg-photo-surface object-contain"
+          />
+        ) : null}
+        <span>{product.name}</span>
+      </div>
+    ),
   },
   {
     key: "price",
     header: "Harga",
-    cellClassName: "whitespace",
-    render: (product) => formatPrice(product.price),
+    columns: productVariants.map((name) => ({
+      key: name,
+      header: name,
+      cellClassName: "whitespace-nowrap text-center tabular-nums",
+      render: (product) => formatVariantPrice(product, name),
+    })),
   },
   {
     key: "status",
@@ -198,14 +221,18 @@ export default function AdminProductsPage() {
         columns={columns}
         rows={products}
         propsLeft={
-          <>
+          <div className="admin-heading flex flex-wrap items-center gap-x-5 gap-y-3">
+            <h1>Produk</h1>
             <Button
               asChild
-              className="h-11 shrink-0 whitespace-nowrap rounded-2xl"
+              className="h-11 shrink-0 whitespace-nowrap rounded-xl"
             >
-              <Link to={routes.admin.addProduct}>Tambah produk</Link>
+              <Link to={routes.admin.addProduct}>
+                <Plus size={18} data-icon="inline-start" aria-hidden="true" />
+                Tambah produk
+              </Link>
             </Button>
-          </>
+          </div>
         }
         searchProps={{ value: search, onChange: setSearch }}
         loading={loading}
@@ -250,12 +277,19 @@ export default function AdminProductsPage() {
                 className="aspect-square w-full rounded-xl bg-photo-surface object-contain"
               />
             )}
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="font-semibold">
-                {formatPrice(action.product.price)}
-              </p>
+            <div>
               <ProductStatus status={action.product.status} />
             </div>
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-3 text-sm">
+              {productVariants.map((name) => (
+                <div key={name}>
+                  <dt className="text-muted">{name}</dt>
+                  <dd className="font-semibold tabular-nums">
+                    {formatVariantPrice(action.product, name)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
             <p className="break-anywhere whitespace-pre-wrap text-sm text-muted">
               {action.product.description}
             </p>

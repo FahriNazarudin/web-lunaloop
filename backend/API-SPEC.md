@@ -20,10 +20,11 @@ Base URL lokal: `http://localhost:4000`
 ```md
 - id: UUID PostgreSQL, primary key, dibuat otomatis
 - name: string, wajib, maksimal 120 karakter
-- price: integer, wajib, dalam rupiah
+- price: integer, harga mulai dalam rupiah
+- variantPrices: harga rupiah untuk Non-Thermal, Tennis, dan Thermal. Produk lama memakai `price` untuk semua variasi.
 - description: string, wajib, maksimal 2.000 karakter
 - categoryId: UUID PostgreSQL opsional untuk menyimpan relasi produk lama
-- image: bytes, wajib, disimpan sebagai WebP
+- images: relasi ke 1–8 ProductImage, masing-masing menyimpan nama file, data WebP, dan posisi
 - status: enum active atau inactive, default active
 - createdAt: datetime, default waktu pembuatan
 ```
@@ -41,7 +42,7 @@ Base URL lokal: `http://localhost:4000`
 - id: UUID PostgreSQL, primary key, dibuat otomatis
 - userId: foreign key ke User.id
 - productId: foreign key ke Product.id
-- categoryId: foreign key ke Category.id, dipilih saat memasukkan produk
+- categoryId: foreign key ke Category.id, menandai variasi yang dipilih saat memasukkan produk
 - quantity: integer dari 1 sampai 2147483647
 - createdAt: datetime, default waktu pembuatan
 ```
@@ -122,13 +123,13 @@ Semua endpoint admin membutuhkan access token milik akun dengan peran `admin`.
 
 | Endpoint                             | Respons                                                                                                                                                                                       |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/admin/dashboard`           | `200` dengan `{ customerCount, productCount }`. Jumlah customer mencakup peran `user`. Jumlah produk mencakup kedua status.                                                                   |
+| `GET /api/admin/dashboard`           | `200` dengan `customerCount`, `productCount`, `activeProductCount`, `orderCount`, `pendingOrderCount`, dan hingga 4 baris per daftar `recentProducts`, `recentOrders`, serta `recentCustomers`. Pelanggan mencakup peran `user`. |
 | `GET /api/admin/users?page=1`        | `200` dengan `{ users, hasMore }`, hingga 50 akun per halaman. Setiap akun berisi `id`, `name`, `email`, dan `role`. Tambahkan `role=user` untuk pelanggan atau `role=admin` untuk admin.     |
 | `POST /api/admin/users`              | `201` dengan detail akun pelanggan dan header `Location`. Kirim `name`, `email`, `password`, serta `phone` dan `address` jika tersedia.                                                       |
 | `GET /api/admin/users/:id`           | `200` dengan detail akun, termasuk `phone`, `address`, dan `createdAt`.                                                                                                                       |
 | `PATCH /api/admin/users/:id`         | `200` dengan detail akun pelanggan setelah perubahan. Kirim salah satu atau beberapa dari `name`, `email`, `phone`, atau `address`. Gunakan `null` untuk mengosongkan `phone` atau `address`. |
 | `DELETE /api/admin/users/:id`        | `204` saat akun pelanggan dihapus. Respons `409` jika pelanggan memiliki riwayat pesanan.                                                                                                     |
-| `PUT /api/products/:id`              | `200` dengan detail terbaru dan `status`. Kirim `name`, `price`, dan `description`. Gunakan multipart untuk menyertakan file `image` opsional.                                                |
+| `PUT /api/products/:id`              | `200` dengan detail terbaru. Kirim `name`, `description`, dan `variantPrices`. Tambahkan file lewat multipart `images` dan kirim ID foto yang dihapus lewat array `removeImageIds`. |
 | `DELETE /api/products/:id`           | `204`. Ubah status menjadi `inactive`.                                                                                                                                                        |
 | `PATCH /api/products/:id/reactivate` | `204`. Ubah status menjadi `active`.                                                                                                                                                          |
 
@@ -159,6 +160,8 @@ Panggil `POST /api/auth/refresh` dengan cookie refresh untuk memperoleh access t
 | `PATCH /api/admin/orders/:id/shipping` | Kirim `{ shippingStatus: "shipped" }` atau `{ shippingStatus: "delivered" }`. Respons `204` jika berhasil atau status sudah sama, dan `409` jika urutan atau syarat pembayaran belum terpenuhi.                                                                                                                |
 
 `paymentStatus` dimulai dari `pending`. Respons Midtrans `settlement` yang berhasil atau `capture` yang disetujui fraud detection mengubah status ke `paid`. Status lain yang dicatat adalah `denied`, `cancelled`, `expired`, `refunded`, dan `partially_refunded`. Selama Midtrans belum memiliki transaksi untuk sesi Snap, status pembayaran tetap seperti yang terakhir tersimpan.
+
+Daftar dan detail pesanan pelanggan menyertakan `items`. Setiap item menyimpan nama, kategori, harga, dan jumlah saat checkout serta menyertakan `imageUri` berupa thumbnail katalog saat ini. Nilainya `null` jika foto produk sudah tidak tersedia.
 
 `shippingStatus` dimulai dari `null` dan menjadi `processing` setelah pembayaran terkonfirmasi. Saat admin memilih `shipped`, server mengecek ulang pembayaran ke Midtrans. Admin dapat menandai pengiriman yang sudah berjalan sebagai `delivered`.
 
@@ -495,7 +498,7 @@ Response (404 - Not Found)
 }
 ```
 
-Respons daftar dan detail produk memuat `imageUri` berupa data URI WebP (`data:image/webp;base64,…`) yang dapat langsung dipakai sebagai `src` elemen gambar.
+Respons daftar dan detail produk memuat `imageUri` untuk foto pertama. Respons detail juga memuat `images` dalam urutan galeri. Setiap foto berisi `id`, `name`, dan `imageUri` berupa data URI WebP.
 
 ## 10. POST /api/products
 
@@ -517,11 +520,11 @@ Request
 | Field         | Tipe | Contoh                        | Aturan                                                             |
 | ------------- | ---- | ----------------------------- | ------------------------------------------------------------------ |
 | `name`        | Text | `Cangkir stoneware`           | Wajib, maksimal 120 karakter setelah spasi tepi dipangkas.         |
-| `price`       | Text | `89000`                       | Wajib, digit saja, Rp1–Rp2.000.000.000.                            |
+| `variantPrices` | Text | `{"Non-Thermal":79000,"Tennis":89000,"Thermal":99000}` | Objek JSON. Setiap harga berupa bilangan bulat antara Rp1 dan Rp2.000.000.000. |
 | `description` | Text | `Cangkir keramik warna krem.` | Wajib, maksimal 2.000 karakter setelah spasi tepi dipangkas.       |
-| `image`       | File | `cangkir.webp`                | Wajib, satu JPG, PNG, atau WebP, maksimal 5 MiB dan 25 megapiksel. |
+| `images`      | File | `depan.webp`, `samping.webp`  | Ulangi field untuk 1–8 file JPG, PNG, atau WebP, maksimal 5 MiB dan 25 megapiksel per file. |
 
-Di Postman, pilih `form-data` dan tipe `File` untuk `image`. Postman akan membuat boundary multipart.
+Pada edit melalui multipart, kirim `removeImageIds` sebagai teks yang memuat array JSON. Edit tanpa unggahan baru juga menerima body JSON. API tetap menerima `price` dan satu file `image` untuk klien lama. Pada produk yang sudah memiliki harga per variasi, kirim `variantPrices` untuk mengubah harga. Unggahan `image` dari klien lama mengganti foto pertama.
 
 Response (201 - Created)
 
@@ -531,14 +534,15 @@ Response (201 - Created)
 {
   "id": "3cfa7f8b-26db-4c68-a55f-7c581dc0b33f",
   "name": "Cangkir stoneware",
-  "price": 89000,
+  "price": 79000,
+  "variantPrices": { "Non-Thermal": 79000, "Tennis": 89000, "Thermal": 99000 },
   "description": "Cangkir keramik warna krem.",
   "createdAt": "2026-12-02T03:00:00.000Z",
   "status": "active"
 }
 ```
 
-`id` dibuat server. `price` dikembalikan sebagai bilangan bulat dalam rupiah. `createdAt` adalah tanggal dan waktu ISO 8601 dalam UTC.
+`id` dibuat server. `price` adalah harga terendah dari variasi yang tersedia. `createdAt` adalah tanggal dan waktu ISO 8601 dalam UTC. Respons juga memuat galeri `images` dan foto pertama sebagai `imageUri`.
 
 Response (400 - Bad Request) untuk data produk tidak valid
 
@@ -560,7 +564,7 @@ Response (400 - Bad Request) jika unggahan melanggar batas jumlah file atau fiel
 
 ```json
 {
-  "message": "Unggah satu gambar dan isi data produk dengan benar."
+  "message": "Unggah maksimal 8 gambar dan isi data produk dengan benar."
 }
 ```
 
@@ -584,7 +588,7 @@ Lihat [Global Error](#global-error) untuk respons sesi tidak valid.
 
 ## 11. CRUD /api/carts
 
-Semua endpoint keranjang memerlukan access token. Server mengambil pemilik keranjang dari token dan membaca nama serta harga dari data produk.
+Semua endpoint keranjang memerlukan access token. Server mengambil pemilik keranjang dari token dan menghitung harga berdasarkan variasi yang dipilih. Checkout memakai harga variasi terbaru dan menyimpannya di rincian pesanan.
 
 | Method | Path             | Body JSON                                                          | Respons                                                                             |
 | ------ | ---------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |

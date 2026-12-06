@@ -9,7 +9,7 @@ export default function StorefrontLayout() {
   return (
     <>
       <a
-        className="skip-link absolute left-3 top-1 z-20 bg-paper p-3"
+        className="skip-link fixed left-3 top-1 z-40 bg-paper p-3"
         href="#main-content"
       >
         Langsung ke konten

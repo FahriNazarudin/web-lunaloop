@@ -1,4 +1,4 @@
-import { useId, useRef } from "react";
+import { useRef } from "react";
 import {
   EllipsisVertical,
   Eye,
@@ -17,7 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { Field, FieldLabel } from "../ui/field";
+import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import {
   Pagination,
@@ -45,28 +45,23 @@ function TableDetailSearch({
   label = "Cari produk",
   disabled,
 }) {
-  const id = useId();
-
   return (
     <Field
       className={cn(
-        "grid col-span-4 group relative w-[250px] min-w-0 border rounded-xl",
-        !value && "max-w-11 focus-within:max-w-none",
+        "grid col-span-4 group relative w-[250px] min-w-0 rounded-lg border",
+        !value && "max-w-[2.375rem] focus-within:max-w-none",
       )}
     >
       {!value && (
         <Search
           className="pointer-events-none absolute inset-0 m-auto text-muted group-focus-within:invisible"
-          size={19}
+          size={16}
           aria-hidden="true"
         />
       )}
-      <FieldLabel className="sr-only" htmlFor={id}>
-        {label}
-      </FieldLabel>
       <Input
-        id={id}
-        className="h-11 min-w-0 rounded-none border-0  border-transparent shadow-none transition-none focus:border-b-primary focus:outline-none focus-visible:ring-0 md:text-base"
+        aria-label={label}
+        className="h-9 min-w-0 rounded-none border-0 border-transparent shadow-none transition-none focus:border-b-primary focus:outline-none focus-visible:ring-0 md:text-base"
         type="search"
         maxLength={120}
         value={value}
@@ -202,7 +197,8 @@ export default function TableDetailLayout({
   propsRight,
   searchProps,
   caption = "Daftar data",
-  columns,
+  columns = [],
+  columnDividers = true,
   rows = [],
   rowKey = "id",
   loading = false,
@@ -236,6 +232,11 @@ export default function TableDetailLayout({
   const Container = showStandaloneContent ? "div" : Card;
   const showPagination =
     pagination && (loading || pagination.page > 1 || rows.length > 0);
+  const subcolumns = columns.flatMap((column) => column.columns ?? []);
+  const grouped = subcolumns.length > 0;
+  const bodyColumns = grouped
+    ? columns.flatMap((column) => column.columns ?? [column])
+    : columns;
 
   return (
     <section>
@@ -252,13 +253,13 @@ export default function TableDetailLayout({
                 <div
                   role="group"
                   aria-label="Tampilan"
-                  className="flex shrink-0 gap-1"
+                  className="flex shrink-0 divide-x divide-primary rounded-lg border border-primary bg-background"
                 >
                   <Button
                     type="button"
-                    variant={showCards ? "outline" : "default"}
+                    variant={showCards ? "ghost" : "default"}
                     size="icon"
-                    className="size-11"
+                    className="rounded-none rounded-l-[inherit] focus-visible:ring-2 focus-visible:ring-inset aria-pressed:focus-visible:ring-primary-foreground"
                     aria-label="Tampilan tabel"
                     aria-pressed={!showCards}
                     title="Tampilan tabel"
@@ -266,13 +267,13 @@ export default function TableDetailLayout({
                       if (showCards) onViewChange("table");
                     }}
                   >
-                    <TableProperties aria-hidden="true" />
+                    <TableProperties size={18} aria-hidden="true" />
                   </Button>
                   <Button
                     type="button"
-                    variant={showCards ? "default" : "outline"}
+                    variant={showCards ? "default" : "ghost"}
                     size="icon"
-                    className="size-11"
+                    className="rounded-none rounded-r-[inherit] focus-visible:ring-2 focus-visible:ring-inset aria-pressed:focus-visible:ring-primary-foreground"
                     aria-label="Tampilan kartu"
                     aria-pressed={showCards}
                     title="Tampilan kartu"
@@ -280,7 +281,7 @@ export default function TableDetailLayout({
                       if (!showCards) onViewChange("card");
                     }}
                   >
-                    <LayoutGrid aria-hidden="true" />
+                    <LayoutGrid size={18} aria-hidden="true" />
                   </Button>
                 </div>
               )}
@@ -291,7 +292,11 @@ export default function TableDetailLayout({
       )}
 
       <Container
-        className={Container === "div" ? "flex flex-col gap-4" : undefined}
+        className={cn(
+          Container === "div"
+            ? "flex flex-col gap-4"
+            : columnDividers && "pt-0",
+        )}
       >
         {loading ? (
           <p className="border-t border-outline p-4" role="status">
@@ -329,30 +334,69 @@ export default function TableDetailLayout({
             ))}
           </ul>
         ) : (
-          <Table>
+          <Table
+            className={
+              columnDividers ? "table-column-dividers bg-paper" : undefined
+            }
+          >
             <TableCaption className="sr-only">{caption}</TableCaption>
-            <TableHeader className="border-t bg-paper">
+            {grouped && (
+              <>
+                {columns.map((column) => (
+                  <colgroup
+                    key={column.key}
+                    span={column.columns?.length ?? 1}
+                  />
+                ))}
+                {hasActions && <colgroup span={1} />}
+              </>
+            )}
+            <TableHeader
+              className={columnDividers ? "bg-surface" : "border-t bg-paper"}
+            >
               <TableRow>
-                {columns.map(({ key, header }, index) => (
+                {columns.map(({ key, header, columns: children }, index) => (
                   <TableHead
                     key={key}
-                    scope="col"
-                    className={cn(index === 0 && "ps-4")}
+                    scope={children ? "colgroup" : "col"}
+                    colSpan={children?.length}
+                    rowSpan={grouped && !children ? 2 : undefined}
+                    className={cn(
+                      index === 0 && "ps-4",
+                      children && "text-center",
+                    )}
                   >
                     {header}
                   </TableHead>
                 ))}
                 {hasActions && (
-                  <TableHead scope="col" className="pe-4 text-right">
+                  <TableHead
+                    scope="col"
+                    rowSpan={grouped ? 2 : undefined}
+                    className="pe-4 text-right"
+                  >
                     Aksi
                   </TableHead>
                 )}
               </TableRow>
+              {grouped && (
+                <TableRow>
+                  {subcolumns.map(({ key, header }) => (
+                    <TableHead
+                      key={key}
+                      scope="col"
+                      className="whitespace-nowrap text-center"
+                    >
+                      {header}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              )}
             </TableHeader>
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row[rowKey]} className="last:border-0">
-                  {columns.map(
+                  {bodyColumns.map(
                     ({ key, render, rowHeader, cellClassName }, index) => {
                       const Cell = rowHeader ? TableHead : TableCell;
                       return (

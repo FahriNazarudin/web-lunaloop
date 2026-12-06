@@ -4,7 +4,7 @@ import { routes } from "../../utils/routes";
 
 export default function ProductAddPage() {
   return (
-    <section>
+    <section className="mx-auto w-full max-w-6xl">
       <nav
         className="breadcrumb mb-6 flex flex-wrap items-center gap-2 break-anywhere text-sm text-muted"
         aria-label="Jejak navigasi"
@@ -13,8 +13,10 @@ export default function ProductAddPage() {
         <span aria-hidden="true">/</span>
         <span aria-current="page">Tambah produk</span>
       </nav>
-      <div className="admin-heading mb-6 flex flex-wrap items-center justify-between gap-4  pb-4">
-        <h1>Tambah produk</h1>
+      <div className="mb-6 border-b border-outline pb-5">
+        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
+          Tambah produk
+        </h1>
       </div>
       <ProductForm />
     </section>

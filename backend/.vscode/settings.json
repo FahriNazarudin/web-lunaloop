@@ -1,16 +1,16 @@
 {
-    "sqltools.connections": [
-        {
-            "ssh": "Disabled",
-            "previewLimit": 50,
-            "server": "localhost",
-            "port": 5432,
-            "driver": "PostgreSQL",
-            "name": "postgres",
-            "database": "lunaloop_database",
-            "username": "postgres",
-            "password": "postgres",
-            "connectionTimeout": 30
-        }
-    ]
+  "sqltools.connections": [
+    {
+      "ssh": "Disabled",
+      "previewLimit": 50,
+      "server": "localhost",
+      "port": 5432,
+      "driver": "PostgreSQL",
+      "name": "postgres",
+      "database": "lunaloop_database",
+      "username": "postgres",
+      "password": "postgres",
+      "connectionTimeout": 30
+    }
+  ]
 }

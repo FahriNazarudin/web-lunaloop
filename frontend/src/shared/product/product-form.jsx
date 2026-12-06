@@ -1,8 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { Link } from "react-router";
-import { ImagePlus } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { statusClasses } from "../../components/common/status";
 import { Button } from "../../components/ui/button";
@@ -10,19 +9,17 @@ import {
   Field,
   FieldDescription,
   FieldError,
+  FieldGroup,
   FieldLabel,
 } from "../../components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "../../components/ui/textarea";
 import { cn } from "../../lib/utils";
 import { addProduct, updateProduct } from "../../store/product/actions";
-import {
-  editProductSchema,
-  imageTypes,
-  productImageSchema,
-  productSchema,
-} from "../../schemas/product-schema";
+import { productSchema } from "../../schemas/product-schema";
 import { productDetailPath } from "../../utils/routes";
+import ProductImagesField from "./product-images-field";
+import { productVariants } from "./variants";
 
 function ProductField({
   control,
@@ -99,26 +96,28 @@ export default function ProductForm({
   onCancel,
 }) {
   const editing = Boolean(initialProduct);
-  const [preview, setPreview] = useState("");
   const [product, setProduct] = useState(null);
   const [saveError, setSaveError] = useState("");
-  const imageInput = useRef(null);
-  const imageId = useId();
-  const imageRulesId = `${imageId}-rules`;
-  const imageErrorId = `${imageId}-error`;
   const dispatch = useDispatch();
   const { saving: pending } = useSelector((state) => state.product);
-  const { control, handleSubmit, reset, setValue, setError, clearErrors } =
-    useForm({
-      resolver: zodResolver(editing ? editProductSchema : productSchema),
-      defaultValues: {
-        name: initialProduct?.name ?? "",
-        price: String(initialProduct?.price ?? ""),
-        description: initialProduct?.description ?? "",
-        image: null,
-      },
-    });
-  const imageSrc = preview || initialProduct?.imageUri;
+  const { control, handleSubmit, reset, setError, clearErrors } = useForm({
+    resolver: zodResolver(productSchema),
+    defaultValues: {
+      name: initialProduct?.name ?? "",
+      variantPrices: Object.fromEntries(
+        productVariants.map((name) => [
+          name,
+          String(
+            initialProduct?.variantPrices?.[name] ??
+              initialProduct?.price ??
+              "",
+          ),
+        ]),
+      ),
+      description: initialProduct?.description ?? "",
+      images: initialProduct?.images ?? [],
+    },
+  });
   const submitText = editing ? "Simpan perubahan" : "Terbitkan produk";
   const pendingText = editing ? "Menyimpan…" : "Menerbitkan…";
   const submitButton = (
@@ -127,41 +126,23 @@ export default function ProductForm({
     </Button>
   );
 
-  useEffect(
-    () => () => {
-      if (preview) URL.revokeObjectURL(preview);
-    },
-    [preview],
-  );
-
-  function chooseImage(event) {
-    const input = event.currentTarget;
-    const file = input.files?.[0] ?? null;
-    setPreview("");
-    setSaveError("");
-
-    if (file) {
-      const result = productImageSchema.safeParse(file);
-      if (!result.success) {
-        input.value = "";
-        setValue("image", null, { shouldDirty: true });
-        setError("image", { message: result.error.issues[0].message });
-        return;
-      }
-      setPreview(URL.createObjectURL(file));
-    }
-    setValue("image", file, { shouldDirty: true });
-    clearErrors("image");
-  }
-
   function submit(values) {
     if (pending) return;
     setProduct(null);
     setSaveError("");
 
     const body = new FormData();
-    for (const [name, value] of Object.entries(values)) {
-      if (value !== null) body.set(name, value);
+    body.set("name", values.name);
+    body.set("description", values.description);
+    body.set("variantPrices", JSON.stringify(values.variantPrices));
+    const retained = new Set(values.images.map(({ id }) => id));
+    const removed = initialProduct?.images?.filter(
+      ({ id }) => !retained.has(id),
+    );
+    if (removed?.length)
+      body.set("removeImageIds", JSON.stringify(removed.map(({ id }) => id)));
+    for (const { file } of values.images) {
+      if (file) body.append("images", file);
     }
 
     onPending?.(true);
@@ -177,8 +158,6 @@ export default function ProductForm({
             return;
           }
           reset();
-          if (imageInput.current) imageInput.current.value = "";
-          setPreview("");
           setProduct(savedProduct);
         },
         onError: (failure) => {
@@ -192,7 +171,9 @@ export default function ProductForm({
   return (
     <form
       className={
-        editing ? "grid gap-4" : "grid items-start gap-5 tablet:grid-cols-2"
+        editing
+          ? "grid gap-4"
+          : "grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
       }
       onSubmit={handleSubmit(submit)}
       noValidate
@@ -203,10 +184,15 @@ export default function ProductForm({
         className={cn(
           "m-0 grid min-w-0 gap-4",
           !editing &&
-            "rounded-panel border border-outline bg-surface p-5 tablet:p-8",
+            "rounded-2xl border border-outline bg-paper p-5 shadow-sm tablet:p-7",
         )}
       >
         <legend className="sr-only">Informasi produk</legend>
+        {!editing && (
+          <h2 className="text-xl font-semibold tracking-tight">
+            Informasi produk
+          </h2>
+        )}
         <ProductField
           control={control}
           name="name"
@@ -216,18 +202,27 @@ export default function ProductForm({
           maxLength={120}
           placeholder="Contoh: Cangkir Sora"
         />
-        <ProductField
-          control={control}
-          name="price"
-          label="Harga (Rp)"
-          className="h-11 md:text-base"
-          required
-          type="number"
-          min="1"
-          max="2000000000"
-          step="1"
-          placeholder="89000"
-        />
+        <fieldset className="grid min-w-0 gap-2">
+          <legend className="mb-2 text-sm font-medium">
+            Harga per variasi (Rp)
+          </legend>
+          <FieldGroup className="grid-cols-3 gap-2">
+            {productVariants.map((name) => (
+              <ProductField
+                key={name}
+                control={control}
+                name={`variantPrices.${name}`}
+                label={name}
+                className="h-11 md:text-base"
+                required
+                type="number"
+                min="1"
+                max="2000000000"
+                step="1"
+              />
+            ))}
+          </FieldGroup>
+        </fieldset>
         <ProductField
           control={control}
           name="description"
@@ -256,72 +251,38 @@ export default function ProductForm({
             </Link>
           </p>
         ) : null}
-        {editing ? null : submitButton}
       </fieldset>
       <div
-        className={
-          editing
-            ? "grid min-w-0 grid-cols-[4rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 sm:grid-cols-[5rem_minmax(0,1fr)]"
-            : "rounded-panel border border-outline bg-surface p-5 tablet:p-8"
-        }
+        className={cn(
+          "min-w-0",
+          !editing &&
+            "rounded-2xl border border-outline bg-tinted-surface p-5 tablet:p-7",
+        )}
       >
-        <h2
-          className={
-            editing ? "col-span-full text-sm font-medium" : "mb-4 text-4xl"
-          }
-        >
-          Foto produk
-        </h2>
-        <div
-          className={`grid place-items-center border border-dashed border-control-line bg-photo-surface text-muted ${editing ? "aspect-square overflow-hidden rounded-md" : "mb-4 h-36 tablet:h-48 lg:h-56"}`}
-        >
-          {imageSrc ? (
-            <img
-              className="size-full min-h-0 object-contain"
-              src={imageSrc}
-              alt="Pratinjau foto produk"
-            />
-          ) : (
-            <ImagePlus size={45} strokeWidth={1} aria-hidden="true" />
-          )}
-        </div>
+        {!editing && (
+          <h2 className="mb-4 text-xl font-semibold tracking-tight">
+            Foto produk
+          </h2>
+        )}
         <Controller
-          name="image"
+          name="images"
           control={control}
           render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={imageId}>
-                {editing ? "Ganti gambar" : "Pilih gambar"}
-              </FieldLabel>
-              <Input
-                ref={(input) => {
-                  field.ref(input);
-                  imageInput.current = input;
-                }}
-                id={imageId}
-                className="block h-auto min-h-11 py-2 text-sm text-muted file:mr-2 file:cursor-pointer"
-                type="file"
-                name={field.name}
-                accept={imageTypes.join(",")}
-                required={!editing}
-                onBlur={field.onBlur}
-                onChange={chooseImage}
-                disabled={pending}
-                aria-invalid={fieldState.invalid}
-                aria-describedby={
-                  fieldState.invalid
-                    ? `${imageRulesId} ${imageErrorId}`
-                    : imageRulesId
-                }
-              />
-              <FieldDescription id={imageRulesId}>
-                JPG, PNG, atau WebP. Maksimal 5 MB.
-              </FieldDescription>
-              <FieldError id={imageErrorId} error={fieldState.error} />
-            </Field>
+            <ProductImagesField
+              field={field}
+              fieldState={fieldState}
+              pending={pending}
+              setError={setError}
+              clearErrors={clearErrors}
+            />
           )}
         />
       </div>
+      {!editing && (
+        <div className="flex justify-end border-t border-outline pt-4 lg:col-span-2">
+          {submitButton}
+        </div>
+      )}
       {editing ? (
         <div className="grid gap-3 border-t border-outline pt-4">
           {saveError ? (

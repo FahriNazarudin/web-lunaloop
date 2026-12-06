@@ -1,4 +1,5 @@
 import {
+  Check,
   LayoutDashboard,
   LogOut,
   ReceiptText,
@@ -32,7 +33,7 @@ export default function AccountButton({ role, labels, showLinks = true }) {
       <button
         type="button"
         className="store-nav-control store-nav-icon"
-        data-active={showLinks && Boolean(ordersPage)}
+        data-active={showLinks && !admin && Boolean(ordersPage)}
         aria-label={labels.menu}
         popoverTarget={id}
       >
@@ -40,7 +41,7 @@ export default function AccountButton({ role, labels, showLinks = true }) {
       </button>
       <div
         id={id}
-        className="store-nav-panel shop-theme min-w-40"
+        className="store-nav-panel store-nav-account-panel shop-theme min-w-40"
         popover="auto"
         aria-label={labels.menu}
       >
@@ -51,17 +52,33 @@ export default function AccountButton({ role, labels, showLinks = true }) {
               className="store-nav-item"
               onClick={closeMenu}
             >
-              <DestinationIcon aria-hidden="true" size={17} />
-              {admin ? labels.dashboard : labels.profile}
+              {({ isActive }) => (
+                <>
+                  <DestinationIcon aria-hidden="true" size={17} />
+                  {admin ? labels.dashboard : labels.profile}
+                  {isActive && (
+                    <Check aria-hidden="true" size={16} className="ml-auto" />
+                  )}
+                </>
+              )}
             </NavLink>
-            <NavLink
-              to={routes.order.index}
-              className="store-nav-item"
-              onClick={closeMenu}
-            >
-              <ReceiptText aria-hidden="true" size={17} />
-              {labels.orders}
-            </NavLink>
+            {!admin && (
+              <NavLink
+                to={routes.order.index}
+                className="store-nav-item"
+                onClick={closeMenu}
+              >
+                {({ isActive }) => (
+                  <>
+                    <ReceiptText aria-hidden="true" size={17} />
+                    {labels.orders}
+                    {isActive && (
+                      <Check aria-hidden="true" size={16} className="ml-auto" />
+                    )}
+                  </>
+                )}
+              </NavLink>
+            )}
           </>
         ) : null}
         <button

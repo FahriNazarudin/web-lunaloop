@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { statusClasses } from "../../components/common/status";
-import Button from "../../components/common/button";
+import { Button } from "@/components/ui/button";
+import { FieldGroup } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { TextInput } from "@/components/ui/Text-input";
 import { useId } from "react";
@@ -87,8 +88,8 @@ export default function AuthForm({ mode, inDialog = false }) {
           <p className={statusClasses("error")} role="alert">
             Tautan atur ulang kata sandi tidak valid.
           </p>
-          <Button className="!w-full" to={routes.auth.forgotPassword}>
-            Minta tautan baru
+          <Button asChild className="min-h-11 w-full">
+            <Link to={routes.auth.forgotPassword}>Minta tautan baru</Link>
           </Button>
         </>
       ) : message ? (
@@ -96,8 +97,8 @@ export default function AuthForm({ mode, inDialog = false }) {
           <p className={statusClasses("success")} role="status">
             {message}
           </p>
-          <Button className="!w-full" to={routes.auth.login}>
-            Kembali ke halaman masuk
+          <Button asChild className="min-h-11 w-full">
+            <Link to={routes.auth.login}>Kembali ke halaman masuk</Link>
           </Button>
         </>
       ) : (
@@ -113,48 +114,50 @@ export default function AuthForm({ mode, inDialog = false }) {
         >
           {({ register, formState: { errors } }) => (
             <>
-              {registering ? (
-                <TextInput
-                  label="Nama lengkap"
-                  autoComplete="name"
-                  placeholder="Nama kamu"
-                  mandatory
-                  maxLength={100}
-                  error={errors.name?.message}
-                  {...register("name")}
-                />
-              ) : null}
-              {reset ? null : (
-                <TextInput
-                  label="Alamat email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="nama@email.com"
-                  mandatory
-                  autoFocus={inDialog}
-                  maxLength={254}
-                  error={errors.email?.message}
-                  {...register("email")}
-                />
-              )}
-              {login || registering || reset ? (
-                <PasswordInput
-                  isLogin={login}
-                  label={reset ? "Kata sandi baru" : "Kata sandi"}
-                  placeholder={
-                    login ? "Kata sandi akunmu" : "Minimal 8 karakter"
-                  }
-                  error={errors.password?.message}
-                  {...register("password")}
-                />
-              ) : null}
-              {reset ? (
-                <PasswordInput
-                  label="Ulangi kata sandi"
-                  error={errors.confirmPassword?.message}
-                  {...register("confirmPassword")}
-                />
-              ) : null}
+              <FieldGroup>
+                {registering ? (
+                  <TextInput
+                    label="Nama lengkap"
+                    autoComplete="name"
+                    placeholder="Nama kamu"
+                    mandatory
+                    maxLength={100}
+                    error={errors.name?.message}
+                    {...register("name")}
+                  />
+                ) : null}
+                {reset ? null : (
+                  <TextInput
+                    label="Alamat email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="nama@email.com"
+                    mandatory
+                    autoFocus={inDialog}
+                    maxLength={254}
+                    error={errors.email?.message}
+                    {...register("email")}
+                  />
+                )}
+                {login || registering || reset ? (
+                  <PasswordInput
+                    isLogin={login}
+                    label={reset ? "Kata sandi baru" : "Kata sandi"}
+                    placeholder={
+                      login ? "Kata sandi akunmu" : "Minimal 8 karakter"
+                    }
+                    error={errors.password?.message}
+                    {...register("password")}
+                  />
+                ) : null}
+                {reset ? (
+                  <PasswordInput
+                    label="Ulangi kata sandi"
+                    error={errors.confirmPassword?.message}
+                    {...register("confirmPassword")}
+                  />
+                ) : null}
+              </FieldGroup>
               {error && Object.keys(errors).length === 0 ? (
                 <p className="text-sm text-error-text" role="alert">
                   {error}
@@ -169,7 +172,7 @@ export default function AuthForm({ mode, inDialog = false }) {
                 </Link>
               ) : null}
               <Button
-                className="!w-full"
+                className="min-h-11 w-full"
                 type="submit"
                 disabled={request.pending}
               >

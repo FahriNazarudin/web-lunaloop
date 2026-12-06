@@ -24,7 +24,7 @@ import { routes, productDetailPath } from "../../utils/routes";
 const subtotal = ({ price, quantity }) => BigInt(price) * BigInt(quantity);
 
 function QuantityControl({ item, saving, maxQuantity, onAdjust }) {
-  const label = `${item.name} kategori ${item.categoryName}`;
+  const label = `${item.name} variasi ${item.categoryName}`;
 
   return (
     <div
@@ -85,7 +85,7 @@ function CartItemCard({
             onChange={(event) => onSelect(event.target.checked)}
           />
           <span className="sr-only">
-            Pilih {item.name} kategori {item.categoryName} untuk dibayar
+            Pilih {item.name} variasi {item.categoryName} untuk dibayar
           </span>
         </label>
         <img
@@ -124,7 +124,7 @@ function CartItemCard({
             type="button"
             variant="link"
             className="min-h-11 px-2"
-            aria-label={`Hapus ${item.name} kategori ${item.categoryName}`}
+            aria-label={`Hapus ${item.name} variasi ${item.categoryName}`}
             disabled={busy}
             onClick={onRemove}
           >
@@ -190,7 +190,7 @@ export default function CartContent() {
 
   return (
     <section
-      className="page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16"
+      className="px-6 pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16"
       aria-busy={busy}
     >
       {error && <Status tone="error">{error}</Status>}

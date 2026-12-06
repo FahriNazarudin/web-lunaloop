@@ -20,7 +20,16 @@ const order = createSlice({
       state.orderDetail = {};
     },
     orderDetailLoaded(state, { payload }) {
-      if (state.orderDetail.key === payload.key) state.orderDetail = payload;
+      if (state.orderDetail.key !== payload.key) return;
+      state.orderDetail = payload;
+      if (!payload.data) return;
+      const listed = state.orderList.data?.orders.find(
+        ({ id }) => id === payload.data.id,
+      );
+      if (listed) {
+        listed.paymentStatus = payload.data.paymentStatus;
+        listed.shippingStatus = payload.data.shippingStatus;
+      }
     },
     checkoutRequested(state, { payload: { key } }) {
       state.checkout = { key, loading: true };

@@ -12,13 +12,13 @@ export default function RequireSession({ children, admin = false }) {
   const { pathname } = useLocation();
   if (loading)
     return (
-      <div className="page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
+      <div className="px-6 pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
         <Status>Memuat akun…</Status>
       </div>
     );
   if (error)
     return (
-      <div className="page-shell pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
+      <div className="px-6 pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
         <p className={statusClasses("error")} role="alert">
           {error}
         </p>

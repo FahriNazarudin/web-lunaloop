@@ -60,19 +60,18 @@ export default function HomePage() {
       imageUri && (name === "Skull Volt" || coverType(name)),
   );
   return (
-    <div className="pb-14 tablet:pb-20 lg:pb-24">
-      <section className="bg-paper text-ink">
-        <div className="page-shell grid items-center gap-8 pb-6 pt-9 tablet:grid-cols-2 tablet:py-10 lg:py-14">
+    <div className="pb-10">
+      <section className="home-hero bg-paper text-ink min-h-[775px]">
+        <div className="px-7 grid items-center gap-8 pb-6 pt-9 tablet:grid-cols-2 tablet:py-10 lg:py-14 min-h-[600px]">
           <div className="min-w-0">
-            <h1 className="hero-title font-semibold leading-none tracking-tight">
-              Cover padel
+            <h1 className="hero-title font-semibold leading-none tracking-tight ">
+              Gaya kamu{" "}
               <em className="mt-1 block hero-title-accent font-normal">
-                &amp; tenis.
+                di setiap set.
               </em>
             </h1>
             <p className="mt-4 max-w-xs text-base leading-relaxed text-muted tablet:mt-6 lg:text-lg">
-              Cover raket untuk perempuan yang ingin membawa gaya sendiri ke
-              lapangan.
+              Lindungi raket padel dan tenismu dengan cover berdesain ekspresif.
             </p>
             <Button
               className="mt-5 !min-h-12 !rounded-full !px-5 tablet:mt-8"
@@ -83,7 +82,7 @@ export default function HomePage() {
             </Button>
           </div>
 
-          <div className="flex min-w-0 items-end justify-end self-stretch">
+          <div className="flex min-h-60 min-w-0 items-end justify-end self-stretch">
             {featured ? (
               <Link
                 to={productDetailPath(featured.id)}
@@ -100,28 +99,13 @@ export default function HomePage() {
                   <ArrowUpRight aria-hidden="true" size={19} />
                 </span>
               </Link>
-            ) : (
-              <div className="flex h-60 w-60 max-w-full flex-col overflow-hidden rounded-panel bg-surface">
-                <img
-                  className="min-h-0 w-full flex-1 object-cover"
-                  src="/images/lunaloop-court.webp"
-                  alt="Raket padel dan bola di tepi lapangan"
-                  width={1200}
-                  height={800}
-                  fetchPriority="high"
-                />
-                <div
-                  className="min-h-12 border-t border-outline tablet:min-h-14"
-                  aria-hidden="true"
-                />
-              </div>
-            )}
+            ) : null}
           </div>
         </div>
       </section>
 
       <section
-        className="page-shell home-collection mt-9 tablet:mt-14 lg:mt-16"
+        className="px-6 home-collection mt-9 tablet:mt-14 lg:mt-16"
         aria-labelledby="new-collection"
       >
         <div className="mb-5 tablet:mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -170,7 +154,7 @@ export default function HomePage() {
               </>
             )}
             <div
-              className="-mx-1 snap-x snap-mandatory overflow-x-auto scroll-px-1 scroll-smooth p-4 collection-scroll motion-reduce:scroll-auto"
+              className="isolate -mx-1 snap-x snap-mandatory overflow-x-auto scroll-px-1 scroll-smooth p-4 collection-scroll motion-reduce:scroll-auto"
               id="new-collection-products"
               ref={collection}
               onScroll={updateCollectionControls}

@@ -97,20 +97,28 @@ try {
       name,
       price,
       description,
-      image: await readFile(
-        new URL(`./demo-images/${imageName}.webp`, import.meta.url),
-      ),
+      images: {
+        create: {
+          name: `${imageName}.webp`,
+          position: 0,
+          data: await readFile(
+            new URL(`./demo-images/${imageName}.webp`, import.meta.url),
+          ),
+        },
+      },
       createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, items.length - index)),
     })),
   );
-  if (resetProducts) {
-    await prisma.$transaction([
-      prisma.product.deleteMany(),
-      prisma.product.createMany({ data: rows }),
-    ]);
-  } else {
-    await prisma.product.createMany({ data: rows, skipDuplicates: true });
-  }
+  await prisma.$transaction(async (tx) => {
+    if (resetProducts) await tx.product.deleteMany();
+    for (const row of rows) {
+      await tx.product.upsert({
+        where: { id: row.id },
+        create: row,
+        update: {},
+      });
+    }
+  });
   console.info("Katalog contoh tersedia.");
 } finally {
   await prisma.$disconnect();

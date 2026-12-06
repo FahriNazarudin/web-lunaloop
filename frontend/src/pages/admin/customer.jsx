@@ -288,13 +288,13 @@ export default function CustomerAdminPage() {
         propsLeft={
           <div className="admin-heading flex flex-wrap items-center gap-3">
             <h1>Pelanggan</h1>
-            <Button
+            {/* <Button
               type="button"
               className="min-h-11"
               onClick={() => setAction({ type: "create" })}
             >
               Tambah pelanggan
-            </Button>
+            </Button> */}
           </div>
         }
         searchProps={{

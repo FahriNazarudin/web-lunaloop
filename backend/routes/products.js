@@ -5,7 +5,7 @@ import {
   optionalAuthentication,
 } from "../middlewares/authentication.js";
 import { authorization } from "../middlewares/authorization.js";
-import { uploadImage } from "../middlewares/upload.js";
+import { uploadImages } from "../middlewares/upload.js";
 
 export const products = Router();
 
@@ -15,7 +15,7 @@ products.post(
   "/",
   authentication,
   authorization,
-  uploadImage,
+  uploadImages,
   ProductController.postProduct,
 );
 
@@ -23,7 +23,7 @@ products.put(
   "/:id",
   authentication,
   authorization,
-  uploadImage,
+  uploadImages,
   ProductController.putProduct,
 );
 products.delete(

@@ -1,4 +1,5 @@
 import { Menu } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { useSelector } from "react-redux";
 import { Link, NavLink } from "react-router";
 import { useNavLanguage } from "../../../hooks/use-nav-language";
@@ -80,14 +81,31 @@ export default function Navbar() {
   const [language, selectLanguage] = useNavLanguage();
   const copy = navCopy[language];
   const user = useSelector((state) => state.auth.session.user);
+  const header = useRef(null);
+
+  useEffect(() => {
+    const element = header.current;
+    function updateScrollState() {
+      const scrolled = String(window.scrollY > 0);
+      if (element.dataset.scrolled !== scrolled)
+        element.dataset.scrolled = scrolled;
+    }
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
+  }, []);
 
   function closePanel(event) {
     event.currentTarget.closest("[popover]").hidePopover();
   }
 
   return (
-    <header className="store-nav bg-transparent text-ink" lang={language}>
-      <div className="page-shell store-nav-content relative flex items-center gap-2 tablet:gap-6 lg:gap-10">
+    <header
+      ref={header}
+      className="store-nav store-nav-header sticky top-0 z-30 bg-transparent text-ink "
+      lang={language}
+    >
+      <div className="px-4  store-nav-content relative flex items-center gap-2 tablet:gap-6 lg:gap-10">
         <Brand label={copy.home} />
         <nav
           aria-label={copy.navigation}
@@ -104,7 +122,9 @@ export default function Navbar() {
             label={copy.language}
             onSelect={selectLanguage}
           />
-          <CartButton label={copy.cart} filledLabel={copy.cartFull} />
+          {user?.role !== "admin" && (
+            <CartButton label={copy.cart} filledLabel={copy.cartFull} />
+          )}
           {user ? (
             <AccountButton role={user.role} labels={copy.account} />
           ) : (

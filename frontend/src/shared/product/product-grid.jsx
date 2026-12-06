@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import { ArrowUpRight, PackageOpen } from "lucide-react";
-import { formatPrice } from "../../utils/format-idr";
+import { PackageOpen } from "lucide-react";
+import { formatProductPrice } from "../../utils/format-idr";
 import { routes, productDetailPath } from "../../utils/routes";
 import CollectionProductCard from "./collection-product-card";
 import { coverType } from "./cover-type";
@@ -12,30 +12,29 @@ export function ProductCard({ product, heading: Heading = "h2" }) {
     <article className="grid">
       <Link
         to={productDetailPath(product.id)}
-        className="group flex min-w-0 flex-col rounded-panel border border-outline bg-surface focus-visible:!outline-offset-1"
+        className="product-card-hover relative flex min-w-0 flex-col rounded-panel border border-outline bg-surface focus-visible:!outline-offset-1"
       >
-        <div className="product-photo relative aspect-square min-w-0 rounded-control bg-photo-surface !rounded-b-none !rounded-t-panel overflow-hidden">
-          <img src={product.imageUri} alt="" loading="lazy" decoding="async" />
-        </div>
-        <div className="flex flex-1 items-start justify-between gap-2 border-t border-outline px-3 py-3 tablet:px-4 tablet:py-4">
-          <div className="grid min-w-0 flex-1 gap-1">
-            {type ? (
-              <p className="w-fit rounded-full bg-tinted-surface px-2 py-0.5 text-xs font-semibold text-ink">
-                {type}
-              </p>
-            ) : null}
-            <Heading className="link-title text-base font-semibold leading-tight tracking-tight lg:text-lg text-ink break-anywhere">
-              {product.name}
-            </Heading>
-            <p className="text-sm font-medium tabular-nums text-muted break-anywhere">
-              {formatPrice(product.price)}
-            </p>
-          </div>
-          <ArrowUpRight
-            className="mt-0.5 shrink-0 text-primary"
-            size={18}
-            aria-hidden="true"
+        <div className="relative aspect-square min-w-0 overflow-hidden rounded-t-panel bg-photo-surface">
+          <img
+            src={product.imageUri}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 size-full object-cover"
           />
+          {type ? (
+            <span className="absolute left-3 top-3 rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-ink">
+              {type}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex flex-1 items-baseline justify-between gap-2 border-t border-outline px-3 py-3 tablet:px-4 tablet:py-4">
+          <Heading className="min-w-0 break-anywhere text-base font-semibold leading-tight tracking-tight text-ink lg:text-lg">
+            {product.name}
+          </Heading>
+          <p className="shrink-0 whitespace-nowrap text-right text-sm font-medium tabular-nums text-muted">
+            {formatProductPrice(product)}
+          </p>
         </div>
       </Link>
     </article>

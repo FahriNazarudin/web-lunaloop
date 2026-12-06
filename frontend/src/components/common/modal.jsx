@@ -38,6 +38,7 @@ export default function Modal({
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
         event.preventDefault();
+        event.stopPropagation();
         if (!busy) onDismiss();
       }}
     >

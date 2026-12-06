@@ -16,6 +16,39 @@ import { authRequested } from "../../store/auth/actions";
 import RequireSession from "../../components/layout/require-session";
 import { routes } from "../../utils/routes";
 
+const addressFields = [
+  { name: "village", label: "Kelurahan", autoComplete: "address-level4" },
+  { name: "district", label: "Kecamatan", autoComplete: "address-level3" },
+  { name: "city", label: "Kota/Kabupaten", autoComplete: "address-level2" },
+  { name: "province", label: "Provinsi", autoComplete: "address-level1" },
+  { name: "postalCode", label: "Kode pos", autoComplete: "postal-code" },
+];
+const maxAddressLength = 1000;
+
+function readAddress(address = "") {
+  const lines = address.split(/\r?\n/);
+  const details = lines.slice(-addressFields.length);
+  const street = lines.slice(0, -addressFields.length).join("\n");
+  if (
+    !street ||
+    !addressFields.every(({ label }, index) =>
+      details[index]?.startsWith(`${label}: `),
+    )
+  ) {
+    return { street: address };
+  }
+
+  return {
+    street,
+    ...Object.fromEntries(
+      addressFields.map(({ name, label }, index) => [
+        name,
+        details[index].slice(label.length + 2),
+      ]),
+    ),
+  };
+}
+
 function ProfileContent() {
   const {
     session: { user },
@@ -25,6 +58,8 @@ function ProfileContent() {
   const admin = user.role === "admin";
   const shippingId = useId();
   const [edited, setEdited] = useState(false);
+  const [addressError, setAddressError] = useState("");
+  const address = readAddress(user.address ?? "");
   const saving = request.id === shippingId && request.pending;
   const shippingError = request.id === shippingId && request.error;
   const saved = request.id === shippingId && !edited && request.message;
@@ -32,7 +67,26 @@ function ProfileContent() {
   function saveShipping(event) {
     event.preventDefault();
     if (request.pending) return;
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    const form = new FormData(event.currentTarget);
+    const street = form.get("street").trim();
+    const details = addressFields.map(({ name }) => form.get(name).trim());
+    if (!street || details.some((value) => !value)) {
+      setAddressError("Isi semua kolom alamat pengiriman.");
+      return;
+    }
+
+    const address = [
+      street,
+      ...addressFields.map(({ label }, index) => `${label}: ${details[index]}`),
+    ].join("\n");
+    if (address.length > maxAddressLength) {
+      setAddressError(
+        "Ringkas alamat pengiriman hingga maksimal 1.000 karakter.",
+      );
+      return;
+    }
+
+    const fields = { phone: form.get("phone"), address };
     setEdited(false);
     dispatch(
       authRequested({ id: shippingId, mode: "shipping-profile", fields }),
@@ -40,12 +94,20 @@ function ProfileContent() {
   }
 
   return (
-    <section className="page-shell shop-theme max-w-5xl pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20">
-      <h1 className="mb-6 text-4xl font-medium tracking-tight tablet:mb-8 tablet:text-5xl">
-        Profil saya
-      </h1>
-      <div className="grid items-start gap-4 tablet:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] tablet:gap-6">
-        <Card className="min-w-0 bg-paper pt-0">
+    <section className="shop-theme mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 lg:py-12">
+      <header className="mb-6 flex items-center gap-4 rounded-3xl bg-tinted-surface px-6 py-7 sm:px-8">
+        <span
+          aria-hidden="true"
+          className="grid size-14 shrink-0 place-items-center rounded-full bg-paper text-xl font-semibold"
+        >
+          {user.name.trim().slice(0, 1).toLocaleUpperCase("id-ID")}
+        </span>
+        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
+          Profil saya
+        </h1>
+      </header>
+      <div className="grid items-start gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] tablet:gap-6">
+        <Card className="min-w-0 overflow-hidden rounded-2xl bg-paper pt-0">
           <CardHeader className="flex-row items-center gap-3">
             <UserRound
               className="shrink-0 text-muted"
@@ -66,19 +128,21 @@ function ProfileContent() {
               </div>
             </dl>
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" to={routes.order.index}>
-                Pesanan saya
-              </Button>
+              {!admin && (
+                <Button variant="outline" to={routes.order.index}>
+                  Pesanan saya
+                </Button>
+              )}
               <Button
                 variant="outline"
-                to={admin ? routes.admin.index : routes.product.index}
+                to={admin ? routes.admin.products : routes.product.index}
               >
                 {admin ? "Kelola produk" : "Jelajahi koleksi"}
               </Button>
             </div>
           </CardContent>
         </Card>
-        <Card className="min-w-0 bg-paper pt-0">
+        <Card className="min-w-0 overflow-hidden rounded-2xl bg-paper pt-0">
           <CardHeader className="flex-row items-center gap-3">
             <MapPin
               className="shrink-0 text-muted"
@@ -92,10 +156,13 @@ function ProfileContent() {
               key={user.id}
               className="grid gap-5"
               onSubmit={saveShipping}
-              onChange={() => setEdited(true)}
+              onChange={() => {
+                setEdited(true);
+                setAddressError("");
+              }}
             >
-              <FieldGroup>
-                <Field>
+              <FieldGroup className="sm:grid-cols-2">
+                <Field className="sm:col-span-2">
                   <FieldLabel htmlFor={`${shippingId}-phone`}>
                     Nomor telepon
                   </FieldLabel>
@@ -111,25 +178,43 @@ function ProfileContent() {
                     defaultValue={user.phone ?? ""}
                   />
                 </Field>
-                <Field>
-                  <FieldLabel htmlFor={`${shippingId}-address`}>
-                    Alamat lengkap
+                <Field className="sm:col-span-2">
+                  <FieldLabel htmlFor={`${shippingId}-street`}>
+                    Jalan
                   </FieldLabel>
                   <Textarea
-                    id={`${shippingId}-address`}
-                    className="min-h-24 bg-paper md:text-base"
-                    name="address"
+                    id={`${shippingId}-street`}
+                    className="min-h-20 bg-paper md:text-base"
+                    name="street"
                     autoComplete="street-address"
                     required
-                    maxLength={1000}
-                    rows={3}
-                    defaultValue={user.address ?? ""}
+                    maxLength={maxAddressLength}
+                    rows={2}
+                    defaultValue={address.street}
                   />
                 </Field>
+                {addressFields.map(({ name, label, autoComplete }) => (
+                  <Field key={name}>
+                    <FieldLabel htmlFor={`${shippingId}-${name}`}>
+                      {label}
+                    </FieldLabel>
+                    <Input
+                      id={`${shippingId}-${name}`}
+                      className="min-h-11 bg-paper md:text-base"
+                      name={name}
+                      autoComplete={autoComplete}
+                      required
+                      inputMode={name === "postalCode" ? "numeric" : undefined}
+                      pattern={name === "postalCode" ? "[0-9]{5}" : undefined}
+                      maxLength={name === "postalCode" ? 5 : maxAddressLength}
+                      defaultValue={address[name] ?? ""}
+                    />
+                  </Field>
+                ))}
               </FieldGroup>
-              {shippingError ? (
+              {addressError || shippingError ? (
                 <p className={`${statusClasses("error")} !m-0`} role="alert">
-                  {shippingError}
+                  {addressError || shippingError}
                 </p>
               ) : null}
               {saved ? (
