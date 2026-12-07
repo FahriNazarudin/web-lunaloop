@@ -3,7 +3,7 @@ import { statusClasses } from "../../components/common/status";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
-import { TextInput } from "@/components/ui/Text-input";
+import { TextInput } from "@/components/ui/text-input";
 import { useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import PasswordInput from "../../components/common/password-input";

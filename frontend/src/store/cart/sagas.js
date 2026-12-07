@@ -34,7 +34,7 @@ const selectCart = (state) => state.cart;
 function* syncCartSession() {
   const session = yield select((state) => state.auth.session);
   const { userId } = yield select(selectCart);
-  const nextUserId = session.user?.id ?? null;
+  const nextUserId = session.user?.role === "user" ? session.user.id : null;
   if (!session.loading && userId !== nextUserId) {
     yield put(setCartSession(nextUserId));
   }

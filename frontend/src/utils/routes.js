@@ -2,6 +2,8 @@ import { generatePath } from "react-router";
 
 export const routes = {
   home: "/",
+  about: "/about-us",
+  contact: "/contact-us",
   auth: {
     login: "/login",
     register: "/register",

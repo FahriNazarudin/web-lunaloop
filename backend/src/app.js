@@ -8,6 +8,7 @@ import ProductController from "../controllers/ProductController.js";
 import { errorHandler } from "../middlewares/errorHandler.js";
 import { admin } from "../routes/admin.js";
 import { authRouter } from "../routes/auth.js";
+import { contactRouter } from "../routes/contact.js";
 import { carts } from "../routes/carts.js";
 import { orderPayments, orders } from "../routes/orders.js";
 import { products } from "../routes/products.js";
@@ -17,7 +18,7 @@ const frontend = fileURLToPath(
   new URL("../../frontend/dist/", import.meta.url),
 );
 
-export function createApp(sendResetEmail) {
+export function createApp(sendResetEmail, sendContactEmail) {
   const app = express();
   const api = express.Router();
 
@@ -42,6 +43,7 @@ export function createApp(sendResetEmail) {
   });
   api.use(express.json({ limit: "16kb" }), cookieParser());
 
+  api.use("/contact", contactRouter(sendContactEmail));
   api.use("/admin", admin);
   api.use("/auth", authRouter(sendResetEmail));
   api.get("/categories", ProductController.listCategories);

@@ -13,7 +13,7 @@ import {
   FieldLabel,
 } from "../../components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "../../components/ui/textarea";
+import { Textarea } from "../../components/ui/text-area";
 import { cn } from "../../lib/utils";
 import { addProduct, updateProduct } from "../../store/product/actions";
 import { productSchema } from "../../schemas/product-schema";
@@ -53,7 +53,7 @@ function ProductField({
             className={cn(
               className,
               showCharacterCount &&
-                "resize-none rounded-none border-0 shadow-none focus-visible:ring-0",
+                "resize-none rounded-none border-0 shadow-none focus-visible:ring-0"
             )}
             aria-invalid={fieldState.invalid}
             aria-describedby={describedBy || undefined}
@@ -67,7 +67,7 @@ function ProductField({
               <div
                 className={cn(
                   "rounded-md border border-input shadow-sm focus-within:ring-1 focus-within:ring-ring",
-                  fieldState.invalid && "border-destructive",
+                  fieldState.invalid && "border-destructive"
                 )}
               >
                 {input}
@@ -108,11 +108,9 @@ export default function ProductForm({
         productVariants.map((name) => [
           name,
           String(
-            initialProduct?.variantPrices?.[name] ??
-              initialProduct?.price ??
-              "",
+            initialProduct?.variantPrices?.[name] ?? initialProduct?.price ?? ""
           ),
-        ]),
+        ])
       ),
       description: initialProduct?.description ?? "",
       images: initialProduct?.images ?? [],
@@ -137,7 +135,7 @@ export default function ProductForm({
     body.set("variantPrices", JSON.stringify(values.variantPrices));
     const retained = new Set(values.images.map(({ id }) => id));
     const removed = initialProduct?.images?.filter(
-      ({ id }) => !retained.has(id),
+      ({ id }) => !retained.has(id)
     );
     if (removed?.length)
       body.set("removeImageIds", JSON.stringify(removed.map(({ id }) => id)));
@@ -164,7 +162,7 @@ export default function ProductForm({
           onPending?.(false);
           setSaveError(failure.message);
         },
-      }),
+      })
     );
   }
 

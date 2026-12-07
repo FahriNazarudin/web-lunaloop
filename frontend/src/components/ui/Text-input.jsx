@@ -5,6 +5,7 @@ import {
   FieldError,
   FieldLabel,
 } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/text-area";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,7 @@ export function TextInput({
   id: inputId,
   label,
   mandatory = false,
+  multiline = false,
   required,
   helperText,
   error,
@@ -20,13 +22,14 @@ export function TextInput({
   "aria-invalid": invalid,
   ...props
 }) {
+  const Control = multiline ? Textarea : Input;
   const generatedId = useId();
   const id = inputId ?? generatedId;
   const messageId = error || helperText ? `${id}-message` : undefined;
   const descriptionIds = [describedBy, messageId].filter(Boolean).join(" ");
 
   return (
-    <Field>
+    <Field data-invalid={error ? true : undefined}>
       {label && (
         <FieldLabel htmlFor={id}>
           {label}
@@ -37,7 +40,7 @@ export function TextInput({
           )}
         </FieldLabel>
       )}
-      <Input
+      <Control
         id={id}
         className={cn("min-h-11 bg-paper md:text-base", className)}
         required={mandatory || required}

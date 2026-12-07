@@ -197,7 +197,8 @@
 
   .table-column-dividers > :is(thead, tbody) > tr > * + *,
   .table-column-dividers > thead > tr + tr > th {
-    border-inline-start: 1px solid color-mix(in srgb, var(--line) 80%, var(--muted));
+    border-inline-start: 1px solid
+      color-mix(in srgb, var(--line) 80%, var(--muted));
   }
 
   .ui-button svg,
@@ -584,4 +585,10 @@ details[open]::details-content {
     --control-duration: 0s;
     --panel-duration: 0s;
   }
+}
+
+.brand-footer {
+  background:
+    radial-gradient(ellipse at 36% 150%, #d6c0ec 5%, transparent 48%),
+    linear-gradient(170deg, #eef5f8, #fffaf7 52%, #f9dce6);
 }

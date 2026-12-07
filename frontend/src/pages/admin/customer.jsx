@@ -10,7 +10,7 @@ import TableDetailLayout from "../../components/common/table-detail-layout";
 import { Button } from "../../components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "../../components/ui/field";
 import { Input } from "../../components/ui/input";
-import { Textarea } from "../../components/ui/textarea";
+import { Textarea } from "../../components/ui/text-area";
 
 const columns = [
   {
@@ -252,7 +252,7 @@ export default function CustomerAdminPage() {
     if (!searchPending) return;
     const timeout = setTimeout(
       () => setQuery({ page: 1, keyword: nextKeyword }),
-      300,
+      300
     );
     return () => clearTimeout(timeout);
   }, [nextKeyword, searchPending]);

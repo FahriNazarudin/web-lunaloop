@@ -109,9 +109,10 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
                 draggable={false}
                 loading={index === initialIndex ? "eager" : "lazy"}
                 className={cn(
-                  "size-full select-none object-contain",
-                  !fullscreen &&
-                    "group-hover/photo:scale-[1.015] motion-safe:transition-transform motion-safe:duration-200",
+                  "size-full select-none",
+                  fullscreen
+                    ? "object-contain"
+                    : "object-cover [transform-origin:var(--photo-zoom-origin,center)] [@media(hover:hover)]:group-hover/photo:scale-125 motion-safe:transition-transform motion-safe:duration-200",
                 )}
               />
             );
@@ -128,6 +129,15 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
                     className="group/photo size-full cursor-zoom-in overflow-hidden focus-visible:outline focus-visible:-outline-offset-4"
                     aria-label={`Lihat foto ${index + 1} layar penuh`}
                     tabIndex={index === active ? 0 : -1}
+                    onPointerMove={(event) => {
+                      if (event.pointerType !== "mouse") return;
+                      const frame = event.currentTarget;
+                      const { left, top } = frame.getBoundingClientRect();
+                      frame.style.setProperty(
+                        "--photo-zoom-origin",
+                        `${event.clientX - left}px ${event.clientY - top}px`,
+                      );
+                    }}
                     onClick={() => onOpen(index)}
                   >
                     {photo}
@@ -205,7 +215,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
                     src={image.imageUri}
                     alt=""
                     loading="lazy"
-                    className="size-full object-contain"
+                    className="size-full object-cover"
                   />
                 </Button>
               </li>

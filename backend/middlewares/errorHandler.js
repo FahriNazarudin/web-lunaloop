@@ -57,6 +57,7 @@ const errorResponses = {
   CheckoutConflict: [409],
   ShippingConflict: [409],
   AuthenticationRequired: [401, "Silakan masuk terlebih dahulu."],
+  CustomerRequired: [403, "Fitur ini hanya untuk pelanggan."],
   AdminRequired: [403, "Halaman ini hanya untuk admin."],
   PaymentUnavailable: [
     503,

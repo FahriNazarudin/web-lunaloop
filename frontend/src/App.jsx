@@ -85,6 +85,14 @@ const router = createBrowserRouter([
         errorElement: <RouteError />,
       },
       {
+        path: routes.about,
+        lazy: lazyPage(() => import("./pages/about")),
+      },
+      {
+        path: routes.contact,
+        lazy: lazyPage(() => import("./pages/contact")),
+      },
+      {
         path: routes.product.index,
         lazy: lazyPage(() => import("./pages/product")),
         HydrateFallback: InitialPage,

@@ -6,14 +6,17 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card";
-import { Field, FieldGroup, FieldLabel } from "../../components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "../../components/ui/textarea";
+import { FieldGroup } from "../../components/ui/field";
+import { TextInput } from "../../components/ui/text-input";
 import { useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { MapPin, UserRound } from "lucide-react";
 import { authRequested } from "../../store/auth/actions";
 import RequireSession from "../../components/layout/require-session";
+import {
+  shippingProfileSchema,
+  maxAddressLength,
+} from "../../schemas/shipping-profile-schema";
 import { routes } from "../../utils/routes";
 
 const addressFields = [
@@ -23,7 +26,6 @@ const addressFields = [
   { name: "province", label: "Provinsi", autoComplete: "address-level1" },
   { name: "postalCode", label: "Kode pos", autoComplete: "postal-code" },
 ];
-const maxAddressLength = 1000;
 
 function readAddress(address = "") {
   const lines = address.split(/\r?\n/);
@@ -55,10 +57,9 @@ function ProfileContent() {
     request,
   } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
-  const admin = user.role === "admin";
   const shippingId = useId();
   const [edited, setEdited] = useState(false);
-  const [addressError, setAddressError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const address = readAddress(user.address ?? "");
   const saving = request.id === shippingId && request.pending;
   const shippingError = request.id === shippingId && request.error;
@@ -67,26 +68,33 @@ function ProfileContent() {
   function saveShipping(event) {
     event.preventDefault();
     if (request.pending) return;
-    const form = new FormData(event.currentTarget);
-    const street = form.get("street").trim();
-    const details = addressFields.map(({ name }) => form.get(name).trim());
-    if (!street || details.some((value) => !value)) {
-      setAddressError("Isi semua kolom alamat pengiriman.");
-      return;
-    }
-
-    const address = [
-      street,
-      ...addressFields.map(({ label }, index) => `${label}: ${details[index]}`),
-    ].join("\n");
-    if (address.length > maxAddressLength) {
-      setAddressError(
-        "Ringkas alamat pengiriman hingga maksimal 1.000 karakter.",
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    const result = shippingProfileSchema.safeParse(values);
+    if (!result.success) {
+      setFieldErrors(
+        Object.fromEntries(
+          result.error.issues.map(({ path, message }) => [path[0], message]),
+        ),
       );
       return;
     }
 
-    const fields = { phone: form.get("phone"), address };
+    const { phone, street } = result.data;
+    const address = [
+      street,
+      ...addressFields.map(
+        ({ name, label }) => `${label}: ${result.data[name]}`,
+      ),
+    ].join("\n");
+    if (address.length > maxAddressLength) {
+      setFieldErrors({
+        street: "Ringkas alamat pengiriman hingga maksimal 1.000 karakter.",
+      });
+      return;
+    }
+
+    setFieldErrors({});
+    const fields = { phone, address };
     setEdited(false);
     dispatch(
       authRequested({ id: shippingId, mode: "shipping-profile", fields }),
@@ -128,16 +136,11 @@ function ProfileContent() {
               </div>
             </dl>
             <div className="flex flex-wrap gap-2">
-              {!admin && (
-                <Button variant="outline" to={routes.order.index}>
-                  Pesanan saya
-                </Button>
-              )}
-              <Button
-                variant="outline"
-                to={admin ? routes.admin.products : routes.product.index}
-              >
-                {admin ? "Kelola produk" : "Jelajahi koleksi"}
+              <Button variant="outline" to={routes.order.index}>
+                Pesanan saya
+              </Button>
+              <Button variant="outline" to={routes.product.index}>
+                Jelajahi koleksi
               </Button>
             </div>
           </CardContent>
@@ -155,66 +158,60 @@ function ProfileContent() {
             <form
               key={user.id}
               className="grid gap-5"
+              noValidate
               onSubmit={saveShipping}
-              onChange={() => {
+              onChange={(event) => {
                 setEdited(true);
-                setAddressError("");
+                const { name } = event.target;
+                setFieldErrors((errors) => ({ ...errors, [name]: undefined }));
               }}
             >
               <FieldGroup className="sm:grid-cols-2">
-                <Field className="sm:col-span-2">
-                  <FieldLabel htmlFor={`${shippingId}-phone`}>
-                    Nomor telepon
-                  </FieldLabel>
-                  <Input
-                    id={`${shippingId}-phone`}
-                    className="min-h-11 bg-paper md:text-base"
+                <div className="sm:col-span-2">
+                  <TextInput
+                    label="Nomor telepon"
                     type="tel"
                     name="phone"
                     autoComplete="tel"
-                    required
-                    minLength={7}
+                    mandatory
                     maxLength={24}
                     defaultValue={user.phone ?? ""}
+                    error={fieldErrors.phone}
                   />
-                </Field>
-                <Field className="sm:col-span-2">
-                  <FieldLabel htmlFor={`${shippingId}-street`}>
-                    Jalan
-                  </FieldLabel>
-                  <Textarea
-                    id={`${shippingId}-street`}
-                    className="min-h-20 bg-paper md:text-base"
+                </div>
+                <div className="sm:col-span-2">
+                  <TextInput
+                    label="Jalan"
+                    multiline
+                    className="min-h-20"
                     name="street"
                     autoComplete="street-address"
-                    required
+                    mandatory
                     maxLength={maxAddressLength}
                     rows={2}
                     defaultValue={address.street}
+                    error={fieldErrors.street}
                   />
-                </Field>
+                </div>
                 {addressFields.map(({ name, label, autoComplete }) => (
-                  <Field key={name}>
-                    <FieldLabel htmlFor={`${shippingId}-${name}`}>
-                      {label}
-                    </FieldLabel>
-                    <Input
-                      id={`${shippingId}-${name}`}
-                      className="min-h-11 bg-paper md:text-base"
-                      name={name}
-                      autoComplete={autoComplete}
-                      required
-                      inputMode={name === "postalCode" ? "numeric" : undefined}
-                      pattern={name === "postalCode" ? "[0-9]{5}" : undefined}
-                      maxLength={name === "postalCode" ? 5 : maxAddressLength}
-                      defaultValue={address[name] ?? ""}
-                    />
-                  </Field>
+                  <TextInput
+                    key={name}
+                    label={label}
+                    name={name}
+                    type={name === "postalCode" ? "number" : "text"}
+                    autoComplete={autoComplete}
+                    mandatory
+                    maxLength={
+                      name === "postalCode" ? undefined : maxAddressLength
+                    }
+                    defaultValue={address[name] ?? ""}
+                    error={fieldErrors[name]}
+                  />
                 ))}
               </FieldGroup>
-              {addressError || shippingError ? (
+              {shippingError && !edited ? (
                 <p className={`${statusClasses("error")} !m-0`} role="alert">
-                  {addressError || shippingError}
+                  {shippingError}
                 </p>
               ) : null}
               {saved ? (
@@ -235,7 +232,7 @@ function ProfileContent() {
 
 export default function ProfilePage() {
   return (
-    <RequireSession>
+    <RequireSession customer>
       <ProfileContent />
     </RequireSession>
   );

@@ -106,6 +106,7 @@ function AddToCartForm({
   const [result, setResult] = useState(null);
   const [quantity, setQuantity] = useState("1");
   const disabled =
+    admin ||
     loading ||
     Boolean(
       accountId && (userId !== accountId || isLoading || saving || loadError),
@@ -278,9 +279,9 @@ function AddToCartForm({
               : "Tambah ke keranjang"}
           </Button>
         </div>
-        {(result === "add" || result === "buy") && error ? (
+        {!admin && (result === "add" || result === "buy") && error ? (
           <Status tone="error">{error}</Status>
-        ) : loadError ? (
+        ) : !admin && loadError ? (
           <Status tone="error">
             {loadError}{" "}
             <Link

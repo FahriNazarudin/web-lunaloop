@@ -52,7 +52,7 @@ Buka [LunaLoop di localhost](http://localhost:5173). Proxy `/api` Vite mengikuti
 
 `APP_URL` menentukan alamat frontend untuk kembali dari Snap. Gunakan URL HTTPS frontend saat deploy. Untuk mode produksi, ganti Server Key dengan kredensial produksi, atur `MIDTRANS_IS_PRODUCTION=true`, lalu daftarkan webhook di dashboard produksi. [Panduan Midtrans Snap](https://docs.midtrans.com/docs/snap-snap-integration-guide)
 
-Checkout mencatat pesanan dan rincian harga dalam rupiah, lalu memindahkan item dari keranjang ke pesanan setelah Snap berhasil dibuat. Total berasal dari harga produk saat checkout. Pengiriman dicatat manual oleh admin. Pembeli dapat melanjutkan pembayaran dari riwayat selama tautan Snap masih aktif.
+Checkout mencatat pesanan dan rincian harga dalam rupiah, lalu memindahkan item dari keranjang ke pesanan setelah Snap berhasil dibuat. Total memakai harga variasi yang dipilih saat checkout. Pengiriman dicatat manual oleh admin. Pembeli dapat melanjutkan pembayaran dari riwayat selama tautan Snap masih aktif.
 
 ## Struktur backend
 
@@ -100,7 +100,7 @@ Baca [API Spec LunaLoop](backend/API-SPEC.md) untuk contoh request dan response 
 | `/admin`                                 | Dashboard ringkasan customer dan produk                                                     |
 | `/admin/products`                        | Daftar produk admin dengan pencarian otomatis dan pagination                               |
 | `/admin/payment`                         | Daftar pesanan admin dan pembaruan pengiriman                                               |
-| `/admin/products/new`                    | Menerbitkan produk dengan nama, harga, deskripsi, dan foto JPG, PNG, atau WebP hingga 5 MB |
+| `/admin/products/new`                    | Menerbitkan produk dengan harga per variasi dan hingga 8 foto JPG, PNG, atau WebP. Batas 5 MB per foto. |
 
 ## Email dan build
 

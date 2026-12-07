@@ -15,24 +15,30 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     throw new Error("APP_URL produksi harus menggunakan HTTPS.");
   if ((production || SMTP_URL || MAIL_FROM) && !(SMTP_URL && MAIL_FROM)) {
     throw new Error(
-      "Isi SMTP_URL dan MAIL_FROM untuk mengirim email reset kata sandi.",
+      "Isi SMTP_URL dan MAIL_FROM untuk mengirim email Lunaloop.",
     );
   }
 
   const mailer = SMTP_URL ? nodemailer.createTransport(SMTP_URL) : null;
-  const app = createApp(async (email, value) => {
-    const link = new URL("/reset-password", appUrl);
-    link.searchParams.set("token", value);
-    if (!mailer) {
-      console.info(`[dev] Tautan reset untuk ${email}: ${link}`);
-      return;
-    }
-    await mailer.sendMail({
-      from: MAIL_FROM,
-      to: email,
-      ...passwordResetEmail(link),
-    });
-  });
+  const app = createApp(
+    async (email, value) => {
+      const link = new URL("/reset-password", appUrl);
+      link.searchParams.set("token", value);
+      if (!mailer) {
+        console.info(`[dev] Tautan reset untuk ${email}: ${link}`);
+        return;
+      }
+      await mailer.sendMail({
+        from: MAIL_FROM,
+        to: email,
+        ...passwordResetEmail(link),
+      });
+    },
+    async (message) => {
+      if (!mailer) throw new Error("SMTP belum tersedia.");
+      await mailer.sendMail({ from: MAIL_FROM, ...message });
+    },
+  );
 
   jwtSecret();
   await prisma.$connect();

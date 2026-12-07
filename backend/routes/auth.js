@@ -10,6 +10,7 @@ import {
   resetPassword,
   updateMe,
 } from "../controllers/AuthController.js";
+import { requireCustomer } from "../middlewares/authorization.js";
 import { authentication } from "../middlewares/authentication.js";
 
 const requestLimit = rateLimit({
@@ -32,7 +33,7 @@ export function authRouter(sendResetEmail) {
   router.post("/register", requestLimit, register);
   router.post("/login", requestLimit, login);
   router.get("/me", authentication, me);
-  router.patch("/me", authentication, updateMe);
+  router.patch("/me", authentication, requireCustomer, updateMe);
   router.post("/refresh", refresh);
   router.post("/logout", logout);
   router.post("/forgot-password", requestLimit, forgotPassword(sendResetEmail));

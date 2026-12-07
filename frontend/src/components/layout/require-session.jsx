@@ -5,7 +5,11 @@ import { useSelector } from "react-redux";
 import Status from "../common/status";
 import { routes } from "../../utils/routes";
 
-export default function RequireSession({ children, admin = false }) {
+export default function RequireSession({
+  children,
+  admin = false,
+  customer = false,
+}) {
   const {
     session: { user, loading, error },
   } = useSelector((state) => state.auth);
@@ -36,5 +40,7 @@ export default function RequireSession({ children, admin = false }) {
     );
   if (admin && user.role !== "admin")
     return <Navigate to={routes.profile} replace />;
+  if (customer && user.role === "admin")
+    return <Navigate to={routes.admin.index} replace />;
   return children;
 }

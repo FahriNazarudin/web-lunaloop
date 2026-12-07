@@ -13,11 +13,17 @@ process.env.DATABASE_URL =
 
 let server;
 let prisma;
+let contactMail;
 
 before(async () => {
   const { createApp } = await import("../src/app.js");
   ({ prisma } = await import("../src/config.js"));
-  server = createApp(async () => {}).listen(0, "127.0.0.1");
+  server = createApp(
+    async () => {},
+    async (mail) => {
+      contactMail = mail;
+    },
+  ).listen(0, "127.0.0.1");
   await once(server, "listening");
 });
 
@@ -42,6 +48,26 @@ test("API errors use JSON for invalid input and unknown routes", async () => {
   assert.deepEqual(await missing.json(), {
     message: "Alamat API tidak ditemukan.",
   });
+});
+
+test("contact form validates messages and delivers them to the store inbox", async () => {
+  const send = (body) =>
+    request("/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  const body = {
+    name: "Rani",
+    email: "rani@example.com",
+    message: "Ada cover thermal?",
+  };
+  assert.equal((await send({ ...body, message: "  " })).status, 400);
+  assert.equal(contactMail, undefined);
+  assert.equal((await send(body)).status, 204);
+  assert.equal(contactMail.to, "gamelegit96@gmail.com");
+  assert.equal(contactMail.replyTo, body.email);
+  assert.ok(contactMail.text.includes(body.message));
 });
 
 const requiresTestDatabase = { skip: !process.env.TEST_DATABASE_URL };

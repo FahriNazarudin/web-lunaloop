@@ -1,5 +1,6 @@
 import { Outlet, useMatch, useNavigation } from "react-router";
 import { routes } from "../../utils/routes";
+import Footer from "./footer";
 import Navbar from "./navbar";
 
 export default function StorefrontLayout() {
@@ -26,6 +27,7 @@ export default function StorefrontLayout() {
         >
           <Outlet />
         </main>
+        <Footer />
       </div>
     </>
   );
