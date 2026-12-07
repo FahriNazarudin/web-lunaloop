@@ -23,6 +23,7 @@ export function createApp(sendResetEmail, sendContactEmail) {
   const api = express.Router();
 
   app.disable("x-powered-by");
+  if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1);
   app.use((_req, res, next) => {
     res.set("X-Content-Type-Options", "nosniff");
     res.set("Referrer-Policy", "no-referrer");

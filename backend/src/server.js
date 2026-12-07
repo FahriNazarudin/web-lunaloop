@@ -7,7 +7,7 @@ import { passwordResetEmail } from "./password-reset-email.js";
 
 export { createApp };
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+export function createServerApp() {
   const { SMTP_URL, MAIL_FROM } = process.env;
   if (!process.env.DATABASE_URL)
     throw new Error("Isi DATABASE_URL di backend/.env.");
@@ -19,8 +19,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
   }
 
+  jwtSecret();
   const mailer = SMTP_URL ? nodemailer.createTransport(SMTP_URL) : null;
-  const app = createApp(
+  return createApp(
     async (email, value) => {
       const link = new URL("/reset-password", appUrl);
       link.searchParams.set("token", value);
@@ -39,8 +40,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       await mailer.sendMail({ from: MAIL_FROM, ...message });
     },
   );
+}
 
-  jwtSecret();
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const app = createServerApp();
   await prisma.$connect();
   const port = Number(process.env.PORT || 4000);
   const host = process.env.HOST || (production ? "0.0.0.0" : "127.0.0.1");

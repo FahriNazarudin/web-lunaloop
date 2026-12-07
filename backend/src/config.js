@@ -6,4 +6,9 @@ export const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 export const production = process.env.NODE_ENV === "production";
-export const appUrl = new URL(process.env.APP_URL || "http://localhost:5173");
+const vercelHost =
+  process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+export const appUrl = new URL(
+  process.env.APP_URL ||
+    (vercelHost ? `https://${vercelHost}` : "http://localhost:5173"),
+);
