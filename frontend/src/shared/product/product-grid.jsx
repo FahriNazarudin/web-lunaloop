@@ -2,59 +2,78 @@ import { Link } from "react-router";
 import { PackageOpen } from "lucide-react";
 import { formatProductPrice } from "../../utils/format-idr";
 import { routes, productDetailPath } from "../../utils/routes";
-import CollectionProductCard from "./collection-product-card";
+import Button from "../../components/common/button";
 import { coverType } from "./cover-type";
 
-export function ProductCard({ product, heading: Heading = "h2" }) {
-  const type = coverType(product.name);
+export function ProductCardContent({ product, heading: Heading = "h2" }) {
+  const type = coverType(product.name) ?? product.category?.name;
 
   return (
-    <article className="grid">
-      <Link
-        to={productDetailPath(product.id)}
-        className="product-card-hover relative flex min-w-0 flex-col rounded-panel border border-outline bg-surface focus-visible:!outline-offset-1"
-      >
-        <div className="relative aspect-square min-w-0 overflow-hidden rounded-t-panel bg-photo-surface">
+    <div className="grid gap-1">
+      <div className="aspect-[3/4] overflow-hidden rounded-xl bg-photo-surface">
+        {product.imageUri && (
           <img
             src={product.imageUri}
             alt=""
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 size-full object-cover"
+            className="size-full object-cover"
           />
-          {type ? (
-            <span className="absolute left-3 top-3 rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-ink">
-              {type}
-            </span>
-          ) : null}
-        </div>
-        <div className="flex flex-1 items-baseline justify-between gap-2 border-t border-outline px-3 py-3 tablet:px-4 tablet:py-4">
-          <Heading className="min-w-0 break-anywhere text-base font-semibold leading-tight tracking-tight text-ink lg:text-lg">
-            {product.name}
-          </Heading>
-          <p className="shrink-0 whitespace-nowrap text-right text-sm font-medium tabular-nums text-muted">
-            {formatProductPrice(product)}
-          </p>
-        </div>
+        )}
+      </div>
+      {type && <p className="text-xs text-muted">{type}</p>}
+      <Heading className="break-anywhere text-base font-semibold">
+        {product.name}
+      </Heading>
+      <p className="text-sm font-semibold tabular-nums text-primary">
+        {formatProductPrice(product)}
+      </p>
+    </div>
+  );
+}
+
+export function ProductCard({ product, heading }) {
+  return (
+    <article>
+      <Link
+        className="catalog-card block hover:border-primary"
+        to={productDetailPath(product.id)}
+      >
+        <ProductCardContent product={product} heading={heading} />
       </Link>
     </article>
   );
 }
 
 export function ProductGrid({ products, heading = "h2", carousel = false }) {
-  const Card = carousel ? CollectionProductCard : ProductCard;
-
   return (
     <div
       className={
         carousel
           ? "collection-track grid grid-flow-col"
-          : "grid grid-cols-1 gap-5 compact:grid-cols-2 tablet:grid-cols-3 lg:grid-cols-4"
+          : "grid grid-cols-2 gap-4 tablet:grid-cols-3 tablet:gap-6 lg:grid-cols-4"
       }
     >
-      {products.map((product) => (
-        <Card product={product} heading={heading} key={product.id} />
-      ))}
+      {products.map((product) =>
+        carousel ? (
+          <article
+            className="catalog-card flex min-w-0 snap-start flex-col justify-between gap-4 !p-4"
+            key={product.id}
+          >
+            <ProductCardContent product={product} heading={heading} />
+            <Button
+              to={productDetailPath(product.id)}
+              variant="outline"
+              aria-label={`Lihat produk ${product.name}`}
+              className="shop-pill !w-full !border-primary !text-primary"
+            >
+              Lihat produk
+            </Button>
+          </article>
+        ) : (
+          <ProductCard product={product} heading={heading} key={product.id} />
+        ),
+      )}
     </div>
   );
 }

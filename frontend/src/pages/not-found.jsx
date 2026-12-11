@@ -1,6 +1,8 @@
-import { ArrowLeft, ArrowUpRight, SearchX } from "lucide-react";
+import { SearchX } from "lucide-react";
 import { Link, useRouteError } from "react-router";
-import { Button } from "../components/ui/button";
+import Button from "../components/common/button";
+import Footer from "../components/layout/footer";
+import Navbar from "../components/layout/navbar";
 import { routes } from "../utils/routes";
 
 export default function RouteError() {
@@ -9,68 +11,65 @@ export default function RouteError() {
 
 export function NotFoundPage() {
   return (
-    <main className="grid min-h-dvh bg-paper">
-      <PageError error={{ status: 404 }} />
-    </main>
+    <div className="shop-theme flex min-h-dvh flex-col">
+      <Navbar />
+      <main className="grid flex-1">
+        <PageError error={{ status: 404 }} />
+      </main>
+      <Footer />
+    </div>
   );
 }
 
 export function PageError({ error }) {
   if (error?.status === 404) {
     return (
-      <section className="grid min-h-[75dvh] grid-rows-[1fr_auto] gap-8 px-5 pb-6 pt-8 text-center text-ink sm:px-8 sm:pb-10 sm:pt-12">
-        <div className="relative isolate grid min-h-80 place-items-center overflow-hidden py-8">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 grid select-none place-items-center whitespace-nowrap text-[clamp(9rem,34vw,35rem)] font-bold leading-none tracking-[-0.075em] text-tinted-surface"
-          >
-            404
+      <section className="shop-container grid min-h-[min(75dvh,54rem)] place-items-center py-12 text-center">
+        <div className="mx-auto grid w-full max-w-lg justify-items-center gap-6">
+          <span className="grid size-16 place-items-center rounded-full border border-outline bg-tinted-surface text-primary">
+            <SearchX className="size-8" aria-hidden="true" />
           </span>
-          <div className="flex max-w-xl flex-col items-center gap-5">
-            <span className="grid size-14 place-items-center rounded-2xl border border-outline bg-paper shadow-sm sm:size-16">
-              <SearchX className="size-7 text-muted" aria-hidden="true" />
-            </span>
-            <div className="grid gap-3">
-              <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-                Halaman tidak ditemukan
-              </h1>
-              <p className="mx-auto max-w-md break-anywhere text-pretty leading-relaxed text-muted sm:text-lg">
-                {error.message ||
-                  "Tautan ini mungkin keliru atau halamannya sudah dipindahkan."}
-              </p>
-            </div>
-            <Button asChild size="lg" className="mt-2 min-h-11 rounded-xl">
-              <Link to={routes.home}>
-                <ArrowLeft data-icon="inline-start" aria-hidden="true" />
-                Kembali ke beranda
-              </Link>
+          <div>
+            <p className="mb-2 text-sm font-semibold text-primary">404</p>
+            <h1 className="text-balance text-3xl font-semibold tracking-tight tablet:text-5xl">
+              Halaman tidak ditemukan
+            </h1>
+            <p className="mx-auto mt-3 max-w-sm break-anywhere text-pretty text-sm text-muted">
+              {error.message ||
+                "Tautan ini mungkin keliru atau halamannya sudah dipindahkan."}
+            </p>
+          </div>
+          <div className="grid w-full gap-2 tablet:flex tablet:justify-center">
+            <Button
+              to={routes.home}
+              className="shop-pill !w-full tablet:!w-fit"
+            >
+              Kembali ke beranda
+            </Button>
+            <Button
+              to={routes.product.index}
+              variant="outline"
+              className="shop-pill !w-full !border-primary !text-primary tablet:!w-fit"
+            >
+              Jelajahi koleksi
             </Button>
           </div>
         </div>
-        <footer className="flex flex-col items-center gap-1">
-          <p className="text-sm text-muted">Mencari cover raket?</p>
-          <Button asChild variant="link" className="min-h-11">
-            <Link to={routes.product.index}>
-              Jelajahi koleksi
-              <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
-            </Link>
-          </Button>
-        </footer>
       </section>
     );
   }
 
   return (
-    <section className="px-6 pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
+    <section className="shop-container shop-page">
       <div className="max-w-3xl rounded-panel border border-outline bg-surface p-5 tablet:p-8">
-        <h1 className="break-anywhere text-4xl tablet:text-5xl lg:text-6xl">
+        <h1 className="shop-heading break-anywhere">
           Halaman belum bisa dimuat
         </h1>
         <p className="mb-6 mt-5 whitespace-pre-wrap break-anywhere leading-relaxed text-muted">
           {error?.message || "Coba kembali ke beranda."}
         </p>
-        <Button asChild className="min-h-11">
-          <Link to={routes.home}>Kembali ke beranda</Link>
+        <Button to={routes.home} className="shop-pill">
+          Kembali ke beranda
         </Button>
       </div>
     </section>

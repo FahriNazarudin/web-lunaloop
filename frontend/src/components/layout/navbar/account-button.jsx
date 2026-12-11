@@ -1,5 +1,6 @@
 import {
   Check,
+  ChevronDown,
   LayoutDashboard,
   LogOut,
   ReceiptText,
@@ -17,7 +18,12 @@ function closeMenu(event) {
   event.currentTarget.closest("[popover]").hidePopover();
 }
 
-export default function AccountButton({ role, labels, showLinks = true }) {
+export default function AccountButton({
+  role,
+  labels,
+  name,
+  showLinks = true,
+}) {
   const id = useId();
   const dispatch = useDispatch();
   const request = useSelector((state) => state.auth.request);
@@ -32,12 +38,20 @@ export default function AccountButton({ role, labels, showLinks = true }) {
     <>
       <button
         type="button"
-        className="store-nav-control store-nav-icon"
+        className={
+          name ? "store-nav-control gap-2" : "store-nav-control store-nav-icon"
+        }
         data-active={showLinks && !admin && Boolean(ordersPage)}
         aria-label={labels.menu}
         popoverTarget={id}
       >
-        <AccountIcon aria-hidden="true" size={19} />
+        <AccountIcon aria-hidden="true" size={18} />
+        {name && (
+          <>
+            {name}
+            <ChevronDown aria-hidden="true" size={16} />
+          </>
+        )}
       </button>
       <div
         id={id}

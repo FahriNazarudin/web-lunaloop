@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, UserRound } from "lucide-react";
 import { Link } from "react-router";
 import { routes } from "../../../utils/routes";
 
@@ -6,18 +6,23 @@ function closeLoginMenu(event) {
   event.currentTarget.closest("[popover]").hidePopover();
 }
 
-export default function LoginButton() {
+export default function LoginButton({
+  label = "Login",
+  signIn = "Login",
+  register = "Sign up",
+}) {
   return (
     <>
       <button
         type="button"
-        className="store-nav-control gap-1 tablet:gap-2.5"
+        className="store-nav-control gap-2"
         popoverTarget="nav-account"
       >
-        Login
+        <UserRound size={18} aria-hidden="true" />
+        {label}
         <ChevronDown
           aria-hidden="true"
-          size={15}
+          size={16}
           className="store-nav-chevron"
         />
       </button>
@@ -25,21 +30,21 @@ export default function LoginButton() {
         id="nav-account"
         className="store-nav-panel shop-theme min-w-36"
         popover="auto"
-        aria-label="Login"
+        aria-label={label}
       >
         <Link
           to={routes.auth.login}
           className="store-nav-item"
           onClick={closeLoginMenu}
         >
-          Login
+          {signIn}
         </Link>
         <Link
           to={routes.auth.register}
           className="store-nav-item"
           onClick={closeLoginMenu}
         >
-          Sign up
+          {register}
         </Link>
       </div>
     </>

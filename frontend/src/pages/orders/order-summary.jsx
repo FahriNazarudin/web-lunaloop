@@ -1,4 +1,5 @@
 import { Package } from "lucide-react";
+import { Badge } from "../../components/ui/badge";
 import { cn } from "../../lib/utils";
 import { formatPrice } from "../../utils/format-idr";
 
@@ -16,24 +17,81 @@ const shippingLabels = {
   shipped: "Dikirim",
   delivered: "Sampai di lokasi",
 };
+const statusColors = {
+  waiting: "border-amber-200 bg-amber-50 text-amber-900",
+  complete: "border-emerald-200 bg-emerald-50 text-emerald-900",
+  moving: "border-sky-200 bg-sky-50 text-sky-900",
+  failed: "border-rose-200 bg-rose-50 text-rose-900",
+  neutral: "border-outline bg-tinted-surface text-ink",
+};
+const paymentTones = {
+  pending: "waiting",
+  paid: "complete",
+  denied: "failed",
+  cancelled: "failed",
+  expired: "failed",
+  refunded: "neutral",
+  partially_refunded: "neutral",
+};
+const shippingTones = {
+  processing: "waiting",
+  shipped: "moving",
+  delivered: "complete",
+};
 export const orderDate = new Intl.DateTimeFormat("id-ID", {
   dateStyle: "medium",
   timeZone: "Asia/Jakarta",
 });
 
-export function OrderStatus({ order, compact = false }) {
+function OrderStatusField({ label, value, tone, highlighted }) {
   return (
-    <dl className={`flex flex-wrap gap-x-8 gap-y-2 ${compact ? "" : "my-3"}`}>
-      <div>
-        <dt className="text-sm text-muted">Pembayaran</dt>
-        <dd className="font-semibold">{paymentLabels[order.paymentStatus]}</dd>
-      </div>
-      <div>
-        <dt className="text-sm text-muted">Pengiriman</dt>
-        <dd className="font-semibold">
-          {shippingLabels[order.shippingStatus] || "Belum diproses"}
-        </dd>
-      </div>
+    <div className="min-w-0">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className={highlighted ? "mt-1" : "font-semibold"}>
+        {highlighted ? (
+          <Badge
+            variant="secondary"
+            className={cn(
+              "max-w-full gap-1.5 rounded-full px-2.5 py-1 leading-snug",
+              statusColors[tone ?? "neutral"],
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className="size-1.5 shrink-0 rounded-full bg-current"
+            />
+            <span className="min-w-0 break-anywhere">{value}</span>
+          </Badge>
+        ) : (
+          value
+        )}
+      </dd>
+    </div>
+  );
+}
+
+export function OrderStatus({ order, compact = false, highlighted = false }) {
+  return (
+    <dl
+      className={cn(
+        highlighted
+          ? "grid grid-cols-2 gap-x-4 gap-y-2"
+          : "flex flex-wrap gap-x-8 gap-y-2",
+        !compact && "my-3",
+      )}
+    >
+      <OrderStatusField
+        label="Pembayaran"
+        value={paymentLabels[order.paymentStatus] ?? "Status belum tersedia"}
+        tone={paymentTones[order.paymentStatus]}
+        highlighted={highlighted}
+      />
+      <OrderStatusField
+        label="Pengiriman"
+        value={shippingLabels[order.shippingStatus] ?? "Belum diproses"}
+        tone={shippingTones[order.shippingStatus]}
+        highlighted={highlighted}
+      />
     </dl>
   );
 }

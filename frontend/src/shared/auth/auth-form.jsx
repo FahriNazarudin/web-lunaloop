@@ -3,7 +3,7 @@ import { statusClasses } from "../../components/common/status";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
-import { TextInput } from "@/components/ui/text-input";
+import { TextInput } from "@/components/ui/form-text-input";
 import { useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import PasswordInput from "../../components/common/password-input";
@@ -18,13 +18,6 @@ import {
 import { authSchemas, resetTokenSchema } from "../../schemas/auth-schema";
 import { authRequested } from "../../store/auth/actions";
 import { routes } from "../../utils/routes";
-
-const accountShowcaseImage = {
-  src: "/images/942519c7-268a-49d7-9b1e-c55ca0e34123.png",
-  width: 1586,
-  height: 992,
-  className: "object-[60%_center]",
-};
 
 const screens = {
   login: {
@@ -231,7 +224,8 @@ export default function AuthForm({ mode, inDialog = false }) {
     <AuthLayout
       title={screen.title}
       description={screen.description}
-      showcaseImage={reset ? undefined : accountShowcaseImage}
+      mode={mode}
+      routeState={fromCart ? state : undefined}
     >
       {content}
     </AuthLayout>

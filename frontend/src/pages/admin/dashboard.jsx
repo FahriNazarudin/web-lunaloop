@@ -3,7 +3,6 @@ import {
   CircleCheck,
   Clock3,
   Package,
-  Plus,
   ReceiptText,
   UserRound,
   UsersRound,
@@ -11,6 +10,7 @@ import {
 import { useEffect, useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
+import { Plus } from "lucide-react";
 import Status from "../../components/common/status";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -28,12 +28,6 @@ import { routes } from "../../utils/routes";
 import { orderDate, paymentLabels } from "../orders/order-summary";
 
 const formatCount = new Intl.NumberFormat("id-ID");
-const shortcuts = [
-  { title: "Tambah produk", to: routes.admin.addProduct, Icon: Plus },
-  { title: "Kelola produk", to: routes.admin.products, Icon: Package },
-  { title: "Lihat pesanan", to: routes.admin.orders, Icon: ReceiptText },
-  { title: "Lihat pelanggan", to: routes.admin.customer, Icon: UsersRound },
-];
 const metrics = [
   {
     key: "productCount",
@@ -133,35 +127,18 @@ export default function AdminDashboard() {
 
   return (
     <div className="grid gap-6 sm:gap-7">
-      <header className="admin-dashboard-welcome grid gap-6 rounded-3xl p-5 text-ink sm:min-h-52 sm:p-7 lg:p-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="break-anywhere text-3xl font-semibold tracking-tight sm:text-4xl">
-            Halo, {firstName}.
-          </h1>
-          <p className="mt-1 text-sm text-white/90 sm:text-base">
-            Dashboard LunaLoop
+          <h1 className="shop-heading break-anywhere">Dashboard</h1>
+          <p className="mt-1 text-sm text-muted">
+            Selamat datang, {firstName}.
           </p>
         </div>
-        <nav
-          aria-label="Aksi cepat"
-          className="grid grid-cols-2 items-end gap-2 mobile:grid-cols-4 sm:flex sm:flex-wrap sm:justify-end"
-        >
-          {shortcuts.map(({ title, to, Icon }) => (
-            <Button
-              key={to}
-              asChild
-              variant="ghost"
-              className="h-auto min-w-0 flex-col gap-2 rounded-2xl px-2 py-2 text-center sm:min-w-24"
-            >
-              <Link to={to}>
-                <span className="grid size-11 place-items-center rounded-full border border-white/30 bg-white/10 sm:size-12">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                {title}
-              </Link>
-            </Button>
-          ))}
-        </nav>
+        <Button asChild className="min-h-11 rounded-full">
+          <Link to={routes.admin.addProduct}>
+            <Plus size={18} aria-hidden="true" /> Tambah produk
+          </Link>
+        </Button>
       </header>
 
       {error ? (
@@ -181,7 +158,7 @@ export default function AdminDashboard() {
           <section
             aria-label="Ringkasan toko"
             aria-busy={loading}
-            className="grid gap-3 mobile:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+            className="grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-4 xl:grid-cols-5"
           >
             {metrics.map(({ key, ...metric }) => (
               <DashboardMetric
@@ -204,7 +181,7 @@ export default function AdminDashboard() {
             >
               Aktivitas terbaru
             </h2>
-            <div className="grid gap-3 xl:grid-cols-3">
+            <div className="grid gap-3 xl:grid-cols-2 [&>*:first-child]:xl:col-span-2">
               {activities.map(({ key, ...activity }) => (
                 <DashboardActivity
                   key={key}

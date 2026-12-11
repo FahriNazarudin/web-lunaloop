@@ -7,7 +7,8 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 import { FieldGroup } from "../../components/ui/field";
-import { TextInput } from "../../components/ui/text-input";
+import { TextInput } from "../../components/ui/form-text-input";
+import { Link } from "react-router";
 import { useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { MapPin, UserRound } from "lucide-react";
@@ -102,20 +103,18 @@ function ProfileContent() {
   }
 
   return (
-    <section className="shop-theme mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 lg:py-12">
-      <header className="mb-6 flex items-center gap-4 rounded-3xl bg-tinted-surface px-6 py-7 sm:px-8">
-        <span
-          aria-hidden="true"
-          className="grid size-14 shrink-0 place-items-center rounded-full bg-paper text-xl font-semibold"
+    <section className="shop-container shop-page">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3 tablet:mb-8">
+        <h1 className="shop-heading">Profil</h1>
+        <Link
+          to={routes.order.index}
+          className="text-sm font-semibold text-primary underline underline-offset-2"
         >
-          {user.name.trim().slice(0, 1).toLocaleUpperCase("id-ID")}
-        </span>
-        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
-          Profil saya
-        </h1>
+          Pesanan saya
+        </Link>
       </header>
-      <div className="grid items-start gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] tablet:gap-6">
-        <Card className="min-w-0 overflow-hidden rounded-2xl bg-paper pt-0">
+      <div className="grid items-start gap-4 tablet:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] tablet:gap-6">
+        <Card className="min-w-0 overflow-hidden rounded-panel bg-paper pt-0 shadow-none">
           <CardHeader className="flex-row items-center gap-3">
             <UserRound
               className="shrink-0 text-muted"
@@ -145,7 +144,7 @@ function ProfileContent() {
             </div>
           </CardContent>
         </Card>
-        <Card className="min-w-0 overflow-hidden rounded-2xl bg-paper pt-0">
+        <Card className="min-w-0 overflow-hidden rounded-panel bg-paper pt-0 shadow-none">
           <CardHeader className="flex-row items-center gap-3">
             <MapPin
               className="shrink-0 text-muted"

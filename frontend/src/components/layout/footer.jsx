@@ -1,35 +1,44 @@
 import { Link } from "react-router";
-import { routes } from "../../utils/routes";
 import SocialLinks from "./social-links";
+import { routes } from "../../utils/routes";
+
+function FooterNavigation({ className }) {
+  return (
+    <nav
+      className={`flex flex-wrap items-center gap-6 text-sm font-semibold ${className ?? ""}`}
+      aria-label="Tautan footer"
+    >
+      <Link className="hover:underline" to={routes.about}>
+        Tentang Kami
+      </Link>
+      <Link className="hover:underline" to={routes.contact}>
+        Hubungi Kami
+      </Link>
+    </nav>
+  );
+}
 
 export default function Footer() {
+  const copyright = `© ${new Date().getFullYear()} LunaLoop. Semua hak dilindungi.`;
+
   return (
-    <footer className="brand-footer  pb-4 pt-4 ">
-      <div className="mx-auto px-4">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-[2fr_1fr_1fr]">
-          <div className="col-span-2 grid justify-items-start gap-5 md:col-span-1">
+    <footer className="border-t border-outline bg-tinted-surface py-2">
+      <div className="shop-container flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center text-sm text-muted tablet:justify-between">
+        <div className="flex flex-col items-center gap-2 py-2 tablet:items-start tablet:text-left">
+          <Link to={routes.home}>
             <img
-              src="/images/lunaloop-wordmark.webp"
-              alt="Lunaloop"
-              width="190"
+              src="/images/wordmark-small.svg"
+              alt="LunaLoop"
+              width="143"
+              height="20"
             />
-            <SocialLinks compact />
-          </div>
-          {[
-            ["Company", "About Us", routes.about],
-            ["Customer Services", "Contact Us", routes.contact],
-          ].map(([heading, label, url]) => (
-            <nav key={heading} aria-label={heading}>
-              <h2 className="mb-3 font-semibold">{heading}</h2>
-              <Link className="text-muted hover:underline" to={url}>
-                {label}
-              </Link>
-            </nav>
-          ))}
+          </Link>
+          <p className="leading-snug">{copyright}</p>
         </div>
-        <p className="mt-12 border-t border-black/15 pt-5 text-sm text-muted">
-          © {new Date().getFullYear()} Lunaloop. All rights reserved.
-        </p>
+        <div className="flex flex-wrap items-center justify-center gap-6">
+          <FooterNavigation className="hidden text-ink tablet:flex" />
+          <SocialLinks />
+        </div>
       </div>
     </footer>
   );

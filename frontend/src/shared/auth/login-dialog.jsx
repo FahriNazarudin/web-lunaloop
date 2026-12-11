@@ -7,6 +7,7 @@ const AuthForm = lazy(() => import("./auth-form"));
 export default function LoginDialog({ onDismiss }) {
   return (
     <Modal
+      className="auth-login-dialog"
       title="Masuk ke akunmu"
       description="Masuk untuk menyimpan produk ke keranjang."
       onDismiss={onDismiss}

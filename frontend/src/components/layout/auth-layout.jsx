@@ -1,68 +1,120 @@
-import { Link } from "react-router";
+import { ArrowLeft } from "lucide-react";
+import { Link, NavLink } from "react-router";
 import { routes } from "../../utils/routes";
-import { Card, CardContent, CardHeader } from "../ui/card";
 
-const defaultShowcaseImage = {
-  src: "/images/Generated%20Image%20Sept%2009%202026%20from%20Google%20AI%20Studio%20(1).png",
-  width: 896,
-  height: 1195,
-  className: "object-[center_70%] mix-blend-multiply",
-};
+const accountModes = [
+  { path: routes.auth.login, label: "Masuk" },
+  { path: routes.auth.register, label: "Daftar" },
+];
 
 export default function AuthLayout({
   title,
   description,
-  showcaseImage = defaultShowcaseImage,
+  mode,
+  routeState,
   children,
 }) {
+  const accountFlow = mode === "login" || mode === "register";
+  const back = accountFlow ? routes.home : routes.auth.login;
+
   return (
-    <main className="auth-shell flex min-h-dvh flex-col p-3 text-ink sm:p-5 lg:p-6">
-      <div className="mx-auto grid w-full max-w-[86rem] flex-1 gap-2 rounded-[2rem] bg-white/90 p-2 shadow-lg md:grid-cols-2 md:gap-3 md:p-3">
-        <div className="auth-showcase hidden min-w-0 flex-col overflow-hidden rounded-[1.55rem] md:flex">
-          <div className="relative min-h-80 flex-1 overflow-hidden">
-            <img
-              src={showcaseImage.src}
-              width={showcaseImage.width}
-              height={showcaseImage.height}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className={`absolute inset-0 size-full object-cover ${showcaseImage.className}`}
-            />
+    <main className="shop-theme grid min-h-dvh tablet:grid-cols-2">
+      <aside className="hidden min-w-0 flex-col justify-between gap-8 border-r border-outline bg-tinted-surface p-[var(--gutter)] tablet:flex">
+        <Link to={routes.home} className="w-fit">
+          <img
+            src="/images/wordmark.svg"
+            width="172"
+            height="24"
+            alt="LunaLoop, beranda"
+          />
+        </Link>
+        <div className="aspect-[4/3] overflow-hidden rounded-panel border border-outline bg-photo-surface">
+          <img
+            src="/images/942519c7-268a-49d7-9b1e-c55ca0e34123.png"
+            alt=""
+            className="size-full object-cover"
+          />
+        </div>
+        {accountFlow ? (
+          <div>
+            <p className="font-semibold">
+              Simpan alamat, lacak pesanan, dan belanja lebih cepat.
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              Akses riwayat pembelian serta status pembayaran Midtrans kamu
+              kapan saja.
+            </p>
           </div>
-          <div className="px-7 pb-7 pt-4 lg:px-10 lg:pb-9">
-            <p className="text-balance text-3xl font-semibold tracking-tight lg:text-4xl">
-              Gaya kamu di setiap set.
-            </p>
-            <p className="mt-2 text-sm text-muted lg:text-base">
-              Cover raket padel dan tenis dari LunaLoop.
-            </p>
+        ) : (
+          <p className="text-sm text-muted">
+            Atur ulang kata sandi LunaLoop melalui tautan yang dikirim ke
+            emailmu.
+          </p>
+        )}
+      </aside>
+
+      <div className="auth-form-panel flex min-w-0 flex-col px-[var(--gutter)] py-6 tablet:justify-center tablet:py-12">
+        <div className="mx-auto w-full max-w-md">
+          <div className="relative mb-6 flex min-h-11 items-center justify-center tablet:hidden">
+            <Link
+              className="shop-round absolute left-0 grid place-items-center"
+              to={back}
+              aria-label={
+                accountFlow ? "Kembali ke beranda" : "Kembali ke halaman masuk"
+              }
+            >
+              <ArrowLeft size={18} aria-hidden="true" />
+            </Link>
+            <Link to={routes.home}>
+              <img
+                src="/images/wordmark-small.svg"
+                width="143"
+                height="20"
+                alt="LunaLoop"
+              />
+            </Link>
+          </div>
+          {accountFlow ? (
+            <nav
+              className="mb-6 grid grid-cols-2 rounded-full border border-outline bg-tinted-surface p-1 text-sm font-semibold"
+              aria-label="Akun LunaLoop"
+            >
+              {accountModes.map(({ path, label }) => (
+                <NavLink
+                  key={path}
+                  to={path}
+                  state={routeState}
+                  end
+                  className="flex min-h-11 items-center justify-center rounded-full aria-[current=page]:bg-primary aria-[current=page]:text-on-primary"
+                >
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+          ) : (
+            <Link
+              className="mb-4 hidden w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline tablet:inline-flex"
+              to={back}
+            >
+              <ArrowLeft size={16} aria-hidden="true" /> Kembali ke Masuk
+            </Link>
+          )}
+          <div
+            className={
+              accountFlow
+                ? undefined
+                : "rounded-panel border border-outline p-5 tablet:border-0 tablet:p-0"
+            }
+          >
+            <header className="mb-6">
+              <h1 className="shop-heading">{title}</h1>
+              {description && (
+                <p className="mt-1 text-sm text-muted">{description}</p>
+              )}
+            </header>
+            {children}
           </div>
         </div>
-
-        <Card className="auth-form-panel grid min-w-0 content-center rounded-[1.55rem] border-0 p-0 shadow-none">
-          <div className="mx-auto w-full max-w-lg px-5 py-9 sm:px-9 lg:px-10 lg:py-12">
-            <CardHeader className="gap-3 p-0 pb-7">
-              <Link
-                className="mb-2 inline-flex min-h-11 w-fit items-center rounded-xl bg-paper px-3 shadow-sm focus-visible:!outline-offset-2"
-                to={routes.home}
-              >
-                <img
-                  src="/images/lunaloop-wordmark.webp"
-                  width={480}
-                  height={67}
-                  alt="LunaLoop, beranda"
-                  className="auth-brand h-auto w-28"
-                />
-              </Link>
-              <h1 className="text-balance text-3xl font-bold leading-tight tracking-tight lg:text-4xl">
-                {title}
-              </h1>
-              <p className="text-pretty text-muted">{description}</p>
-            </CardHeader>
-            <CardContent className="p-0">{children}</CardContent>
-          </div>
-        </Card>
       </div>
     </main>
   );

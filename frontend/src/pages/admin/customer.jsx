@@ -1,4 +1,3 @@
-import { Users } from "lucide-react";
 import PageBanner from "../../components/common/page-banner";
 import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
@@ -252,7 +251,7 @@ export default function CustomerAdminPage() {
     if (!searchPending) return;
     const timeout = setTimeout(
       () => setQuery({ page: 1, keyword: nextKeyword }),
-      300
+      300,
     );
     return () => clearTimeout(timeout);
   }, [nextKeyword, searchPending]);
@@ -283,8 +282,9 @@ export default function CustomerAdminPage() {
 
   return (
     <>
-      <PageBanner title="Pelanggan" icon={Users} />
+      <PageBanner title="Pelanggan" />
       <TableDetailLayout
+        mobileCards
         caption="Daftar pelanggan"
         columns={columns}
         rows={rows}

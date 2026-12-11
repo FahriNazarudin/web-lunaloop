@@ -16,16 +16,16 @@ import { orderDate, OrderItems, OrderStatus } from "./order-summary";
 
 function OrderListEntry({ order, onView }) {
   return (
-    <Card className="overflow-hidden rounded-2xl bg-paper pt-0">
-      <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-5 gap-y-2 border-b border-outline bg-surface py-4">
+    <Card className="overflow-hidden rounded-panel bg-paper pt-0 shadow-none">
+      <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-5 gap-y-2 border-b border-outline bg-paper px-4 py-4 tablet:px-6">
         <CardTitle>
           <time dateTime={order.createdAt}>
             {orderDate.format(new Date(order.createdAt))}
           </time>
         </CardTitle>
-        <OrderStatus order={order} compact />
+        <OrderStatus order={order} compact highlighted />
       </CardHeader>
-      <CardContent className="grid gap-3 pt-1">
+      <CardContent className="grid gap-3 px-4 pb-4 pt-1 tablet:px-6">
         <OrderItems items={order.items ?? []} />
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t border-outline pt-4">
           <dl>
@@ -35,7 +35,7 @@ function OrderListEntry({ order, onView }) {
           <Button
             type="button"
             variant="outline"
-            className="min-h-11"
+            className="min-h-11 rounded-full border-primary text-primary"
             aria-haspopup="dialog"
             onClick={onView}
           >
@@ -63,11 +63,12 @@ function OrderList() {
   }, [dispatch, key, page, userId]);
 
   return (
-    <div className="shop-theme mx-auto w-full max-w-5xl px-4 py-7 sm:px-6 lg:py-12">
-      <header className="mb-6 rounded-3xl bg-tinted-surface px-6 py-7 sm:px-8">
-        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
-          Pesanan saya
-        </h1>
+    <div className="shop-container shop-page">
+      <header className="mb-4 tablet:mb-8">
+        <h1 className="shop-heading">Pesanan saya</h1>
+        <p className="mt-1 hidden text-sm text-muted tablet:block">
+          Lihat riwayat pembelian dan status pesananmu.
+        </p>
       </header>
       <TableDetailLayout
         caption="Daftar pesanan"

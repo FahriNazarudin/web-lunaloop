@@ -1,4 +1,4 @@
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, Search, ShoppingCart, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation } from "react-router";
@@ -28,7 +28,7 @@ function QuantityControl({ item, saving, maxQuantity, onAdjust }) {
 
   return (
     <div
-      className="inline-flex max-w-full items-center rounded-md border border-outline text-center text-sm tabular-nums"
+      className="inline-flex max-w-full items-center rounded-full border border-outline text-center text-sm tabular-nums"
       role="group"
       aria-label={`Jumlah ${label}`}
     >
@@ -71,68 +71,61 @@ function CartItemCard({
   onRemove,
 }) {
   return (
-    <Card
-      data-selected={selected}
-      className="pt-0 data-[selected=true]:border-primary"
-    >
-      <CardHeader className="grid grid-cols-[2.75rem_3.5rem_minmax(0,1fr)] items-center gap-2 p-4 sm:grid-cols-[2.75rem_4rem_minmax(0,1fr)] sm:gap-3 sm:px-5">
-        <label className="grid size-11 cursor-pointer place-items-center">
-          <input
-            type="checkbox"
-            className="size-5 cursor-pointer accent-primary disabled:cursor-not-allowed"
-            checked={selected}
-            disabled={busy}
-            onChange={(event) => onSelect(event.target.checked)}
-          />
-          <span className="sr-only">
-            Pilih {item.name} variasi {item.categoryName} untuk dibayar
-          </span>
-        </label>
-        <img
-          className="aspect-square w-full rounded-md bg-photo-surface object-contain"
-          src={item.imageUri}
-          alt=""
-          width="64"
-          height="64"
+    <article className="grid grid-cols-[1.375rem_4rem_minmax(0,1fr)_2.75rem] items-start gap-2 rounded-panel border border-outline p-4 tablet:grid-cols-[1.375rem_5rem_minmax(0,1fr)_auto_2.75rem] tablet:items-center tablet:gap-4">
+      <label className="grid cursor-pointer place-items-center pt-1 tablet:pt-0">
+        <input
+          type="checkbox"
+          className="size-5 cursor-pointer accent-primary"
+          checked={selected}
+          disabled={busy}
+          onChange={(event) => onSelect(event.target.checked)}
         />
-        <div className="min-w-0 break-anywhere">
-          <CardTitle>
-            <Link
-              className="hover:underline"
-              to={productDetailPath(item.productId)}
-            >
-              {item.name}
-            </Link>
-          </CardTitle>
-          <p className="mt-1 text-sm text-muted">
-            {item.categoryName} · {formatPrice(item.price)} per unit
-          </p>
-        </div>
-      </CardHeader>
-      <CardContent className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pb-4 sm:px-5">
+        <span className="sr-only">
+          Pilih {item.name} variasi {item.categoryName} untuk dibayar
+        </span>
+      </label>
+      <div className="aspect-[4/5] overflow-hidden rounded-xl bg-photo-surface">
+        {item.imageUri && (
+          <img className="size-full object-cover" src={item.imageUri} alt="" />
+        )}
+      </div>
+      <div className="min-w-0 break-anywhere">
+        <h2 className="font-semibold">
+          <Link
+            className="hover:underline"
+            to={productDetailPath(item.productId)}
+          >
+            {item.name}
+          </Link>
+        </h2>
+        <p className="mt-1 text-xs text-muted">
+          {item.categoryName} · {formatPrice(item.price)}
+        </p>
+        <p className="mt-1 text-sm font-semibold text-primary">
+          <span className="hidden tablet:inline">Subtotal: </span>
+          {formatPrice(subtotal(item))}
+        </p>
+      </div>
+      <div className="col-span-4 row-start-2 justify-self-end tablet:col-span-1 tablet:row-start-1 tablet:col-start-4">
         <QuantityControl
           item={item}
           saving={busy}
           maxQuantity={maxQuantity}
           onAdjust={onAdjust}
         />
-        <div className="flex flex-wrap items-center gap-x-3">
-          <strong className="break-anywhere tabular-nums">
-            {formatPrice(subtotal(item))}
-          </strong>
-          <Button
-            type="button"
-            variant="link"
-            className="min-h-11 px-2"
-            aria-label={`Hapus ${item.name} variasi ${item.categoryName}`}
-            disabled={busy}
-            onClick={onRemove}
-          >
-            Hapus
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="col-start-4 row-start-1 size-11 text-error-text tablet:col-start-5"
+        aria-label={`Hapus ${item.name} variasi ${item.categoryName}`}
+        disabled={busy}
+        onClick={onRemove}
+      >
+        <Trash2 size={17} aria-hidden="true" />
+      </Button>
+    </article>
   );
 }
 
@@ -199,31 +192,42 @@ export default function CartContent() {
   }
 
   return (
-    <section
-      className="px-6 pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16"
-      aria-busy={busy}
-    >
+    <section className="shop-container shop-page" aria-busy={busy}>
+      <header className="mb-6 tablet:mb-8">
+        <h1 className="shop-heading">Keranjang</h1>
+        <p className="mt-1 hidden text-sm text-muted tablet:block">
+          Pilih cover raket yang ingin kamu beli sebelum pembayaran
+        </p>
+      </header>
       {error && <Status tone="error">{error}</Status>}
 
       <div
         className={
           hasItems
-            ? "grid items-start gap-6 tablet:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8"
+            ? "grid items-start gap-6 tablet:grid-cols-[minmax(0,2.07fr)_minmax(0,1fr)] tablet:gap-8"
             : "grid"
         }
       >
         <div className="min-w-0">
+          {hasItems && (
+            <div className="catalog-search mb-4">
+              <Search
+                className="pointer-events-none absolute left-4 top-3.5 text-muted"
+                size={20}
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                aria-label="Cari produk di keranjang"
+                placeholder="Cari produk di keranjang..."
+                className="h-12 w-full rounded-full border border-outline bg-white pl-11 pr-4 text-sm placeholder:text-muted"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </div>
+          )}
           <TableDetailLayout
             caption="Produk di keranjang"
-            propsLeft={
-              hasItems && <h2 className="text-xl font-semibold">Produk</h2>
-            }
-            searchProps={{
-              value: search,
-              onChange: setSearch,
-              label: "Cari produk di keranjang",
-              disabled: !hasItems,
-            }}
             rows={visibleItems}
             view="card"
             showViewToggle={false}
@@ -248,8 +252,12 @@ export default function CartContent() {
             error={loadError}
             onRetry={() => dispatch(getCart())}
             emptyContent={
-              <Card className="pt-0 text-center">
+              <Card className="grid min-h-[21rem] content-center pt-0 text-center shadow-none">
                 <CardHeader>
+                  <ShoppingCart
+                    className="mx-auto mb-2 size-9 text-primary"
+                    aria-hidden="true"
+                  />
                   <CardTitle>
                     {hasItems
                       ? "Produk tidak ditemukan di keranjang."
@@ -267,9 +275,18 @@ export default function CartContent() {
                       Hapus pencarian
                     </Button>
                   ) : (
-                    <Button asChild variant="outline" className="min-h-11">
-                      <Link to={routes.product.index}>Lihat koleksi</Link>
-                    </Button>
+                    <div className="mx-auto grid max-w-xs gap-2 tablet:flex tablet:max-w-none tablet:justify-center">
+                      <Button asChild className="min-h-12 rounded-full">
+                        <Link to={routes.product.index}>Jelajahi koleksi</Link>
+                      </Button>
+                      <Button
+                        asChild
+                        variant="outline"
+                        className="min-h-12 rounded-full border-primary text-primary"
+                      >
+                        <Link to={routes.home}>Kembali ke beranda</Link>
+                      </Button>
+                    </div>
                   )}
                 </CardContent>
               </Card>
@@ -278,9 +295,9 @@ export default function CartContent() {
         </div>
 
         {hasItems && (
-          <Card className="pt-0">
+          <Card className="bg-tinted-surface pt-0 shadow-none tablet:bg-paper">
             <CardHeader>
-              <CardTitle>Ringkasan pesanan</CardTitle>
+              <CardTitle>Ringkasan belanja</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4">
               <div aria-live="polite" className="grid gap-1">
@@ -291,12 +308,12 @@ export default function CartContent() {
                 </p>
                 <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 break-anywhere text-lg font-bold">
                   <span>Total pembayaran</span>
-                  <span>{formatPrice(total)}</span>
+                  <span className="text-primary">{formatPrice(total)}</span>
                 </div>
               </div>
               <Separator className="bg-outline" />
               <div className="grid gap-2">
-                <h3 className="font-medium">Pengiriman</h3>
+                <h3 className="font-medium">Alamat pengiriman</h3>
                 {phone && address ? (
                   <div className="break-words text-sm">
                     <p>
@@ -322,11 +339,11 @@ export default function CartContent() {
               {checkoutError && <Status tone="error">{checkoutError}</Status>}
               <Button
                 type="button"
-                className="min-h-11 w-full"
+                className="min-h-12 w-full rounded-full"
                 disabled={!canCheckout}
                 onClick={checkout}
               >
-                {checkingOut ? "Membuka Midtrans…" : "Bayar dengan Midtrans"}
+                {checkingOut ? "Loading" : "Bayar sekarang"}
               </Button>
             </CardContent>
           </Card>

@@ -185,7 +185,10 @@ const Sidebar = React.forwardRef(
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"
-            className="w-[--sidebar-width] max-w-[calc(100vw-2rem)] bg-sidebar p-0 text-sidebar-foreground"
+            className={cn(
+              "w-[--sidebar-width] max-w-[calc(100vw-2rem)] bg-sidebar p-0 text-sidebar-foreground",
+              className,
+            )}
             onOpenAutoFocus={() => {
               mobileOpener.current = document.activeElement;
             }}

@@ -1,46 +1,64 @@
-import { Instagram } from "lucide-react";
+import { Button } from "../ui/button";
 
-function TikTok() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="19"
-      height="19"
-      aria-hidden="true"
-      fill="currentColor"
+const InstagramIcon = (props) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    {...props}
+  >
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
     >
-      <path d="M16.6 1c.35 2.9 1.9 4.65 4.9 4.85V9.4a9 9 0 0 1-4.9-1.5v7.8a7.05 7.05 0 1 1-6.1-7v3.65a3.48 3.48 0 1 0 2.5 3.35V1z" />
-    </svg>
-  );
-}
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8A4 4 0 0 1 16 11.37m1.5-4.87h.01" />
+    </g>
+  </svg>
+);
 
-export default function SocialLinks({ compact = false }) {
+const TiktokIcon = (props) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 640 640"
+    {...props}
+  >
+    <path
+      fill="currentColor"
+      d="M544.5 273.9c-44 .1-87-13.6-122.8-39.2v178.7c0 33.1-10.1 65.4-29 92.6s-45.6 48-76.6 59.6s-64.8 13.5-96.9 5.3s-60.9-25.9-82.7-50.8s-35.3-56-39-88.9s2.9-66.1 18.6-95.2s40-52.7 69.6-67.7s62.9-20.5 95.7-16v89.9c-15-4.7-31.1-4.6-46 .4s-27.9 14.6-37 27.3s-14 28.1-13.9 43.9s5.2 31 14.5 43.7s22.4 22.1 37.4 26.9s31.1 4.8 46-.1s28-14.4 37.2-27.1s14.2-28.1 14.2-43.8V64h88c-.1 7.4.6 14.9 1.9 22.2c3.1 16.3 9.4 31.9 18.7 45.7s21.3 25.6 35.2 34.6c19.9 13.1 43.2 20.1 67 20.1V274z"
+    />
+  </svg>
+);
+
+const socials = [
+  ["Instagram", "https://www.instagram.com/lunaloop_id/", InstagramIcon],
+  ["TikTok", "https://www.tiktok.com/@lunaloop_id", TiktokIcon],
+];
+
+export default function SocialLinks({ className = "" }) {
   return (
-    <div className={compact ? "flex gap-2" : "flex gap-2 md:flex-col"}>
-      {[
-        [
-          "Instagram",
-          "https://www.instagram.com/lunaloop_id/",
-          <Instagram size={19} aria-hidden="true" />,
-        ],
-        ["TikTok", "https://www.tiktok.com/@lunaloop_id", <TikTok />],
-      ].map(([label, href, icon]) => {
-        const style =
-          "inline-flex size-11 items-center justify-center border border-current/30 " +
-          (compact ? "rounded-xl" : "rounded-full");
-        return (
-          <a
-            className={style}
-            key={label}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${label} (buka di tab baru)`}
-          >
-            {icon}
+    <div className={`flex flex-wrap gap-2 ${className}`}>
+      {socials.map(([label, url, Icon]) => (
+        <Button
+          key={url}
+          asChild
+          variant="ghost"
+          size="icon"
+          className="size-11 rounded-full border border-outline"
+        >
+          <a href={url} aria-label={label}>
+            <Icon className="size-5" aria-hidden="true" />
           </a>
-        );
-      })}
+        </Button>
+      ))}
     </div>
   );
 }

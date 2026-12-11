@@ -3,7 +3,7 @@ import { statusClasses } from "../../components/common/status";
 import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
 import { Link } from "react-router";
-import { Package, Plus, RotateCcw } from "lucide-react";
+import { Plus, RotateCcw } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   deleteProduct,
@@ -141,8 +141,14 @@ export default function AdminProductsPage() {
   const [actionError, setActionError] = useState("");
   const keyword = search.trim();
   const searchPending = keyword !== filters.keyword;
-  const { page, keyword: debouncedKeyword } = filters;
-  const key = JSON.stringify([viewId, page, debouncedKeyword, revision]);
+  const { page, keyword: debouncedKeyword, active } = filters;
+  const key = JSON.stringify([
+    viewId,
+    page,
+    debouncedKeyword,
+    active,
+    revision,
+  ]);
   const loading = productList.key !== key || productList.isLoading;
   const { products = [], hasMore = false } = loading
     ? {}
@@ -163,11 +169,16 @@ export default function AdminProductsPage() {
       dispatch(
         getProduct({
           key,
-          filter: { page, page_size: pageSize, keyword: debouncedKeyword },
+          filter: {
+            page,
+            page_size: pageSize,
+            keyword: debouncedKeyword,
+            is_active: active,
+          },
         }),
       );
     }
-  }, [dispatch, key, role, page, debouncedKeyword]);
+  }, [dispatch, key, role, page, debouncedKeyword, active]);
 
   function refresh(page = filters.page) {
     setFilters((current) => ({ ...current, page }));
@@ -217,16 +228,40 @@ export default function AdminProductsPage() {
 
   return (
     <>
-      <PageBanner title="Produk" icon={Package}>
+      <PageBanner title="Daftar Produk">
         <Link
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-paper px-4 text-sm font-semibold text-neutral-900 hover:bg-neutral-100"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
           to={routes.admin.addProduct}
         >
           <Plus size={18} aria-hidden="true" />
           Tambah produk
         </Link>
       </PageBanner>
+      <div
+        className="mb-4 flex flex-wrap gap-2"
+        aria-label="Status produk"
+        role="group"
+      >
+        {[
+          [undefined, "Semua"],
+          [true, "Aktif"],
+          [false, "Nonaktif"],
+        ].map(([value, label]) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={active === value}
+            className="shop-quiet-pill aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary"
+            onClick={() =>
+              setFilters((current) => ({ ...current, page: 1, active: value }))
+            }
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <TableDetailLayout
+        mobileCards
         caption="Daftar produk"
         columns={columns}
         rows={products}
@@ -262,7 +297,7 @@ export default function AdminProductsPage() {
         <Modal
           key="view"
           title={action.product.name}
-          className="max-w-lg"
+          className="max-w-[47.5rem]"
           onDismiss={dismissAction}
         >
           <div className="grid gap-4">
@@ -313,7 +348,7 @@ export default function AdminProductsPage() {
         <Modal
           key="edit"
           title="Ubah produk"
-          className="max-w-4xl"
+          className="max-w-[47.5rem]"
           busy={busy}
           onDismiss={dismissAction}
         >

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowLeft, Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import toast from "react-hot-toast";
@@ -12,7 +12,6 @@ import { PageError } from "../not-found";
 import { Button } from "../../components/ui/button";
 import { Field, FieldLabel } from "../../components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Separator } from "../../components/ui/separator";
 import Status from "../../components/common/status";
 import { coverType } from "../../shared/product/cover-type";
 import ProductPhotoGallery from "../../shared/product/product-photo-gallery";
@@ -193,15 +192,36 @@ function AddToCartForm({
   return (
     <>
       <form
-        className="grid gap-6 lg:gap-8"
+        className="grid gap-6"
         onSubmit={submit}
         onChange={() => setResult(null)}
         noValidate={!accountId}
         aria-busy={loading || isLoading || saving}
       >
+        <fieldset className="min-w-0" disabled={disabled}>
+          <legend className="mb-2 text-sm font-medium">Pilih variasi</legend>
+          <div className="flex flex-wrap gap-2">
+            {categories.map(({ id, name }) => (
+              <label key={id} className="relative">
+                <input
+                  className="peer sr-only"
+                  type="radio"
+                  name="category"
+                  value={id}
+                  checked={categoryId === id}
+                  onChange={() => setCategoryId(id)}
+                  required
+                />
+                <span className="inline-flex min-h-11 cursor-pointer items-center text-primary rounded-3xl border border-outline px-4 text-sm font-semibold peer-checked:border-primary peer-checked:bg-tinted-surface peer-checked:text-primary  peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-default peer-disabled:opacity-60">
+                  {name}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <Field>
           <FieldLabel htmlFor={`${fieldId}-quantity`}>Jumlah</FieldLabel>
-          <div className="flex items-center gap-1">
+          <div className="flex min-h-[54px] w-fit items-center rounded-full border border-outline px-1">
             <Button
               type="button"
               size="icon"
@@ -214,7 +234,7 @@ function AddToCartForm({
             </Button>
             <Input
               id={`${fieldId}-quantity`}
-              className="h-11 w-20 appearance-none border-0 bg-paper px-1 text-center text-lg font-semibold tabular-nums shadow-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="h-11 w-16 appearance-none border-0 bg-paper px-1 text-center text-sm font-semibold tabular-nums shadow-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               name="quantity"
               type="number"
               min="1"
@@ -237,28 +257,7 @@ function AddToCartForm({
             </Button>
           </div>
         </Field>
-        <fieldset className="min-w-0" disabled={disabled}>
-          <legend className="mb-2 text-sm font-medium">Variasi</legend>
-          <div className="flex flex-wrap gap-2">
-            {categories.map(({ id, name }) => (
-              <label key={id} className="relative">
-                <input
-                  className="peer sr-only"
-                  type="radio"
-                  name="category"
-                  value={id}
-                  checked={categoryId === id}
-                  onChange={() => setCategoryId(id)}
-                  required
-                />
-                <span className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-outline px-4 text-sm font-semibold peer-checked:border-primary peer-checked:bg-primary peer-checked:text-on-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-default peer-disabled:opacity-60">
-                  {name}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <div className="grid gap-2 mobile:grid-cols-2 sm:gap-3">
+        <div className="grid gap-2">
           <Button
             className="min-h-12 whitespace-normal rounded-full font-semibold"
             type="submit"
@@ -268,7 +267,7 @@ function AddToCartForm({
             {result === "buy" && saving ? "Memproses…" : "Beli sekarang"}
           </Button>
           <Button
-            className="min-h-12 whitespace-normal rounded-full border-primary font-semibold"
+            className="min-h-12 whitespace-normal rounded-full border-primary font-semibold text-primary"
             type="submit"
             variant="outline"
             value="add"
@@ -342,45 +341,44 @@ function ProductDetails({ product, categories }) {
   const type = coverType(product.name);
   return (
     <section
-      className="shop-theme mx-auto w-full max-w-screen-2xl px-4 pb-12 sm:px-6 lg:px-8"
+      className="shop-container shop-page !pt-4 tablet:!pt-8"
       aria-labelledby="product-title"
     >
       <nav
         aria-label="Jejak navigasi"
-        className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 break-anywhere text-sm text-muted"
+        className="mb-6 flex flex-wrap items-center gap-x-1 gap-y-1 break-anywhere text-sm text-muted"
       >
         <Link
           to={routes.product.index}
-          className="inline-flex min-h-11 items-center gap-2 font-medium text-ink hover:underline hover:underline-offset-4"
+          className="inline-flex min-h-6 items-center font-medium underline underline-offset-2"
         >
-          <ArrowLeft size={16} aria-hidden="true" />
           Koleksi
         </Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{product.name}</span>
       </nav>
-      <div className="grid items-start gap-6 tablet:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-[clamp(2rem,6vw,5rem)]">
+      <div className="grid items-start gap-6 tablet:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] tablet:gap-8">
         <ProductPhotoGallery product={product} photoRef={photoRef} />
-        <div className="flex min-w-0 flex-col gap-6 text-ink lg:gap-8">
-          <div className="grid gap-3 lg:gap-4">
-            {type ? (
-              <p className="w-fit rounded-full bg-subtle px-3 py-1 text-xs font-semibold text-ink">
-                {type}
+        <div className="grid min-w-0 gap-6 rounded-panel border border-outline p-4 tablet:p-8">
+          <div className="grid gap-1.5">
+            {type || selected ? (
+              <p className="text-xs font-medium text-primary">
+                {[type, selected?.name].filter(Boolean).join(" · ")}
               </p>
             ) : null}
-            <h1
-              id="product-title"
-              className="break-anywhere text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
-            >
+            <h1 id="product-title" className="shop-heading break-anywhere">
               {product.name}
             </h1>
             <p
-              className="break-anywhere text-3xl font-bold tabular-nums tracking-tight lg:mt-2 lg:text-4xl"
+              className="break-anywhere text-xl font-semibold tabular-nums text-primary"
               aria-live="polite"
             >
               {price}
             </p>
           </div>
+          <p className="break-anywhere whitespace-pre-wrap text-sm leading-relaxed text-muted">
+            {product.description}
+          </p>
           <AddToCartForm
             product={product}
             categories={categories}
@@ -388,13 +386,6 @@ function ProductDetails({ product, categories }) {
             setCategoryId={setCategoryId}
             photoRef={photoRef}
           />
-          <Separator />
-          <div className="grid gap-2">
-            <h2 className="font-semibold text-ink">Deskripsi produk</h2>
-            <p className="break-anywhere whitespace-pre-wrap leading-relaxed text-muted">
-              {product.description}
-            </p>
-          </div>
         </div>
       </div>
     </section>

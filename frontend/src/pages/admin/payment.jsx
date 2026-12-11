@@ -1,6 +1,6 @@
-import { ReceiptText } from "lucide-react";
 import PageBanner from "../../components/common/page-banner";
 import { useEffect, useId, useState } from "react";
+import { useIsMobile } from "../../hooks/use-mobile";
 import { useDispatch, useSelector } from "react-redux";
 import Modal from "../../components/common/modal";
 import { statusClasses } from "../../components/common/status";
@@ -94,7 +94,8 @@ function AdminOrderCard({ order, ...shippingProps }) {
 export default function PaymentAdminPage() {
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
-  const [view, setView] = useState("card");
+  const [view, setView] = useState(null);
+  const mobile = useIsMobile();
   const [search, setSearch] = useState("");
   const [keyword, setKeyword] = useState("");
   const [selectedId, setSelectedId] = useState(null);
@@ -159,7 +160,7 @@ export default function PaymentAdminPage() {
   return (
     <>
       {!selected && shippingAlert}
-      <PageBanner title="Pesanan" icon={ReceiptText} />
+      <PageBanner title="Pesanan & Pembayaran" />
       <TableDetailLayout
         caption="Daftar pesanan"
         searchProps={{
@@ -171,7 +172,7 @@ export default function PaymentAdminPage() {
         columns={orderColumns}
         rows={data?.orders}
         showViewToggle
-        view={view}
+        view={view ?? (mobile ? "card" : "table")}
         onViewChange={setView}
         renderCard={(order) => (
           <AdminOrderCard order={order} {...shippingProps} />

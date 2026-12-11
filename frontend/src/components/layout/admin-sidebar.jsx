@@ -1,17 +1,18 @@
 import { ClipboardCheck, ClipboardList, House, UsersRound } from "lucide-react";
-import { matchPath, NavLink, useLocation } from "react-router";
+import { Link, matchPath, NavLink, useLocation } from "react-router";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import AdminAccount from "./admin-account";
 import { routes } from "../../utils/routes";
 
 const links = [
@@ -30,15 +31,27 @@ export default function AdminSidebar() {
   }
 
   return (
-    <Sidebar collapsible="icon" className="border-sidebar-border">
-      <SidebarHeader className="h-16 shrink-0 flex-row items-center justify-between px-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
-        <p className="text-xs font-semibold uppercase tracking-widest text-muted group-data-[collapsible=icon]:hidden">
-          Menu Utama
-        </p>
-        <SidebarTrigger className="hidden size-11 shrink-0 md:inline-flex" />
+    <Sidebar
+      collapsible="offcanvas"
+      className="admin-sidebar border-r border-outline"
+    >
+      <SidebarHeader className="px-6 pt-6 pb-0">
+        <Link
+          to={routes.admin.index}
+          className="flex items-center gap-4"
+          onClick={closeMobileSidebar}
+        >
+          <img
+            src="/images/wordmark-small.svg"
+            alt="LunaLoop"
+            width={143}
+            height={20}
+          />
+          <span className="text-xs font-semibold">Admin</span>
+        </Link>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup className="px-2 pt-3">
+        <SidebarGroup className="px-6 pt-6">
           <SidebarGroupContent>
             <nav aria-label="Navigasi admin">
               <SidebarMenu>
@@ -51,7 +64,7 @@ export default function AdminSidebar() {
                       asChild
                       isActive={Boolean(matchPath({ path: to, end }, pathname))}
                       tooltip={label}
-                      className="h-11 gap-3 rounded-xl px-3 group-data-[collapsible=icon]:!size-11 group-data-[collapsible=icon]:justify-center [&>svg]:size-5"
+                      className="h-11 gap-2 rounded-xl px-4 font-semibold data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground [&>svg]:size-4"
                     >
                       <NavLink
                         to={to}
@@ -72,6 +85,9 @@ export default function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="mx-6 border-t border-outline px-0 py-4">
+        <AdminAccount />
+      </SidebarFooter>
     </Sidebar>
   );
 }

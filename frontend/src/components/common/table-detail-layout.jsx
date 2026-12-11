@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { useIsMobile } from "../../hooks/use-mobile";
 import {
   EllipsisVertical,
   Eye,
@@ -46,22 +47,16 @@ function TableDetailSearch({
   disabled,
 }) {
   return (
-    <Field
-      className={cn(
-        "grid col-span-4 group relative w-[250px] min-w-0 rounded-lg border",
-        !value && "max-w-[2.375rem] focus-within:max-w-none",
-      )}
-    >
-      {!value && (
-        <Search
-          className="pointer-events-none absolute inset-0 m-auto text-muted group-focus-within:invisible"
-          size={16}
-          aria-hidden="true"
-        />
-      )}
+    <Field className="catalog-search relative grid w-full max-w-md min-w-0">
+      <Search
+        className="pointer-events-none absolute left-4 top-4 text-muted"
+        size={16}
+        aria-hidden="true"
+      />
       <Input
         aria-label={label}
-        className="h-9 min-w-0 rounded-none border-0 border-transparent shadow-none transition-none focus:border-b-primary focus:outline-none focus-visible:ring-0 md:text-base"
+        placeholder={label}
+        className="catalog-search-input h-12 w-full rounded-full border-outline bg-white pl-10 text-sm shadow-none"
         type="search"
         maxLength={120}
         value={value}
@@ -120,7 +115,8 @@ function RowActions({ row, label, actions }) {
   );
 }
 
-function TableDetailPagination({
+export function TableDetailPagination({
+  className,
   label,
   page,
   hasMore,
@@ -142,7 +138,9 @@ function TableDetailPagination({
 
   return (
     <Pagination
-      className="border-t border-outline px-4 py-2 sm:justify-end"
+      className={
+        className ?? "border-t border-outline px-4 py-2 sm:justify-end"
+      }
       aria-label={`Halaman ${label}`}
     >
       <PaginationContent>
@@ -213,11 +211,14 @@ export default function TableDetailLayout({
   renderCard,
   showViewToggle = true,
   cardGridClassName,
+  mobileCards = false,
   handleView,
   handleEdit,
   handleDelete,
   deleteAction,
 }) {
+  const mobile = useIsMobile();
+  const showMobileCards = mobileCards && mobile;
   const rightContent =
     propsRight === undefined && searchProps ? (
       <TableDetailSearch {...searchProps} />
@@ -225,7 +226,7 @@ export default function TableDetailLayout({
       propsRight
     );
   const hasActions = Boolean(handleView || handleEdit || handleDelete);
-  const showCards = view === "card" && Boolean(renderCard);
+  const showCards = showMobileCards || (view === "card" && Boolean(renderCard));
   const canToggleView = Boolean(showViewToggle && renderCard && onViewChange);
   const showStandaloneContent =
     !loading && !error && (rows.length ? showCards : Boolean(emptyContent));
@@ -238,6 +239,31 @@ export default function TableDetailLayout({
     ? columns.flatMap((column) => column.columns ?? [column])
     : columns;
 
+  function actionsFor(row) {
+    return [
+      handleView && {
+        key: "view",
+        label: "Lihat",
+        icon: Eye,
+        handler: handleView,
+      },
+      handleEdit && {
+        key: "edit",
+        label: "Ubah",
+        icon: Pencil,
+        handler: handleEdit,
+      },
+      handleDelete && {
+        label: "Hapus",
+        icon: Trash2,
+        destructive: true,
+        ...deleteAction?.(row),
+        key: "delete",
+        handler: handleDelete,
+      },
+    ].filter(Boolean);
+  }
+
   return (
     <section>
       {(propsLeft || rightContent || canToggleView) && (
@@ -248,7 +274,7 @@ export default function TableDetailLayout({
             </div>
           )}
           {(rightContent || canToggleView) && (
-            <div className="ms-auto flex min-w-0 max-w-full items-center justify-end gap-2">
+            <div className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-2">
               {canToggleView && (
                 <div
                   role="group"
@@ -329,7 +355,33 @@ export default function TableDetailLayout({
           >
             {rows.map((row) => (
               <li key={row[rowKey]} className="min-w-0">
-                {renderCard(row)}
+                {showMobileCards ? (
+                  <Card className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-panel p-4 shadow-none">
+                    <dl className="grid min-w-0 gap-2 break-anywhere text-sm">
+                      {bodyColumns.map(({ key, header, render, rowHeader }) => (
+                        <div key={key}>
+                          <dt className="sr-only">{header}</dt>
+                          <dd
+                            className={
+                              rowHeader ? "font-semibold" : "text-muted"
+                            }
+                          >
+                            {render ? render(row) : row[key]}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                    {hasActions && (
+                      <RowActions
+                        row={row}
+                        label={row.name ?? row[rowKey]}
+                        actions={actionsFor(row)}
+                      />
+                    )}
+                  </Card>
+                ) : (
+                  renderCard(row)
+                )}
               </li>
             ))}
           </ul>
@@ -419,28 +471,7 @@ export default function TableDetailLayout({
                       <RowActions
                         row={row}
                         label={row.name ?? row[rowKey]}
-                        actions={[
-                          handleView && {
-                            key: "view",
-                            label: "Lihat",
-                            icon: Eye,
-                            handler: handleView,
-                          },
-                          handleEdit && {
-                            key: "edit",
-                            label: "Ubah",
-                            icon: Pencil,
-                            handler: handleEdit,
-                          },
-                          handleDelete && {
-                            label: "Hapus",
-                            icon: Trash2,
-                            destructive: true,
-                            ...deleteAction?.(row),
-                            key: "delete",
-                            handler: handleDelete,
-                          },
-                        ].filter(Boolean)}
+                        actions={actionsFor(row)}
                       />
                     </TableCell>
                   )}

@@ -1,13 +1,11 @@
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
-import api from "../api-backend/axios-instance";
 import SocialLinks from "../components/layout/social-links";
+import api from "../api-backend/axios-instance";
 import { Field, FieldGroup, FieldLabel } from "../components/ui/field";
-import { TextInput } from "../components/ui/text-input";
+import { TextInput } from "../components/ui/form-text-input";
 import { Textarea } from "../components/ui/text-area";
 
-const line =
-  "rounded-none border-0 border-b border-control-line bg-transparent px-0 shadow-none";
+const fieldStyle = "min-h-12 rounded-xl border-outline bg-white shadow-none";
 export default function Contact() {
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -29,21 +27,23 @@ export default function Contact() {
     }
   }
   return (
-    <section className="mx-auto max-w-[84rem] px-[var(--gutter)] py-12 lg:py-20">
-      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-        <div>
-          <p className="mb-6 text-lg">Contact Us</p>
-          <h1 className="max-w-5xl text-5xl font-semibold leading-[1.04] tracking-tight lg:text-7xl">
-            Ada yang ingin kamu tanyakan?
-            <br />
-            Kami siap membantu.
-          </h1>
-        </div>
-        <SocialLinks />
+    <section className="shop-container shop-page grid items-start gap-6 tablet:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] tablet:gap-8">
+      <div>
+        <p className="text-sm font-semibold text-primary">Hubungi Kami</p>
+        <h1 className="mt-1 max-w-lg text-3xl font-semibold leading-tight tracking-tight tablet:mt-4 tablet:text-5xl">
+          Ada yang ingin kamu tanyakan? Kami siap membantu.
+        </h1>
+        <p className="mt-2 text-sm text-muted tablet:mt-4">
+          Balasan setiap hari kerja pukul 09.00–18.00 WIB.
+        </p>
+        <SocialLinks className="mt-6" />
       </div>
-      <form onSubmit={submit} className="mt-12 md:mt-20">
+      <form
+        onSubmit={submit}
+        className="rounded-panel border border-outline p-4 tablet:p-8"
+      >
         <fieldset disabled={sending}>
-          <FieldGroup className="gap-8 md:grid-cols-3">
+          <FieldGroup className="gap-4 md:grid-cols-2">
             {[
               ["name", "Nama kamu", "text", "name", 100],
               ["email", "Alamat email", "email", "email", 254],
@@ -57,32 +57,33 @@ export default function Contact() {
                 autoComplete={autoComplete}
                 maxLength={maxLength}
                 required={name !== "phone"}
-                className={line}
+                className={fieldStyle}
               />
             ))}
-            <Field className="md:col-span-3">
+            <Field className="md:col-span-2">
               <FieldLabel htmlFor="message">Pesan</FieldLabel>
               <Textarea
                 id="message"
                 name="message"
                 required
                 maxLength={3000}
-                rows={3}
-                className={line}
+                rows={4}
+                className={fieldStyle}
               />
             </Field>
           </FieldGroup>
           <button
             disabled={sending}
-            className="mt-8 inline-flex min-h-14 items-center gap-3 rounded-full bg-[#a64050] px-7 font-semibold text-white hover:bg-[#883343] disabled:opacity-60"
+            className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-7 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60 tablet:w-auto"
           >
-            {sending ? "Mengirim…" : "Leave us a Message"}{" "}
-            <ArrowRight size={18} />
+            {sending ? "Mengirim…" : "Kirim pesan"}
           </button>
         </fieldset>
-        <p role="status" className="mt-3 text-sm">
-          {feedback}
-        </p>
+        {feedback && (
+          <p role="status" className="mt-3 text-sm">
+            {feedback}
+          </p>
+        )}
       </form>
     </section>
   );

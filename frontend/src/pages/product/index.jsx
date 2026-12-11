@@ -2,37 +2,13 @@ import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getProduct } from "../../store/product/actions";
 import { PageError } from "../not-found";
-import { Link, useSearchParams } from "react-router";
-import { EmptyCatalog, ProductCard } from "../../shared/product/product-grid";
-import { productDetailPath } from "../../utils/routes";
-import { formatProductPrice } from "../../utils/format-idr";
-import TableDetailLayout from "../../components/common/table-detail-layout";
-
-const columns = [
-  {
-    key: "name",
-    header: "Nama produk",
-    rowHeader: true,
-    cellClassName: "break-anywhere",
-    render: (product) => (
-      <Link
-        className="underline underline-offset-4"
-        to={productDetailPath(product.id)}
-      >
-        {product.name}
-      </Link>
-    ),
-  },
-  {
-    key: "price",
-    header: "Harga",
-    cellClassName: "whitespace-nowrap",
-    render: (product) => formatProductPrice(product),
-  },
-];
+import { useSearchParams } from "react-router";
+import { Search } from "lucide-react";
+import { EmptyCatalog, ProductGrid } from "../../shared/product/product-grid";
+import { TableDetailPagination } from "../../components/common/table-detail-layout";
+import Status from "../../components/common/status";
 
 export default function ProductListPage() {
-  const [view, setView] = useState("card");
   const dispatch = useDispatch();
   const viewId = useId();
   const { productList } = useSelector((state) => state.product);
@@ -79,33 +55,54 @@ export default function ProductListPage() {
   }
 
   return (
-    <div className="px-6  pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
-      <TableDetailLayout
-        caption="Koleksi produk"
-        columns={columns}
-        rows={products}
-        // propsLeft={
-        //   <div className="min-w-0">
-        //     <h1 className="break-anywhere text-4xl tablet:text-5xl lg:text-6xl">
-        //       Koleksi produk
-        //     </h1>
-        //   </div>
-        // }
-        searchProps={{ value: search, onChange: setSearch }}
-        showViewToggle
-        view={view}
-        // onViewChange={setView}
-        renderCard={(product) => <ProductCard product={product} />}
-        cardGridClassName="grid-cols-1 gap-5 compact:grid-cols-2 tablet:grid-cols-3 lg:grid-cols-4"
-        loading={loading}
-        loadingText="Memuat produk…"
-        emptyContent={<EmptyCatalog searching={Boolean(query)} />}
-        pagination={
-          !loading && (page > 1 || hasMore)
-            ? { page, hasMore, disabled: searchPending, onPageChange: goToPage }
-            : undefined
-        }
-      />
+    <div className="shop-container shop-page">
+      <h1 className="shop-heading">Koleksi</h1>
+      <p className="mt-1 text-sm text-muted">
+        <span className="tablet:hidden">
+          Cover raket padel &amp; tenis bermotif ekspresif.
+        </span>
+        <span className="hidden tablet:inline">
+          Temukan motif cover raket padel dan tenis yang sesuai gayamu.
+        </span>
+      </p>
+      <div className="mb-6 mt-6 tablet:mb-8 tablet:mt-8">
+        <label className="mb-1 block text-sm font-semibold" htmlFor={viewId}>
+          Cari produk
+        </label>
+        <div className="catalog-search">
+          <Search
+            className="pointer-events-none absolute left-4 top-3.5 text-muted"
+            size={20}
+            aria-hidden="true"
+          />
+          <input
+            id={viewId}
+            type="search"
+            value={search}
+            maxLength={120}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Cari motif cover..."
+            className="catalog-search-input h-12 w-full rounded-full border border-outline bg-white pl-11 pr-4 text-sm placeholder:text-muted"
+          />
+        </div>
+      </div>
+      {loading ? (
+        <Status>Memuat produk…</Status>
+      ) : products.length ? (
+        <ProductGrid products={products} />
+      ) : (
+        <EmptyCatalog searching={Boolean(query)} />
+      )}
+      {!loading && (page > 1 || hasMore) && (
+        <TableDetailPagination
+          label="koleksi"
+          page={page}
+          hasMore={hasMore}
+          disabled={searchPending}
+          onPageChange={goToPage}
+          className="catalog-pagination mt-10 tablet:mt-12"
+        />
+      )}
     </div>
   );
 }

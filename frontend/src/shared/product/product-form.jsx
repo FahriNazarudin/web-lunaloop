@@ -17,7 +17,7 @@ import { Textarea } from "../../components/ui/text-area";
 import { cn } from "../../lib/utils";
 import { addProduct, updateProduct } from "../../store/product/actions";
 import { productSchema } from "../../schemas/product-schema";
-import { productDetailPath } from "../../utils/routes";
+import { productDetailPath, routes } from "../../utils/routes";
 import ProductImagesField from "./product-images-field";
 import { productVariants } from "./variants";
 
@@ -53,7 +53,7 @@ function ProductField({
             className={cn(
               className,
               showCharacterCount &&
-                "resize-none rounded-none border-0 shadow-none focus-visible:ring-0"
+                "resize-none rounded-none border-0 shadow-none focus-visible:ring-0",
             )}
             aria-invalid={fieldState.invalid}
             aria-describedby={describedBy || undefined}
@@ -67,7 +67,7 @@ function ProductField({
               <div
                 className={cn(
                   "rounded-md border border-input shadow-sm focus-within:ring-1 focus-within:ring-ring",
-                  fieldState.invalid && "border-destructive"
+                  fieldState.invalid && "border-destructive",
                 )}
               >
                 {input}
@@ -108,9 +108,11 @@ export default function ProductForm({
         productVariants.map((name) => [
           name,
           String(
-            initialProduct?.variantPrices?.[name] ?? initialProduct?.price ?? ""
+            initialProduct?.variantPrices?.[name] ??
+              initialProduct?.price ??
+              "",
           ),
-        ])
+        ]),
       ),
       description: initialProduct?.description ?? "",
       images: initialProduct?.images ?? [],
@@ -119,7 +121,11 @@ export default function ProductForm({
   const submitText = editing ? "Simpan perubahan" : "Terbitkan produk";
   const pendingText = editing ? "Menyimpan…" : "Menerbitkan…";
   const submitButton = (
-    <Button type="submit" className="min-h-11 w-fit" disabled={pending}>
+    <Button
+      type="submit"
+      className="min-h-11 w-fit rounded-full"
+      disabled={pending}
+    >
       {pending ? pendingText : submitText}
     </Button>
   );
@@ -135,7 +141,7 @@ export default function ProductForm({
     body.set("variantPrices", JSON.stringify(values.variantPrices));
     const retained = new Set(values.images.map(({ id }) => id));
     const removed = initialProduct?.images?.filter(
-      ({ id }) => !retained.has(id)
+      ({ id }) => !retained.has(id),
     );
     if (removed?.length)
       body.set("removeImageIds", JSON.stringify(removed.map(({ id }) => id)));
@@ -162,25 +168,19 @@ export default function ProductForm({
           onPending?.(false);
           setSaveError(failure.message);
         },
-      })
+      }),
     );
   }
 
   return (
     <form
-      className="grid items-start gap-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+      className="grid items-start gap-5 rounded-panel border border-outline p-4 tablet:p-8"
       onSubmit={handleSubmit(submit)}
       noValidate
       aria-busy={pending}
     >
-      <fieldset
-        disabled={pending}
-        className="m-0 grid min-w-0 gap-4 rounded-2xl border border-outline bg-paper p-4 sm:p-6"
-      >
+      <fieldset disabled={pending} className="m-0 grid min-w-0 gap-5">
         <legend className="sr-only">Informasi produk</legend>
-        <h2 className="text-xl font-semibold tracking-tight">
-          Informasi produk
-        </h2>
         <ProductField
           control={control}
           name="name"
@@ -188,41 +188,45 @@ export default function ProductForm({
           className="h-11 md:text-base"
           required
           maxLength={120}
-          placeholder="Contoh: Cangkir Sora"
+          placeholder="Contoh: Sunset Coral Loop"
+        />
+        <ProductField
+          control={control}
+          name="description"
+          label="Deskripsi motif"
+          component={Textarea}
+          className="md:text-base"
+          required
+          maxLength={2000}
+          rows={3}
+          showCharacterCount={editing}
+          placeholder="Ceritakan detail produk ini."
         />
         <fieldset className="grid min-w-0 gap-2">
           <legend className="mb-2 text-sm font-medium">
             Harga per variasi (Rp)
           </legend>
-          <FieldGroup className="compact:grid-cols-3 gap-2">
+          <FieldGroup className="gap-3 sm:grid-cols-3">
             {productVariants.map((name) => (
-              <ProductField
+              <div
                 key={name}
-                control={control}
-                name={`variantPrices.${name}`}
-                label={name}
-                className="h-11 md:text-base"
-                required
-                type="number"
-                min="1"
-                max="2000000000"
-                step="1"
-              />
+                className="rounded-xl border border-outline bg-tinted-surface p-4"
+              >
+                <ProductField
+                  control={control}
+                  name={`variantPrices.${name}`}
+                  label={name}
+                  className="h-11 md:text-base"
+                  required
+                  type="number"
+                  min="1"
+                  max="2000000000"
+                  step="1"
+                />
+              </div>
             ))}
           </FieldGroup>
         </fieldset>
-        <ProductField
-          control={control}
-          name="description"
-          label="Deskripsi"
-          component={Textarea}
-          className="md:text-base"
-          required
-          maxLength={2000}
-          rows={editing ? 3 : 5}
-          showCharacterCount={editing}
-          placeholder="Ceritakan detail produk ini."
-        />
         {!editing && saveError ? (
           <p className={`${statusClasses("error")} !m-0`} role="alert">
             {saveError}
@@ -240,7 +244,7 @@ export default function ProductForm({
           </p>
         ) : null}
       </fieldset>
-      <div className="min-w-0 rounded-2xl border border-outline bg-paper p-4 sm:p-6">
+      <div className="min-w-0 border-t border-outline pt-4">
         <h2 className="mb-4 text-xl font-semibold tracking-tight">
           Foto produk
         </h2>
@@ -259,12 +263,15 @@ export default function ProductForm({
         />
       </div>
       {!editing && (
-        <div className="flex justify-end border-t border-outline pt-4 md:col-span-2">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-outline pt-4">
+          <Button asChild variant="outline" className="min-h-11 rounded-full">
+            <Link to={routes.admin.products}>Batal</Link>
+          </Button>
           {submitButton}
         </div>
       )}
       {editing ? (
-        <div className="grid gap-3 border-t border-outline pt-4 md:col-span-2">
+        <div className="grid gap-3 border-t border-outline pt-4">
           {saveError ? (
             <p className={`${statusClasses("error")} !m-0`} role="alert">
               {saveError}

@@ -26,120 +26,135 @@ export default function About() {
   const [active, setActive] = useState(0);
   const story = stories[active];
   return (
-    <article className="mx-auto max-w-[90rem] px-[var(--gutter)] py-6 lg:pb-20">
-      <section className="relative isolate overflow-hidden rounded-3xl bg-ink p-5 text-white md:p-10">
-        <img
-          src={story.image}
-          alt=""
-          className="absolute inset-0 -z-20 size-full object-cover"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 to-black/45" />
-        <p className="text-sm">About Us</p>
-        <h1 className="mt-3 max-w-2xl text-4xl font-semibold leading-none tracking-tight md:text-6xl">
-          Gaya kamu, bahkan setelah set terakhir.
-        </h1>
-        <p className="mt-5 max-w-md leading-relaxed">
-          Lunaloop membuat cover raket padel dan tenis untuk pemain yang ingin
-          menjaga raket kesayangan sambil membawa gaya sendiri ke lapangan.
-        </p>
-        <div className="mb-3 mt-12 flex justify-end gap-2">
-          {[
-            [ArrowLeft, -1, "Cerita sebelumnya"],
-            [ArrowRight, 1, "Cerita berikutnya"],
-          ].map(([Icon, step, label]) => (
-            <button
-              key={label}
-              type="button"
-              aria-label={label}
-              onClick={() =>
-                setActive((active + step + stories.length) % stories.length)
-              }
-              className="grid size-11 place-items-center rounded-full border border-white/60 hover:bg-white/20"
-            >
-              <Icon size={19} />
-            </button>
-          ))}
+    <article>
+      <section className="shop-container shop-page grid items-center gap-4 tablet:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] tablet:gap-8 tablet:!pb-0">
+        <div>
+          <p className="text-sm font-semibold text-primary">Tentang LunaLoop</p>
+          <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight tablet:text-5xl">
+            Gaya kamu,{" "}
+            <em className="hero-title-accent font-medium">
+              bahkan setelah set terakhir.
+            </em>
+          </h1>
+          <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted tablet:text-base">
+            Kami merancang cover raket padel dan tenis yang memadukan
+            perlindungan harian tangguh dengan motif penuh karakter.
+          </p>
         </div>
-        <div className="grid gap-3 md:grid-cols-[2fr_1fr_1fr]">
-          <div
-            aria-live="polite"
-            className="flex items-center gap-4 rounded-2xl border border-white/40 bg-black/30 p-4 backdrop-blur-md"
-          >
+        <img
+          src={court}
+          alt=""
+          className="aspect-[4/3] w-full rounded-panel border border-outline bg-photo-surface object-cover"
+        />
+      </section>
+      <section className="home-section border-y border-outline bg-tinted-surface">
+        <div className="shop-container">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 tablet:mb-8">
+            <h2 className="shop-heading">Cerita LunaLoop</h2>
+            <div className="flex gap-1">
+              {[
+                [ArrowLeft, -1, "Cerita sebelumnya"],
+                [ArrowRight, 1, "Cerita berikutnya"],
+              ].map(([Icon, step, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-label={label}
+                  onClick={() =>
+                    setActive(
+                      (index) =>
+                        (index + step + stories.length) % stories.length,
+                    )
+                  }
+                  className="shop-round grid place-items-center bg-paper"
+                >
+                  <Icon size={18} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid items-center gap-4 tablet:grid-cols-2 tablet:gap-8">
             <img
               src={story.image}
               alt=""
-              className="hidden h-28 w-1/3 rounded-xl object-cover sm:block"
+              className="aspect-[4/3] w-full rounded-panel border border-outline bg-photo-surface object-cover"
             />
             <div>
-              <h2 className="font-semibold">{story.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed">{story.copy}</p>
+              <div aria-live="polite">
+                <p className="text-xs font-medium text-primary">
+                  Cerita {active + 1} dari {stories.length}
+                </p>
+                <h3 className="mt-1 text-xl font-semibold">{story.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {story.copy}
+                </p>
+              </div>
+              <div className="mt-4 grid max-w-sm grid-cols-3 gap-2">
+                {stories.map(({ title, image }, index) => (
+                  <button
+                    key={title}
+                    type="button"
+                    aria-label={title}
+                    aria-pressed={active === index}
+                    onClick={() => setActive(index)}
+                    className="rounded-xl border border-outline p-1 aria-pressed:border-primary"
+                  >
+                    <img
+                      className="aspect-square w-full rounded-lg object-cover"
+                      src={image}
+                      alt=""
+                      loading="lazy"
+                    />
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-          {[1, 2].map((step) => {
-            const index = (active + step) % stories.length;
-            return (
-              <button
-                type="button"
-                key={step}
-                aria-label={stories[index].title}
-                onClick={() => setActive(index)}
-                className="hidden rounded-2xl border border-white/40 bg-white/10 p-3 backdrop-blur-md md:block"
-              >
-                <img
-                  className="h-28 w-full rounded-xl object-cover"
-                  src={stories[index].image}
-                  alt=""
-                />
-              </button>
-            );
-          })}
         </div>
       </section>
-      <section className="my-12 grid items-start gap-8 lg:my-20 lg:grid-cols-2 lg:gap-16">
-        <div>
-          <h2 className="mb-5 max-w-sm text-3xl font-medium tracking-tight md:text-4xl">
-            Satu raket, banyak cara merawatnya.
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[
-              [
-                "Thermal",
-                "Cover padel dengan lapisan termal untuk kamu yang menginginkan insulasi tambahan.",
-              ],
-              [
-                "Non-thermal",
-                "Pilihan cover padel tanpa lapisan termal untuk rutinitas main sehari-hari.",
-              ],
-              [
-                "Sehabis main",
-                "Selesai set terakhir, masukkan raket ke cover agar permukaannya terlindung dari gesekan di dalam tas.",
-              ],
-              [
-                "Gaya sendiri",
-                "Pilih corak yang paling kamu suka. Kami ingin kamu melangkah ke lapangan dengan percaya diri.",
-              ],
-            ].map(([title, copy], i) => (
-              <div
-                key={title}
-                className={
-                  "rounded-2xl p-5 " +
-                  (i === 1 ? "bg-[#73415a] text-white" : "bg-subtle")
-                }
-              >
-                <h3 className="mb-3 text-xl font-medium">{title}</h3>
-                <p className="text-sm leading-relaxed">{copy}</p>
-              </div>
-            ))}
-          </div>
+      <section className="shop-container shop-page">
+        <h2 className="shop-heading">
+          <span className="tablet:hidden">Thermal vs Non-Thermal</span>
+          <span className="hidden tablet:inline">
+            Pilih lapisan &amp; rawat dengan mudah
+          </span>
+        </h2>
+        <p className="mt-2 hidden max-w-lg text-sm text-muted tablet:block">
+          Setiap motif hadir dalam dua pilihan konstruksi bagian dalam,
+          disesuaikan dengan ritme bermain dan perjalananmu.
+        </p>
+        <div className="mt-4 grid gap-4 tablet:mt-8 tablet:grid-cols-2 tablet:gap-6">
+          {[
+            [
+              "Thermal",
+              "Lapisan insulasi foil untuk menjaga kestabilan suhu frame dan senar saat di lapangan terbuka.",
+            ],
+            [
+              "Non-Thermal",
+              "Ringan dan fleksibel dengan lapisan lembut anti-gores untuk mobilitas harian.",
+            ],
+          ].map(([title, copy]) => (
+            <article
+              key={title}
+              className="rounded-panel border border-outline p-4 tablet:p-8"
+            >
+              <img
+                className="aspect-[8/5] w-full rounded-xl bg-photo-surface object-cover"
+                src={cover}
+                alt=""
+                loading="lazy"
+              />
+              <h3 className="mt-4 text-lg font-semibold">Varian {title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{copy}</p>
+            </article>
+          ))}
         </div>
-        <figure>
-          <img
-            className="aspect-[4/3] w-full rounded-2xl bg-[#eaeaea] object-contain"
-            src={cover}
-            alt="Cover Lunaloop bermotif kotak-kotak dengan aksen bunga dan tali merah muda"
-            loading="lazy"
-          />
-        </figure>
+        <div className="mt-4 rounded-panel border border-outline bg-tinted-surface p-4 tablet:mt-8 tablet:p-6">
+          <h3 className="font-semibold">Cara merawat cover</h3>
+          <p className="mt-1 text-sm text-muted">
+            Bersihkan dengan kain lembap dan keringkan sebelum menyimpan raket.
+          </p>
+        </div>
       </section>
     </article>
   );

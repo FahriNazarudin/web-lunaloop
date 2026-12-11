@@ -2,17 +2,45 @@ import { Check, ChevronDown } from "lucide-react";
 import { useId } from "react";
 
 const languages = [
-  { code: "id", label: "Indonesia" },
-  { code: "en", label: "English" },
+  { code: "id", label: "Indonesia", shortLabel: "ID" },
+  { code: "en", label: "English", shortLabel: "ENG" },
 ];
 
-export default function LanguageButton({ language, label, onSelect }) {
+export default function LanguageButton({
+  language,
+  label,
+  onSelect,
+  inline = false,
+}) {
   const id = useId();
+  if (inline) {
+    return (
+      <div
+        className="inline-flex min-h-11 gap-0.5 rounded-full border border-outline p-0.5"
+        role="group"
+        aria-label={label}
+      >
+        {languages.map(({ code, label: name, shortLabel }) => (
+          <button
+            key={code}
+            type="button"
+            aria-label={name}
+            aria-pressed={language === code}
+            className="inline-flex w-12 items-center justify-center rounded-full text-xs font-medium text-muted aria-pressed:bg-primary aria-pressed:text-on-primary"
+            onClick={() => onSelect(code)}
+          >
+            {shortLabel}
+          </button>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <>
       <button
         type="button"
-        className="store-nav-control gap-1.5 tablet:gap-2.5"
+        className="store-nav-control  tablet:gap-2.5"
         popoverTarget={id}
         aria-label={`${label} (${language.toUpperCase()})`}
       >
