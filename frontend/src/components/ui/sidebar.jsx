@@ -179,85 +179,95 @@ const Sidebar = React.forwardRef(
       );
     }
 
-    if (isMobile) {
-      return (
-        <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
-          <SheetContent
-            data-sidebar="sidebar"
-            data-mobile="true"
-            className={cn(
-              "w-[--sidebar-width] max-w-[calc(100vw-2rem)] bg-sidebar p-0 text-sidebar-foreground",
-              className,
-            )}
-            onOpenAutoFocus={() => {
-              mobileOpener.current = document.activeElement;
-            }}
-            onCloseAutoFocus={(event) => {
-              if (
-                mobileOpener.current instanceof HTMLElement &&
-                mobileOpener.current.isConnected
-              ) {
-                event.preventDefault();
-                mobileOpener.current.focus();
-              }
-            }}
-            style={{
-              "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-            }}
-            side={side}
-          >
-            <SheetHeader className="sr-only">
-              <SheetTitle>Navigasi admin</SheetTitle>
-              <SheetDescription>Menu halaman admin LunaLoop.</SheetDescription>
-            </SheetHeader>
-            <div className="flex h-full w-full flex-col">{children}</div>
-          </SheetContent>
-        </Sheet>
-      );
-    }
-
-    return (
-      <div
-        ref={ref}
-        className="group peer hidden text-sidebar-foreground md:block"
-        data-state={state}
-        data-collapsible={state === "collapsed" ? collapsible : ""}
-        data-variant={variant}
-        data-side={side}
-      >
-        {/* This is what handles the sidebar gap on desktop */}
-        <div
+    const mobileSidebar = isMobile && (
+      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+        <SheetContent
+          data-sidebar="sidebar"
+          data-mobile="true"
           className={cn(
-            "relative w-[--sidebar-width] bg-transparent transition-[width] duration-200 ease-linear",
-            "group-data-[collapsible=offcanvas]:w-0",
-            "group-data-[side=right]:rotate-180",
-            variant === "floating" || variant === "inset"
-              ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]"
-              : "group-data-[collapsible=icon]:w-[--sidebar-width-icon]",
-          )}
-        />
-        <div
-          className={cn(
-            "fixed inset-y-0 z-10 hidden h-svh w-[--sidebar-width] transition-[left,right,width] duration-200 ease-linear md:flex",
-            side === "left"
-              ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
-              : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
-            // Adjust the padding for floating and inset variants.
-            variant === "floating" || variant === "inset"
-              ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4)_+2px)]"
-              : "group-data-[collapsible=icon]:w-[--sidebar-width-icon] group-data-[side=left]:border-r group-data-[side=right]:border-l",
+            "w-[--sidebar-width] max-w-[calc(100vw-2rem)] bg-sidebar p-0 text-sidebar-foreground",
             className,
           )}
-          {...props}
+          onOpenAutoFocus={() => {
+            mobileOpener.current = document.activeElement;
+          }}
+          onCloseAutoFocus={(event) => {
+            if (
+              mobileOpener.current instanceof HTMLElement &&
+              mobileOpener.current.isConnected
+            ) {
+              event.preventDefault();
+              mobileOpener.current.focus();
+            }
+          }}
+          style={{
+            "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
+          }}
+          side={side}
         >
+          <SheetHeader className="sr-only">
+            <SheetTitle>Navigasi admin</SheetTitle>
+            <SheetDescription>Menu halaman admin LunaLoop.</SheetDescription>
+          </SheetHeader>
+          <div className="flex h-full w-full flex-col">{children}</div>
+        </SheetContent>
+      </Sheet>
+    );
+
+    if (isMobile && collapsible !== "icon") return mobileSidebar;
+
+    const collapsed = isMobile || state === "collapsed";
+
+    return (
+      <>
+        <div
+          ref={ref}
+          className={cn(
+            "group peer text-sidebar-foreground",
+            isMobile ? "block" : "hidden md:block",
+          )}
+          data-state={collapsed ? "collapsed" : "expanded"}
+          data-collapsible={collapsed ? collapsible : ""}
+          data-variant={variant}
+          data-side={side}
+        >
+          {/* Reserve the same width in the layout as the fixed sidebar. */}
           <div
-            data-sidebar="sidebar"
-            className="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow"
+            className={cn(
+              "relative w-[--sidebar-width] bg-transparent transition-[width] duration-200 ease-linear",
+              "group-data-[collapsible=offcanvas]:w-0",
+              "group-data-[side=right]:rotate-180",
+              variant === "floating" || variant === "inset"
+                ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]"
+                : "group-data-[collapsible=icon]:w-[--sidebar-width-icon]",
+            )}
+          />
+          <div
+            className={cn(
+              "fixed inset-y-0 z-10 h-svh w-[--sidebar-width] transition-[left,right,width] duration-200 ease-linear",
+              isMobile ? "flex" : "hidden md:flex",
+              side === "left"
+                ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
+                : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
+              // Adjust the padding for floating and inset variants.
+              variant === "floating" || variant === "inset"
+                ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4)_+2px)]"
+                : "group-data-[collapsible=icon]:w-[--sidebar-width-icon] group-data-[side=left]:border-r group-data-[side=right]:border-l",
+              className,
+            )}
+            inert={collapsible === "offcanvas" && state === "collapsed"}
+            {...props}
           >
-            {children}
+            <div
+              data-sidebar="sidebar"
+              className="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow"
+            >
+              {children}
+            </div>
           </div>
         </div>
-      </div>
+        {mobileSidebar}
+      </>
     );
   },
 );

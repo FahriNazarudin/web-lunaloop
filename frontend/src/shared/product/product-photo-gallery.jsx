@@ -8,6 +8,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
   const [active, setActive] = useState(initialIndex);
   const trackRef = useRef(null);
   const dragRef = useRef(null);
+  const activeThumbnailRef = useRef(null);
   const multiple = images.length > 1;
   const fullscreen = !onOpen;
 
@@ -19,6 +20,17 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [initialIndex]);
+
+  useEffect(() => {
+    if (!fullscreen || !multiple) return;
+    const frame = requestAnimationFrame(() => {
+      activeThumbnailRef.current?.scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active, fullscreen, multiple]);
 
   function show(index) {
     const track = trackRef.current;
@@ -71,7 +83,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
       className={cn(
         "relative grid min-h-0 min-w-0 gap-2",
         fullscreen
-          ? "flex-1 grid-rows-[minmax(0,1fr)]"
+          ? "flex-1 grid-rows-[minmax(0,1fr)_auto] gap-0"
           : multiple &&
               "grid-cols-[minmax(0,1fr)_3.5rem] tablet:grid-cols-[minmax(0,1fr)_4.5rem]",
       )}
@@ -108,9 +120,10 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
                 draggable={false}
                 loading={index === initialIndex ? "eager" : "lazy"}
                 className={cn(
-                  "size-full select-none object-cover",
-                  !fullscreen &&
-                    "[transform-origin:var(--photo-zoom-origin,center)] [@media(hover:hover)]:group-hover/photo:scale-125 motion-safe:transition-transform motion-safe:duration-200",
+                  "size-full select-none",
+                  fullscreen
+                    ? "object-contain"
+                    : "object-cover [transform-origin:var(--photo-zoom-origin,center)] [@media(hover:hover)]:group-hover/photo:scale-125 motion-safe:transition-transform motion-safe:duration-200",
                 )}
               />
             ) : (
@@ -149,16 +162,13 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
             );
           })}
         </div>
-        {multiple ? (
+        {multiple && !fullscreen ? (
           <>
             <Button
               type="button"
               variant="outline"
               size="icon"
-              className={cn(
-                "absolute left-2 top-1/2 size-11 -translate-y-1/2 rounded-full aria-disabled:opacity-50",
-                !fullscreen && "hidden tablet:inline-flex",
-              )}
+              className="absolute left-2 top-1/2 hidden size-11 -translate-y-1/2 rounded-full aria-disabled:opacity-50 tablet:inline-flex"
               aria-label="Foto sebelumnya"
               onClick={() => show(active - 1)}
               aria-disabled={active === 0}
@@ -169,12 +179,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
               type="button"
               variant="outline"
               size="icon"
-              className={cn(
-                "absolute top-1/2 size-11 -translate-y-1/2 rounded-full aria-disabled:opacity-50",
-                fullscreen
-                  ? "right-20 tablet:right-28"
-                  : "right-2 hidden tablet:inline-flex",
-              )}
+              className="absolute right-2 top-1/2 hidden size-11 -translate-y-1/2 rounded-full aria-disabled:opacity-50 tablet:inline-flex"
               aria-label="Foto berikutnya"
               onClick={() => show(active + 1)}
               aria-disabled={active === images.length - 1}
@@ -183,46 +188,58 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
             </Button>
           </>
         ) : null}
-        {(multiple || !fullscreen) && (
-          <span
-            className={cn(
-              "absolute bottom-4 left-4 rounded-full bg-paper px-3 py-2 text-xs font-semibold text-ink",
-              fullscreen && "left-1/2 -translate-x-1/2",
-            )}
-          >
-            {active + 1} / {images.length}
-          </span>
-        )}
         {!fullscreen && (
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="absolute bottom-4 right-4 size-11 rounded-full bg-paper"
-            aria-label="Buka foto layar penuh"
-            onClick={() => onOpen(active)}
-          >
-            <Maximize size={18} aria-hidden="true" />
-          </Button>
+          <>
+            <span className="absolute bottom-4 left-4 rounded-full bg-paper px-3 py-2 text-xs font-semibold text-ink">
+              {active + 1} / {images.length}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="absolute bottom-4 right-4 size-11 rounded-full bg-paper"
+              aria-label="Buka foto layar penuh"
+              onClick={() => onOpen(active)}
+            >
+              <Maximize size={18} aria-hidden="true" />
+            </Button>
+          </>
         )}
       </div>
       {multiple ? (
         <div
           className={cn(
+            "min-h-0 min-w-0",
             fullscreen
-              ? "absolute bottom-4 right-2 top-16 w-14 tablet:right-4 tablet:w-20"
-              : "relative min-h-0 min-w-0",
+              ? "overflow-x-auto border-t border-outline overscroll-x-contain"
+              : "relative",
           )}
         >
-          <ul className="absolute inset-0 flex flex-col gap-2 overflow-y-auto p-0.5">
+          <ul
+            aria-label="Pilihan foto produk"
+            className={cn(
+              "flex gap-2",
+              fullscreen
+                ? "w-max min-w-full justify-center px-3 py-2"
+                : "absolute inset-0 flex-col overflow-y-auto p-0.5",
+            )}
+          >
             {images.map((image, index) => (
               <li key={image.id} className="shrink-0">
                 <Button
+                  ref={
+                    fullscreen && index === active
+                      ? activeThumbnailRef
+                      : undefined
+                  }
                   type="button"
                   variant="outline"
                   size="icon"
                   className={cn(
-                    "aspect-square h-auto w-full overflow-hidden rounded-md border-control-line bg-paper p-0",
+                    "overflow-hidden rounded-md border-control-line bg-paper p-0",
+                    fullscreen
+                      ? "size-14 tablet:size-[4.5rem]"
+                      : "aspect-square h-auto w-full",
                     index === active && "border-2 border-primary",
                   )}
                   aria-label={`Tampilkan foto ${index + 1}`}

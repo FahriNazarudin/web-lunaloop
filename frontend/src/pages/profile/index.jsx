@@ -106,12 +106,7 @@ function ProfileContent() {
     <section className="shop-container shop-page">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3 tablet:mb-8">
         <h1 className="shop-heading">Profil</h1>
-        <Link
-          to={routes.order.index}
-          className="text-sm font-semibold text-primary underline underline-offset-2"
-        >
-          Pesanan saya
-        </Link>
+
       </header>
       <div className="grid items-start gap-4 tablet:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] tablet:gap-6">
         <Card className="min-w-0 overflow-hidden rounded-panel bg-paper pt-0 shadow-none">

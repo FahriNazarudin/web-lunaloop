@@ -82,7 +82,7 @@ export default function ProductListPage() {
             maxLength={120}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Cari motif cover..."
-            className="catalog-search-input h-12 w-full rounded-full border border-outline bg-white pl-11 pr-4 text-sm placeholder:text-muted"
+            className="h-12 w-full rounded-full border border-outline bg-white pl-11 pr-4 text-sm placeholder:text-muted"
           />
         </div>
       </div>

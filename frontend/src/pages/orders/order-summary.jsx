@@ -12,7 +12,7 @@ export const paymentLabels = {
   refunded: "Dana dikembalikan",
   partially_refunded: "Dana dikembalikan sebagian",
 };
-const shippingLabels = {
+export const shippingLabels = {
   processing: "Diproses",
   shipped: "Dikirim",
   delivered: "Sampai di lokasi",

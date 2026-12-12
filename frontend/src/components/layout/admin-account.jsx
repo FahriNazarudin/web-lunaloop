@@ -22,8 +22,9 @@ export default function AdminAccount() {
   const copy = labels[language];
 
   return (
-    <div
-      className="admin-header-controls store-nav flex shrink-0 items-center gap-2 [--store-nav-panel-right:1rem] sm:[--store-nav-panel-right:1.25rem]"
+    <nav
+      className="admin-header-controls store-nav flex shrink-0 items-center gap-2 [--store-nav-panel-right:0.75rem] sm:[--store-nav-panel-right:1.25rem]"
+      aria-label={copy.menu}
       lang={language}
     >
       <LanguageButton
@@ -32,6 +33,6 @@ export default function AdminAccount() {
         onSelect={selectLanguage}
       />
       <AccountButton role="admin" labels={copy} showLinks={false} />
-    </div>
+    </nav>
   );
 }

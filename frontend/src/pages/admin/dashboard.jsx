@@ -130,15 +130,8 @@ export default function AdminDashboard() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="shop-heading break-anywhere">Dashboard</h1>
-          <p className="mt-1 text-sm text-muted">
-            Selamat datang, {firstName}.
-          </p>
+    
         </div>
-        <Button asChild className="min-h-11 rounded-full">
-          <Link to={routes.admin.addProduct}>
-            <Plus size={18} aria-hidden="true" /> Tambah produk
-          </Link>
-        </Button>
       </header>
 
       {error ? (

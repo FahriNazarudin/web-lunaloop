@@ -10,7 +10,7 @@ export function ProductCardContent({ product, heading: Heading = "h2" }) {
 
   return (
     <div className="grid gap-1">
-      <div className="aspect-[3/4] overflow-hidden rounded-xl bg-photo-surface">
+      <div className="catalog-card-photo mb-2 aspect-[3/4] overflow-hidden rounded-xl bg-photo-surface">
         {product.imageUri && (
           <img
             src={product.imageUri}
@@ -57,7 +57,7 @@ export function ProductGrid({ products, heading = "h2", carousel = false }) {
       {products.map((product) =>
         carousel ? (
           <article
-            className="catalog-card flex min-w-0 snap-start flex-col justify-between gap-4 !p-4"
+            className="catalog-card flex min-w-0 snap-start flex-col justify-between gap-4"
             key={product.id}
           >
             <ProductCardContent product={product} heading={heading} />

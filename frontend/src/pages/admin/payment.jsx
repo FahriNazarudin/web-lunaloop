@@ -1,48 +1,64 @@
 import PageBanner from "../../components/common/page-banner";
 import { useEffect, useId, useState } from "react";
-import { useIsMobile } from "../../hooks/use-mobile";
 import { useDispatch, useSelector } from "react-redux";
 import Modal from "../../components/common/modal";
 import { statusClasses } from "../../components/common/status";
 import TableDetailLayout from "../../components/common/table-detail-layout";
 import { Button } from "../../components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../../components/ui/card";
 import { changeShipping, getOrders } from "../../store/order";
 import { formatPrice } from "../../utils/format-idr";
-import { orderDate, OrderDetails, OrderStatus } from "../orders/order-summary";
+import {
+  orderDate,
+  OrderDetails,
+  OrderStatus,
+  paymentLabels,
+  shippingLabels,
+} from "../orders/order-summary";
 
 const orderColumns = [
   {
     key: "id",
-    header: "Pesanan",
+    header: "ID",
     rowHeader: true,
-    render: (order) => (
-      <>
-        <span className="block">
-          {orderDate.format(new Date(order.createdAt))}
-        </span>
-        <span className="block break-anywhere text-xs font-normal text-muted">
-          {order.id}
-        </span>
-      </>
-    ),
+    cellClassName: "min-w-36 break-anywhere font-mono text-xs",
   },
-  { key: "recipientName", header: "Penerima", cellClassName: "break-anywhere" },
+  {
+    key: "createdAt",
+    header: "Tanggal Pemesanan",
+    cellClassName: "whitespace-nowrap",
+    render: ({ createdAt }) => orderDate.format(new Date(createdAt)),
+  },
+  {
+    key: "recipientName",
+    header: "Penerima",
+    cellClassName: "min-w-28 break-anywhere",
+  },
   {
     key: "total",
-    header: "Total",
-    cellClassName: "whitespace-nowrap",
-    render: (order) => formatPrice(order.total),
+    header: "Total Harga",
+    cellClassName: "whitespace-nowrap text-right tabular-nums",
+    render: ({ total }) => formatPrice(total),
   },
   {
-    key: "status",
-    header: "Status",
-    render: (order) => <OrderStatus order={order} compact />,
+    key: "totalQuantity",
+    header: "Total Barang",
+    cellClassName: "text-right tabular-nums",
+    render: ({ items }) =>
+      items.reduce((total, item) => total + item.quantity, 0),
+  },
+  {
+    key: "paymentStatus",
+    header: "Status Pembayaran",
+    cellClassName: "min-w-28",
+    render: ({ paymentStatus }) =>
+      paymentLabels[paymentStatus] ?? "Status belum tersedia",
+  },
+  {
+    key: "shippingStatus",
+    header: "Status Pengiriman",
+    cellClassName: "min-w-28",
+    render: ({ shippingStatus }) =>
+      shippingLabels[shippingStatus] ?? "Belum diproses",
   },
 ];
 
@@ -69,33 +85,9 @@ function ShippingAction({ order, rowSaving, searchPending, onMoveShipping }) {
   );
 }
 
-function AdminOrderCard({ order, ...shippingProps }) {
-  return (
-    <Card className="h-full rounded-2xl bg-paper pt-0">
-      <CardHeader>
-        <CardTitle>{orderDate.format(new Date(order.createdAt))}</CardTitle>
-        <p className="break-anywhere text-xs text-muted">{order.id}</p>
-      </CardHeader>
-      <CardContent>
-        <p className="mb-3 font-semibold">{formatPrice(order.total)}</p>
-        <OrderStatus order={order} compact />
-        <details className="mt-4 border-t border-outline pt-2">
-          <summary className="min-h-11 w-fit cursor-pointer content-center">
-            Rincian pesanan
-          </summary>
-          <OrderDetails order={order} />
-        </details>
-        <ShippingAction order={order} {...shippingProps} />
-      </CardContent>
-    </Card>
-  );
-}
-
 export default function PaymentAdminPage() {
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
-  const [view, setView] = useState(null);
-  const mobile = useIsMobile();
   const [search, setSearch] = useState("");
   const [keyword, setKeyword] = useState("");
   const [selectedId, setSelectedId] = useState(null);
@@ -171,12 +163,6 @@ export default function PaymentAdminPage() {
         }}
         columns={orderColumns}
         rows={data?.orders}
-        showViewToggle
-        view={view ?? (mobile ? "card" : "table")}
-        onViewChange={setView}
-        renderCard={(order) => (
-          <AdminOrderCard order={order} {...shippingProps} />
-        )}
         loading={!data && !loadError}
         loadingText="Memuat pesanan…"
         error={loadError}

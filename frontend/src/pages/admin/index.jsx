@@ -1,16 +1,18 @@
 import { Link, Outlet, useNavigation } from "react-router";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import AdminAccount from "../../components/layout/admin-account";
 import AdminSidebar from "../../components/layout/admin-sidebar";
 import RequireSession from "../../components/layout/require-session";
 import { routes } from "../../utils/routes";
 
 export default function AdminPage() {
   const navigation = useNavigation();
+
   return (
     <RequireSession admin>
       <SidebarProvider
         className="shop-theme admin-theme text-ink"
-        style={{ "--sidebar-width": "16rem" }}
+        style={{ "--sidebar-width": "16rem", "--sidebar-width-icon": "3.5rem" }}
       >
         <a
           className="skip-link absolute left-3 top-1 z-20 bg-paper p-3"
@@ -20,20 +22,23 @@ export default function AdminPage() {
         </a>
         <AdminSidebar />
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-outline bg-paper px-5 md:hidden">
+          <header className="admin-header sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-sidebar-border bg-sidebar-accent px-3 text-sidebar-foreground sm:px-5 md:justify-end">
             <Link
               to={routes.admin.index}
-              className="inline-flex min-h-11 items-center gap-3"
+              className="inline-flex min-h-11 min-w-0 items-center gap-3 md:hidden"
             >
               <img
                 src="/images/wordmark-small.svg"
                 alt="LunaLoop"
                 width={143}
                 height={20}
+                className="w-24 sm:w-auto"
               />
-              <span className="text-sm font-semibold">Admin</span>
+              <span className="hidden text-sm font-semibold sm:inline">
+                Admin
+              </span>
             </Link>
-            <SidebarTrigger className="shop-round" aria-label="Menu admin" />
+            <AdminAccount />
           </header>
           <main
             id="admin-content"

@@ -56,7 +56,7 @@ function TableDetailSearch({
       <Input
         aria-label={label}
         placeholder={label}
-        className="catalog-search-input h-12 w-full rounded-full border-outline bg-white pl-10 text-sm shadow-none"
+        className="h-12 w-full rounded-full border-outline bg-white pl-10 text-sm shadow-none"
         type="search"
         maxLength={120}
         value={value}
@@ -407,16 +407,13 @@ export default function TableDetailLayout({
               className={columnDividers ? "bg-surface" : "border-t bg-paper"}
             >
               <TableRow>
-                {columns.map(({ key, header, columns: children }, index) => (
+                {columns.map(({ key, header, columns: children }) => (
                   <TableHead
                     key={key}
                     scope={children ? "colgroup" : "col"}
                     colSpan={children?.length}
                     rowSpan={grouped && !children ? 2 : undefined}
-                    className={cn(
-                      index === 0 && "ps-4",
-                      children && "text-center",
-                    )}
+                    className="text-center"
                   >
                     {header}
                   </TableHead>
@@ -425,7 +422,7 @@ export default function TableDetailLayout({
                   <TableHead
                     scope="col"
                     rowSpan={grouped ? 2 : undefined}
-                    className="pe-4 text-right"
+                    className="text-center"
                   >
                     Aksi
                   </TableHead>
@@ -467,7 +464,7 @@ export default function TableDetailLayout({
                     },
                   )}
                   {hasActions && (
-                    <TableCell className="py-2 pe-4 text-right">
+                    <TableCell className="text-center">
                       <RowActions
                         row={row}
                         label={row.name ?? row[rowKey]}

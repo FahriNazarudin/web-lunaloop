@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Marquee from "react-fast-marquee";
 import Button from "../../components/common/button";
 import Status from "../../components/common/status";
-import { coverType } from "../../shared/product/cover-type";
 import { EmptyCatalog, ProductGrid } from "../../shared/product/product-grid";
 import { getProduct } from "../../store/product/actions";
-import { formatProductPrice } from "../../utils/format-idr";
-import { productDetailPath, routes } from "../../utils/routes";
+import { routes } from "../../utils/routes";
 
 const collaborations = [
   {
@@ -77,37 +75,6 @@ const collaborations = [
   },
 ];
 
-function FeaturedProduct({ product, secondary = false }) {
-  return (
-    <Link
-      to={productDetailPath(product.id)}
-      className={`home-feature ${secondary ? "home-feature-secondary" : ""}`}
-    >
-      <span className="home-feature-image">
-        {product.imageUri && <img src={product.imageUri} alt="" />}
-      </span>
-      <span className="grid gap-1">
-        <span className="text-xs font-medium text-primary">
-          {secondary ? (coverType(product.name) ?? "Koleksi") : "Unggulan"}
-        </span>
-        <strong className="font-semibold">{product.name}</strong>
-        {!secondary && (
-          <span className="text-sm font-semibold">
-            {formatProductPrice(product)}
-          </span>
-        )}
-      </span>
-      {!secondary && (
-        <ChevronRight
-          className="ml-auto tablet:hidden"
-          size={16}
-          aria-hidden="true"
-        />
-      )}
-    </Link>
-  );
-}
-
 export default function HomePage() {
   const dispatch = useDispatch();
   const key = useId();
@@ -171,97 +138,90 @@ export default function HomePage() {
     return () => observer.disconnect();
   }, []);
 
-  const featured =
-    visibleProducts.find(({ name }) => name === "Riviera Stripes") ??
-    visibleProducts[0];
-  const secondary =
-    visibleProducts.find(
-      ({ name }) => name === "Blush Scallop" && name !== featured?.name
-    ) ?? visibleProducts.find(({ id }) => id !== featured?.id);
   return (
     <>
       <section className="home-hero">
-        <div className="shop-container home-hero-inner">
-          <div className="min-w-0">
-            <h1 className="hero-title font-semibold tracking-tight">
-              Gaya kamu{" "}
-              <em className="hero-title-accent font-medium">di setiap set.</em>
-            </h1>
-            <p className="mt-2 max-w-[23rem] text-sm text-muted tablet:mt-4 tablet:text-base">
-              Lindungi raket padel dan tenismu dengan cover berdesain ekspresif.
-            </p>
-            <div className="mt-4 flex gap-4 tablet:mt-6">
-              <Button
-                className="shop-pill !w-full tablet:!w-fit"
-                to={routes.product.index}
-              >
-                Jelajahi koleksi
-              </Button>
-              <a
-                className="shop-quiet-pill hidden tablet:inline-flex"
-                href="#komunitas"
-              >
-                Galeri komunitas
-              </a>
-            </div>
+        <div className="shop-container home-hero-copy">
+          <h1 className="hero-title">
+            Gaya kamu <em>di setiap set.</em>
+          </h1>
+          <p className="mt-4 max-w-[23rem] text-sm leading-relaxed text-muted tablet:text-base">
+            Lindungi raket padel dan tenismu dengan cover berdesain ekspresif.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Button className="shop-pill" to={routes.product.index}>
+              Jelajahi koleksi
+              <ArrowRight size={17} aria-hidden="true" />
+            </Button>
+            <a className="shop-quiet-pill" href="#komunitas">
+              Galeri komunitas
+            </a>
           </div>
         </div>
+        <img
+          className="home-hero-photo"
+          src="/images/lunaloop-hero.webp"
+          alt="Dua cover raket LunaLoop bergaris hijau dan pink di lapangan padel"
+          width={1672}
+          height={941}
+          fetchPriority="high"
+        />
       </section>
       <section className="home-section" aria-labelledby="new-collection">
         <div className="shop-container">
           <div className="home-section-heading">
-            <div>
-              <h2 id="new-collection" className="shop-heading">
-                Baru di katalog
-              </h2>
+            <h2 id="new-collection" className="shop-heading">
+              Baru di katalog
+            </h2>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Link
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                to={routes.product.index}
+              >
+                Lihat semua produk
+              </Link>
+              {productCount > 1 && (
+                <div className="flex gap-2">
+                  <Button
+                    variant="icon"
+                    className="shop-round"
+                    aria-label="Geser ke produk sebelumnya"
+                    aria-controls="new-collection-products"
+                    disabled={!canScrollBack}
+                    onClick={() => scrollCatalog(-1)}
+                  >
+                    <ChevronLeft size={20} aria-hidden="true" />
+                  </Button>
+                  <Button
+                    variant="icon"
+                    className="shop-round"
+                    aria-label="Geser ke produk berikutnya"
+                    aria-controls="new-collection-products"
+                    disabled={!canScrollForward}
+                    onClick={() => scrollCatalog(1)}
+                  >
+                    <ChevronRight size={20} aria-hidden="true" />
+                  </Button>
+                </div>
+              )}
             </div>
-            <Link
-              className="text-sm font-semibold text-primary"
-              to={routes.product.index}
-            >
-              Lihat semua produk
-            </Link>
           </div>
           {loading ? (
             <Status>Memuat produk…</Status>
           ) : error ? (
             <Status tone="error">{error.message}</Status>
           ) : productCount > 0 ? (
-            <>
-              <div className="mb-2 flex justify-end gap-2">
-                <Button
-                  variant="icon"
-                  className="shop-round"
-                  aria-label="Geser ke produk sebelumnya"
-                  aria-controls="new-collection-products"
-                  disabled={!canScrollBack}
-                  onClick={() => scrollCatalog(-1)}
-                >
-                  <ChevronLeft size={20} aria-hidden="true" />
-                </Button>
-                <Button
-                  variant="icon"
-                  className="shop-round"
-                  aria-label="Geser ke produk berikutnya"
-                  aria-controls="new-collection-products"
-                  disabled={!canScrollForward}
-                  onClick={() => scrollCatalog(1)}
-                >
-                  <ChevronRight size={20} aria-hidden="true" />
-                </Button>
-              </div>
-              <div
-                className="collection-scroll catalog-scroll snap-x snap-mandatory overflow-x-auto scroll-smooth motion-reduce:scroll-auto"
-                id="new-collection-products"
-                ref={catalogRegion}
-                onScroll={updateCatalogControls}
-                tabIndex={0}
-                role="region"
-                aria-labelledby="new-collection"
-              >
-                <ProductGrid products={visibleProducts} heading="h3" carousel />
-              </div>
-            </>
+            <div
+              className="collection-scroll catalog-scroll snap-x snap-mandatory overflow-x-auto scroll-smooth motion-reduce:scroll-auto"
+              id="new-collection-products"
+              ref={catalogRegion}
+              onScroll={updateCatalogControls}
+              tabIndex={0}
+              role="region"
+              aria-labelledby="new-collection"
+            >
+              <ProductGrid products={visibleProducts} heading="h3" carousel />
+            </div>
           ) : (
             <EmptyCatalog />
           )}
@@ -292,7 +252,7 @@ export default function HomePage() {
             role="region"
             aria-labelledby="community-title"
           >
-            <Marquee className="home-marquee" autoFill speed={34}>
+            <Marquee className="home-marquee" autoFill pauseOnHover speed={34}>
               <div className="grid grid-flow-col auto-cols-[calc((100cqw_-_0.5rem)/2)] gap-2 tablet:auto-cols-[calc((100cqw_-_4.5rem)/4)] tablet:gap-6">
                 {collaborations.map(
                   ({ image, handle, post, caption }, index) => (
@@ -320,7 +280,7 @@ export default function HomePage() {
                         <p className="line-clamp-3 text-muted">{caption}</p>
                       </div>
                     </a>
-                  )
+                  ),
                 )}
               </div>
             </Marquee>

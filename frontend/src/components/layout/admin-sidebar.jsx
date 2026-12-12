@@ -3,16 +3,15 @@ import { Link, matchPath, NavLink, useLocation } from "react-router";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import AdminAccount from "./admin-account";
 import { routes } from "../../utils/routes";
 
 const links = [
@@ -32,13 +31,13 @@ export default function AdminSidebar() {
 
   return (
     <Sidebar
-      collapsible="offcanvas"
-      className="admin-sidebar border-r border-outline"
+      collapsible="icon"
+      className="admin-sidebar border-r border-outline [&[data-mobile=true]>button]:hidden"
     >
-      <SidebarHeader className="px-6 pt-6 pb-0">
+      <SidebarHeader className="flex-row items-center justify-between px-6 pt-6 pb-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
         <Link
           to={routes.admin.index}
-          className="flex items-center gap-4"
+          className="flex min-w-0 items-center gap-2 group-data-[collapsible=icon]:hidden"
           onClick={closeMobileSidebar}
         >
           <img
@@ -46,12 +45,14 @@ export default function AdminSidebar() {
             alt="LunaLoop"
             width={143}
             height={20}
+            className="min-w-0"
           />
           <span className="text-xs font-semibold">Admin</span>
         </Link>
+        <SidebarTrigger className="size-11 shrink-0 rounded-full border border-sidebar-border hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring" />
       </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup className="px-6 pt-6">
+      <SidebarContent className="group-data-[collapsible=icon]:overflow-auto">
+        <SidebarGroup className="px-6 pt-6 group-data-[collapsible=icon]:px-0">
           <SidebarGroupContent>
             <nav aria-label="Navigasi admin">
               <SidebarMenu>
@@ -64,7 +65,7 @@ export default function AdminSidebar() {
                       asChild
                       isActive={Boolean(matchPath({ path: to, end }, pathname))}
                       tooltip={label}
-                      className="h-11 gap-2 rounded-xl px-4 font-semibold data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground [&>svg]:size-4"
+                      className="h-11 gap-2 rounded-xl px-4 font-semibold data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground group-data-[collapsible=icon]:!size-11 group-data-[collapsible=icon]:justify-center [&>svg]:size-4"
                     >
                       <NavLink
                         to={to}
@@ -85,9 +86,6 @@ export default function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="mx-6 border-t border-outline px-0 py-4">
-        <AdminAccount />
-      </SidebarFooter>
     </Sidebar>
   );
 }

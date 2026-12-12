@@ -42,7 +42,7 @@ export default function Modal({
         if (!busy) onDismiss();
       }}
     >
-      <header className="mb-5 grid gap-1.5 pe-10">
+      <header className="grid gap-1.5 pe-10">
         <h2 id={titleId} className="text-lg font-semibold leading-snug">
           {title}
         </h2>
