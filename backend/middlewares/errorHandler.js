@@ -42,6 +42,12 @@ const errorResponses = {
   InvalidResetEmail: [400, "Masukkan email yang valid."],
   InvalidPasswordReset: [400, "Periksa kembali tautan dan kata sandi baru."],
   UnavailableResetLink: [400, "Tautan sudah kedaluwarsa atau telah digunakan."],
+  InvalidProfileName: [400, "Isi nama lengkap maksimal 100 karakter."],
+  IncorrectPassword: [400, "Kata sandi saat ini salah.", "currentPassword"],
+  InvalidNewPassword: [
+    400,
+    "Gunakan kata sandi baru minimal 8 karakter dan maksimal 72 byte.",
+  ],
   InvalidShippingProfile: [
     400,
     "Isi nomor telepon dan alamat pengiriman yang valid.",
@@ -54,6 +60,7 @@ const errorResponses = {
     400,
     "Pilih item keranjang yang valid untuk dibayar.",
   ],
+  ShippingUnavailable: [503, "Tarif pengiriman gagal dimuat. Coba lagi."],
   CheckoutConflict: [409],
   ShippingConflict: [409],
   AuthenticationRequired: [401, "Silakan masuk terlebih dahulu."],
@@ -70,8 +77,8 @@ const errorResponses = {
 export function errorHandler(err, _req, res, next) {
   if (res.headersSent) return next(err);
   if (Object.hasOwn(errorResponses, err?.name)) {
-    const [status, message = err.message] = errorResponses[err.name];
-    return res.status(status).json({ message });
+    const [status, message = err.message, field] = errorResponses[err.name];
+    return res.status(status).json({ message, field });
   }
   if (err instanceof multer.MulterError) {
     const message =

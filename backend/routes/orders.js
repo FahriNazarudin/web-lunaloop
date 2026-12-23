@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authentication } from "../middlewares/authentication.js";
 import {
   checkout,
+  quoteShipping,
   listAdminOrders,
   midtransWebhook,
   updateShipping,
@@ -24,6 +25,7 @@ orders.use((_req, res, next) => {
 });
 orders.use(authentication);
 orders.get("/", listOrders);
+orders.post("/shipping", quoteShipping);
 orders.post("/checkout", checkout);
 orders.get("/:id", getOrder);
 orders.post("/:id/payment-status", refreshPayment);

@@ -33,7 +33,7 @@ export function authRouter(sendResetEmail) {
   router.post("/register", requestLimit, register);
   router.post("/login", requestLimit, login);
   router.get("/me", authentication, me);
-  router.patch("/me", authentication, requireCustomer, updateMe);
+  router.patch("/me", authentication, requireCustomer, requestLimit, updateMe);
   router.post("/refresh", refresh);
   router.post("/logout", logout);
   router.post("/forgot-password", requestLimit, forgotPassword(sendResetEmail));

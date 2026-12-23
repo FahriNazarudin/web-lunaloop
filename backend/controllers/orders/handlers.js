@@ -1,8 +1,12 @@
 import sharp from "sharp";
 import { prisma } from "../../src/config.js";
 import { coverImage, imageUri } from "../../helpers/image-uri.js";
-import { createOrder } from "./checkout.js";
-import { isMidtransTransactionId, verifyNotification } from "./midtrans.js";
+import { createOrder, getShippingOptions } from "./checkout.js";
+import {
+  isMidtransTransactionId,
+  snapOptions,
+  verifyNotification,
+} from "./midtrans.js";
 import { changeShipping, syncPayment } from "./payment-and-shipping.js";
 
 const uuidPattern =
@@ -27,6 +31,7 @@ const itemFields = {
 };
 const detailFields = {
   ...summaryFields,
+  shippingQuote: true,
   recipientName: true,
   recipientPhone: true,
   shippingAddress: true,
@@ -72,26 +77,45 @@ async function withItemImages(orders) {
   }));
 }
 
+function selectedIds(body = {}) {
+  let itemIds;
+  if (Array.isArray(body) || Object.keys(body).length) {
+    if (
+      !Array.isArray(body.itemIds) ||
+      !body.itemIds.length ||
+      body.itemIds.some((id) => typeof id !== "string" || !uuidPattern.test(id))
+    ) {
+      throw { name: "InvalidCheckoutSelection" };
+    }
+    itemIds = body.itemIds.map((id) => id.toLowerCase());
+    if (new Set(itemIds).size !== itemIds.length) {
+      throw { name: "InvalidCheckoutSelection" };
+    }
+  }
+  return itemIds;
+}
+
+export async function quoteShipping(req, res) {
+  const ids = selectedIds(req.body);
+  if (!ids) throw { name: "InvalidCheckoutSelection" };
+  const options = await getShippingOptions(req.user, ids);
+  res.json({
+    international: options[0].country !== "ID",
+    options: options.map(({ service, cost, estimate }) => ({
+      service,
+      cost,
+      estimate,
+    })),
+  });
+}
+
 export async function checkout(req, res, next) {
   try {
-    const body = req.body ?? {};
-    let itemIds;
-    if (Array.isArray(body) || Object.keys(body).length) {
-      if (
-        !Array.isArray(body.itemIds) ||
-        !body.itemIds.length ||
-        body.itemIds.some(
-          (id) => typeof id !== "string" || !uuidPattern.test(id),
-        )
-      ) {
-        throw { name: "InvalidCheckoutSelection" };
-      }
-      itemIds = body.itemIds.map((id) => id.toLowerCase());
-      if (new Set(itemIds).size !== itemIds.length) {
-        throw { name: "InvalidCheckoutSelection" };
-      }
-    }
-    const result = await createOrder(req.user, itemIds);
+    const result = await createOrder(
+      req.user,
+      selectedIds(req.body),
+      req.body?.shipping,
+    );
     if (result.message) {
       throw { name: "CheckoutConflict", message: result.message };
     }
@@ -139,7 +163,11 @@ export const listOrders = (req, res, next) =>
   list(req, res, req.user.id).catch(next);
 export const listAdminOrders = (req, res, next) => list(req, res).catch(next);
 
-export async function getOrder(req, res, next) {
+export function getOrder(req, res, next) {
+  return sendOrder(req, res, next, null);
+}
+
+async function sendOrder(req, res, next, paymentMethod) {
   try {
     const { id } = req.params;
     if (!uuidPattern.test(id)) throw { name: "OrderNotFound" };
@@ -152,7 +180,11 @@ export async function getOrder(req, res, next) {
     const canPay =
       order.paymentStatus === "pending" ||
       (order.paymentStatus === "denied" && !order.paidAt);
-    res.json({ ...details, redirectUrl: canPay ? midtransRedirectUrl : null });
+    res.json({
+      ...details,
+      paymentMethod,
+      payment: canPay ? snapOptions(midtransRedirectUrl) : null,
+    });
   } catch (error) {
     next(error);
   }
@@ -162,8 +194,8 @@ export async function refreshPayment(req, res, next) {
   try {
     const { id } = req.params;
     if (!uuidPattern.test(id)) throw { name: "OrderNotFound" };
-    await syncPayment(id, { userId: req.user.id });
-    return getOrder(req, res, next);
+    const verified = await syncPayment(id, { userId: req.user.id });
+    return sendOrder(req, res, next, verified?.paymentMethod ?? null);
   } catch (error) {
     next(error);
   }

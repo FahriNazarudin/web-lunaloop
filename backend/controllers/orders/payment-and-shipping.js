@@ -44,12 +44,18 @@ export async function syncPayment(id, { userId, transactionId } = {}) {
         current.midtransTransactionId !== payment.transaction_id
       )
         return false;
+      const verified = {
+        paymentMethod:
+          typeof payment.payment_type === "string"
+            ? payment.payment_type
+            : null,
+      };
       if (
         current.paymentStatus === nextStatus &&
         current.midtransStatus === payment.transaction_status &&
         current.midtransTransactionId === payment.transaction_id
       )
-        return true;
+        return verified;
 
       let shippingStatus = current.shippingStatus;
       if (nextStatus === "paid") shippingStatus ??= "processing";
@@ -64,7 +70,7 @@ export async function syncPayment(id, { userId, transactionId } = {}) {
           paidAt: current.paidAt ?? (nextStatus === "paid" ? new Date() : null),
         },
       });
-      return true;
+      return verified;
     },
     { timeout: 15_000 },
   );

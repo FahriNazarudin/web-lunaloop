@@ -120,6 +120,7 @@ model Order {
   total                 Int
   recipientName         String          @db.VarChar(100)
   recipientPhone        String          @db.VarChar(24)
+  shippingQuote         Json?
   shippingAddress       String          @db.VarChar(1000)
   paymentStatus         PaymentStatus   @default(pending)
   shippingStatus        ShippingStatus?

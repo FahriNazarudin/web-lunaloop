@@ -228,16 +228,66 @@ export async function updateMe(req, res, next) {
     const phone = typeof input.phone === "string" ? input.phone.trim() : "";
     const address =
       typeof input.address === "string" ? input.address.trim() : "";
-    if (!validPhone(phone) || !validAddress(address)) {
-      throw { name: "InvalidShippingProfile" };
+    const data = {};
+    if (input.name !== undefined) {
+      const name = typeof input.name === "string" ? input.name.trim() : "";
+      if (!name || name.length > 100) throw { name: "InvalidProfileName" };
+      data.name = name;
     }
-    const user = await prisma.user.update({
-      where: { id: req.user.id },
-      data: { phone, address },
-      select: accountFields,
+    const { currentPassword, newPassword } = input;
+    const changingPassword =
+      currentPassword !== undefined || newPassword !== undefined;
+    if (
+      (!data.name && !changingPassword) ||
+      input.phone !== undefined ||
+      input.address !== undefined
+    ) {
+      if (!validPhone(phone) || !validAddress(address)) {
+        throw { name: "InvalidShippingProfile" };
+      }
+      Object.assign(data, { phone, address });
+    }
+    const userId = req.user.id;
+    if (!changingPassword) {
+      const updated = await prisma.user.update({
+        where: { id: userId },
+        data,
+        select: accountFields,
+      });
+      return res.json(updated);
+    }
+
+    if (!validPassword(newPassword)) throw { name: "InvalidNewPassword" };
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { password: true },
     });
-    res.json(user);
+    if (
+      !user ||
+      typeof currentPassword !== "string" ||
+      !currentPassword ||
+      Buffer.byteLength(currentPassword, "utf8") > 72 ||
+      !(await comparePassword(currentPassword, user.password))
+    ) {
+      throw { name: "IncorrectPassword" };
+    }
+
+    const password = await hashPassword(newPassword);
+    const { updated, token } = await prisma.$transaction(async (tx) => {
+      // Reject concurrent password changes made after verification.
+      const updated = await tx.user.update({
+        where: { id: userId, password: user.password },
+        data: { ...data, password },
+        select: accountFields,
+      });
+      await tx.passwordReset.deleteMany({ where: { userId } });
+      await tx.refreshToken.deleteMany({ where: { userId } });
+      return { updated, token: await createRefreshToken(tx, userId) };
+    });
+    setRefreshCookie(res, token);
+    res.json(updated);
   } catch (error) {
+    if (error.code === "P2025") return next({ name: "IncorrectPassword" });
     next(error);
   }
 }

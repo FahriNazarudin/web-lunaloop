@@ -3,8 +3,26 @@ import { Prisma } from "@prisma/client";
 import { priceForVariant } from "../../helpers/product-variants.js";
 import { prisma } from "../../src/config.js";
 import { createPayment } from "./midtrans.js";
+import { shippingOptions } from "./shipping.js";
 
-export async function createOrder(user, itemIds) {
+function coverCount(items) {
+  return items.reduce((sum, item) => sum + item.quantity, 0);
+}
+
+export async function getShippingOptions(user, itemIds) {
+  const rows = await prisma.cartItem.findMany({
+    where: { userId: user.id, id: { in: itemIds } },
+    select: { quantity: true },
+  });
+  if (rows.length !== itemIds.length)
+    throw {
+      name: "CheckoutConflict",
+      message: "Keranjang berubah. Muat ulang keranjang.",
+    };
+  return shippingOptions(user.address, coverCount(rows));
+}
+
+export async function createOrder(user, itemIds, requested) {
   const {
     name: recipientName,
     phone: recipientPhone,
@@ -68,11 +86,27 @@ export async function createOrder(user, itemIds) {
           message: "Salah satu produk yang dipilih sudah tidak tersedia.",
         };
       }
+      const options = shippingOptions(shippingAddress, coverCount(items));
+      const shippingQuote = requested
+        ? options.find((o) => o.service === requested.service)
+        : options[0];
+      if (
+        !shippingQuote ||
+        (requested &&
+          (requested.cost !== shippingQuote.cost ||
+            requested.quantity !== shippingQuote.quantity))
+      ) {
+        return {
+          message: "Ongkir berubah. Periksa kembali ringkasan belanja.",
+        };
+      }
       const total = items.reduce(
         (sum, { unitPrice, quantity }) =>
           sum + BigInt(unitPrice) * BigInt(quantity),
-        0n,
+        BigInt(shippingQuote.cost),
       );
+      if (requested && requested.total !== String(total))
+        return { message: "Total berubah. Periksa kembali keranjang." };
       if (total < 1n || total > 2_147_483_647n) {
         return {
           message:
@@ -83,16 +117,17 @@ export async function createOrder(user, itemIds) {
       const order = {
         id: randomUUID(),
         total: Number(total),
+        shippingQuote,
         userId: user.id,
         recipientName,
         recipientPhone,
         shippingAddress,
       };
-      const redirectUrl = await createPayment(order, user);
+      const { url, payment } = await createPayment(order, user);
       await tx.order.create({
         data: {
           ...order,
-          midtransRedirectUrl: redirectUrl,
+          midtransRedirectUrl: url,
           items: {
             create: items,
           },
@@ -100,7 +135,7 @@ export async function createOrder(user, itemIds) {
         select: { id: true },
       });
       await tx.cartItem.deleteMany({ where });
-      return { id: order.id, redirectUrl };
+      return { id: order.id, payment };
     },
     { timeout: 15_000 },
   );

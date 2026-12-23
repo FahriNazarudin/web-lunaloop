@@ -6,6 +6,7 @@ import { after, before, test } from "node:test";
 import Midtrans from "midtrans-client";
 
 process.env.JWT_SECRET = "lunaloop-http-test-secret-not-for-production";
+process.env.MIDTRANS_CLIENT_KEY = "SB-Mid-client-test";
 process.env.MIDTRANS_SERVER_KEY = "lunaloop-test-key";
 process.env.MIDTRANS_IS_PRODUCTION = "false";
 process.env.DATABASE_URL =
@@ -367,8 +368,8 @@ test(
     const redirectUrl = "https://app.sandbox.midtrans.com/snap/v2/vtweb/test";
     const payment = t.mock.method(
       Midtrans.Snap.prototype,
-      "createTransactionRedirectUrl",
-      async () => redirectUrl,
+      "createTransaction",
+      async () => ({ token: "test", redirect_url: redirectUrl }),
     );
     const suffix = randomUUID();
     const emails = [
@@ -388,7 +389,7 @@ test(
         email,
         password: "unused",
         phone: "08123456789",
-        address: "Alamat uji",
+        address: "Alamat uji\nKode pos: 10110\nNegara: ID",
       })),
     });
     const buyer = users.find(({ email }) => email === emails[0]);
@@ -464,16 +465,45 @@ test(
       (await cart.json()).items.find(({ id }) => id === picked.id).price,
       21000,
     );
-    function checkout(itemIds) {
+    const shipping = {
+      service: "Pos Reguler",
+      cost: 44000,
+      quantity: 2,
+      total: "86000",
+    };
+    function checkout(itemIds, quote = shipping) {
       return request("/orders/checkout", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${signAccessToken(buyer.id)}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ itemIds }),
+        body: JSON.stringify({ itemIds, shipping: quote }),
       });
     }
+    const estimate = await request("/orders/shipping", {
+      method: "POST",
+      headers: { ...authorization.headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ itemIds: [picked.id] }),
+    });
+    assert.equal(estimate.status, 200);
+    assert.deepEqual(
+      (await estimate.json()).options.map((o) => o.cost),
+      [44000],
+    );
+    assert.equal(
+      (await checkout([picked.id], { ...shipping, service: "Pos Nextday" }))
+        .status,
+      409,
+    );
+    assert.equal(
+      (await checkout([picked.id], { ...shipping, cost: 0 })).status,
+      409,
+    );
+    assert.equal(
+      (await checkout([picked.id], { ...shipping, total: "42000" })).status,
+      409,
+    );
     assert.equal((await checkout([])).status, 400);
     assert.equal(
       (await checkout([picked.id, picked.id.toUpperCase()])).status,
@@ -489,18 +519,28 @@ test(
     assert.deepEqual(attempts.map(({ status }) => status).sort(), [201, 409]);
     const response = attempts.find(({ status }) => status === 201);
     const result = await response.json();
-    assert.equal(result.redirectUrl, redirectUrl);
+    assert.deepEqual(result.payment, {
+      token: "test",
+      clientKey: "SB-Mid-client-test",
+      isProduction: false,
+    });
+    assert.equal(
+      new URL(payment.mock.calls[0].arguments[0].callbacks.finish).pathname,
+      `/orders/${result.id}/thank-you`,
+    );
     assert.equal(payment.mock.callCount(), 1);
     assert.equal(
       payment.mock.calls[0].arguments[0].transaction_details.gross_amount,
-      42000,
+      86000,
     );
 
     const order = await prisma.order.findUnique({
       where: { id: result.id },
       include: { items: true },
     });
-    assert.equal(order.total, 42000);
+    assert.equal(order.total, 86000);
+    assert.equal(order.shippingQuote.service, "Pos Reguler");
+    assert.equal(order.shippingQuote.cost, 44000);
     assert.equal(order.items[0].unitPrice, 21000);
     assert.equal(order.items[0].categoryName, "Thermal");
     assert.deepEqual(

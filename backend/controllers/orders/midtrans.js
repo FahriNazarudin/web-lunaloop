@@ -4,17 +4,32 @@ import { appUrl } from "../../src/config.js";
 
 const serverKey = process.env.MIDTRANS_SERVER_KEY?.trim();
 const isProduction = process.env.MIDTRANS_IS_PRODUCTION === "true";
+const clientKey = process.env.MIDTRANS_CLIENT_KEY?.trim();
+const origin = isProduction
+  ? "https://app.midtrans.com"
+  : "https://app.sandbox.midtrans.com";
 const snap = new Midtrans.Snap({ serverKey, isProduction });
 snap.httpClient.http_client.defaults.timeout = 4500;
 snap.httpClient.http_client.defaults.maxRedirects = 0;
 
 export class MidtransUnavailable extends Error {}
 
+// Existing orders store the Snap URL, whose final path segment is the token.
+export function snapOptions(redirectUrl) {
+  if (!clientKey || !redirectUrl) return null;
+  const url = URL.parse(redirectUrl);
+  if (url?.origin !== origin) return null;
+  const token = url.pathname.match(
+    /^\/snap\/v\d+\/(?:vtweb|redirection)\/([a-zA-Z0-9_-]+)\/?$/,
+  )?.[1];
+  return token ? { token, clientKey, isProduction } : null;
+}
+
 export async function createPayment(order, customer) {
-  if (!serverKey) throw new MidtransUnavailable();
+  if (!serverKey || !clientKey) throw new MidtransUnavailable();
 
   try {
-    const url = await snap.createTransactionRedirectUrl({
+    const { token, redirect_url: url } = await snap.createTransaction({
       transaction_details: { order_id: order.id, gross_amount: order.total },
       customer_details: {
         first_name: customer.name,
@@ -22,13 +37,13 @@ export async function createPayment(order, customer) {
         phone: order.recipientPhone,
       },
       credit_card: { secure: true },
-      callbacks: { finish: new URL(`/orders/${order.id}`, appUrl).href },
+      callbacks: {
+        finish: new URL(`/orders/${order.id}/thank-you`, appUrl).href,
+      },
     });
-    const origin = isProduction
-      ? "https://app.midtrans.com"
-      : "https://app.sandbox.midtrans.com";
-    if (new URL(url).origin !== origin) throw new MidtransUnavailable();
-    return url;
+    const payment = snapOptions(url);
+    if (!payment || payment.token !== token) throw new MidtransUnavailable();
+    return { url, payment };
   } catch {
     throw new MidtransUnavailable();
   }

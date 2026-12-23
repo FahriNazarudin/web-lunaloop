@@ -3,10 +3,13 @@ import { randomUUID } from "node:crypto";
 import { createPayment } from "../controllers/orders/midtrans.js";
 
 if (
+  !process.env.MIDTRANS_CLIENT_KEY?.trim().startsWith("SB-Mid-client-") ||
   process.env.MIDTRANS_IS_PRODUCTION !== "false" ||
   !process.env.MIDTRANS_SERVER_KEY?.trim().startsWith("SB-Mid-server-")
 ) {
-  console.error("Isi Server Key Sandbox dan MIDTRANS_IS_PRODUCTION=false.");
+  console.error(
+    "Gunakan Client Key (SB-Mid-client-) dan Server Key (SB-Mid-server-) dari akun Sandbox yang sama dengan MIDTRANS_IS_PRODUCTION=false.",
+  );
   process.exitCode = 1;
 } else {
   const id = `lunaloop-test-${randomUUID()}`;
