@@ -12,7 +12,10 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node prisma/seed.js",
     "format": "prettier . --write --ignore-unknown && prisma format",
-    "test": "node --test"
+    "test": "node --test",
+    "serve:sandbox": "node --watch --import ./scripts/sandbox.js src/server.js",
+    "midtrans:check": "node scripts/check-midtrans.js",
+    "serve:vercel": "node --watch --import ./scripts/sandbox.js src/server.js --vercel-catalog"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

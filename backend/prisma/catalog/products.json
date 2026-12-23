@@ -1,0 +1,52 @@
+[
+  {
+    "id": "f21f8ab5-7228-4b00-9fa4-7b9d47882217",
+    "name": "Skull Volt",
+    "price": 285000,
+    "description": "Cover putih dengna corak 1980-an",
+    "createdAt": "2026-12-04T09:47:18.263Z",
+    "status": "active",
+    "variantPrices": {
+      "Tennis": 325000,
+      "Thermal": 285000,
+      "Non-Thermal": 285000
+    },
+    "file": "skull-volt.webp"
+  },
+  {
+    "id": "fe2e2af4-b6e0-4464-a7e5-4c33b3cd8d03",
+    "name": "Ripple Pink",
+    "price": 32000,
+    "description": "cover pink",
+    "createdAt": "2026-01-01T00:00:04.000Z",
+    "status": "active",
+    "file": "ripple-pink.webp"
+  },
+  {
+    "id": "8a773897-c327-4294-aa47-b81b3bca6b7f",
+    "name": "Snake dot",
+    "price": 320000,
+    "description": "Cover bentuk ular",
+    "createdAt": "2026-01-01T00:00:03.000Z",
+    "status": "active",
+    "file": "snake-dot.webp"
+  },
+  {
+    "id": "930ed591-6696-495b-9fc2-a595ea1424d5",
+    "name": "Sugar Skull",
+    "price": 3200000,
+    "description": "cover tengkorak pink",
+    "createdAt": "2026-01-01T00:00:02.000Z",
+    "status": "active",
+    "file": "sugar-skull.webp"
+  },
+  {
+    "id": "cf428940-9494-41a7-a9e1-6eb5c995073d",
+    "name": "Ribbon Dream",
+    "price": 320000,
+    "description": "Cover padel pink ribbon",
+    "createdAt": "2026-01-01T00:00:01.000Z",
+    "status": "active",
+    "file": "ribbon-dream.webp"
+  }
+]

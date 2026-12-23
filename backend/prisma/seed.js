@@ -3,36 +3,13 @@ import { hashPassword, validPassword } from "../helpers/bcrypt.js";
 import { normalizeEmail, validEmail } from "../helpers/email.js";
 import { prisma } from "../src/config.js";
 
-const items = [
-  [
-    "fe2e2af4-b6e0-4464-a7e5-4c33b3cd8d03",
-    "mug",
-    "Cangkir Sora",
-    89000,
-    "Cangkir stoneware bertekstur halus dengan glasir krem berbintik. Pegangannya yang bulat pas untuk menemani kopi pagi atau teh sore.",
-  ],
-  [
-    "8a773897-c327-4294-aa47-b81b3bca6b7f",
-    "lamp",
-    "Lampu Meja Nara",
-    389000,
-    "Lampu meja dengan kap linen berlekuk lembut dan kaki kayu gelap. Cahayanya hangat untuk sudut baca atau meja samping tempat tidur.",
-  ],
-  [
-    "930ed591-6696-495b-9fc2-a595ea1424d5",
-    "vase",
-    "Vas Terra",
-    179000,
-    "Vas keramik berlapis glasir hijau zaitun dengan leher bertekstur. Cocok untuk satu tangkai, rangkaian sederhana, atau dipajang sendiri.",
-  ],
-  [
-    "cf428940-9494-41a7-a9e1-6eb5c995073d",
-    "cushion",
-    "Bantal Linen Rami",
-    149000,
-    "Bantal dekoratif berwarna oat dengan sarung linen bertekstur. Padukan dengan sofa favorit untuk menambah nuansa hangat pada ruang duduk.",
-  ],
-];
+const directory = process.argv.includes("--covers") ? "catalog" : "demo-images";
+const items = JSON.parse(
+  await readFile(
+    new URL(`./${directory}/products.json`, import.meta.url),
+    "utf8",
+  ),
+);
 
 async function seedAccounts() {
   const accounts = [];
@@ -92,21 +69,18 @@ try {
   if (!resetProducts) await seedAccounts();
 
   const rows = await Promise.all(
-    items.map(async ([id, imageName, name, price, description], index) => ({
-      id,
-      name,
-      price,
-      description,
+    items.map(async ({ file, createdAt, ...product }) => ({
+      ...product,
+      createdAt: new Date(createdAt),
       images: {
         create: {
-          name: `${imageName}.webp`,
+          name: file,
           position: 0,
           data: await readFile(
-            new URL(`./demo-images/${imageName}.webp`, import.meta.url),
+            new URL(`./${directory}/${file}`, import.meta.url),
           ),
         },
       },
-      createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, items.length - index)),
     })),
   );
   await prisma.$transaction(async (tx) => {
@@ -119,7 +93,7 @@ try {
       });
     }
   });
-  console.info("Katalog contoh tersedia.");
+  console.info("Seed katalog LunaLoop selesai.");
 } finally {
   await prisma.$disconnect();
 }

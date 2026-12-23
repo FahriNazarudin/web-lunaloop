@@ -1,0 +1,38 @@
+[
+  {
+    "id": "fe2e2af4-b6e0-4464-a7e5-4c33b3cd8d03",
+    "name": "Cangkir Sora",
+    "price": 89000,
+    "description": "Cangkir stoneware bertekstur halus dengan glasir krem berbintik. Pegangannya yang bulat pas untuk menemani kopi pagi atau teh sore.",
+    "createdAt": "2026-01-01T00:00:04.000Z",
+    "status": "active",
+    "file": "mug.webp"
+  },
+  {
+    "id": "8a773897-c327-4294-aa47-b81b3bca6b7f",
+    "name": "Lampu Meja Nara",
+    "price": 389000,
+    "description": "Lampu meja dengan kap linen berlekuk lembut dan kaki kayu gelap. Cahayanya hangat untuk sudut baca atau meja samping tempat tidur.",
+    "createdAt": "2026-01-01T00:00:03.000Z",
+    "status": "active",
+    "file": "lamp.webp"
+  },
+  {
+    "id": "930ed591-6696-495b-9fc2-a595ea1424d5",
+    "name": "Vas Terra",
+    "price": 179000,
+    "description": "Vas keramik berlapis glasir hijau zaitun dengan leher bertekstur. Cocok untuk satu tangkai, rangkaian sederhana, atau dipajang sendiri.",
+    "createdAt": "2026-01-01T00:00:02.000Z",
+    "status": "active",
+    "file": "vase.webp"
+  },
+  {
+    "id": "cf428940-9494-41a7-a9e1-6eb5c995073d",
+    "name": "Bantal Linen Rami",
+    "price": 149000,
+    "description": "Bantal dekoratif berwarna oat dengan sarung linen bertekstur. Padukan dengan sofa favorit untuk menambah nuansa hangat pada ruang duduk.",
+    "createdAt": "2026-01-01T00:00:01.000Z",
+    "status": "active",
+    "file": "cushion.webp"
+  }
+]
