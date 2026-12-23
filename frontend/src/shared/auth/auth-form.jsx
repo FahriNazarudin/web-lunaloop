@@ -68,7 +68,8 @@ export default function AuthForm({ mode, inDialog = false }) {
     if (
       state?.from === routes.order.index ||
       (typeof state?.from === "string" &&
-        matchPath(routes.order.detail, state.from))
+        (matchPath(routes.order.detail, state.from) ||
+          matchPath(routes.order.thankYou, state.from)))
     ) {
       return <Navigate to={state.from} replace />;
     }

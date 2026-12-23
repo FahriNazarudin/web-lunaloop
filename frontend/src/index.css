@@ -755,3 +755,16 @@ details[open]::details-content {
   border-color: var(--line);
   background-color: white;
 }
+
+.profile-form :is(.ui-input, select):focus,
+.profile-form .profile-phone:focus-within {
+  border-color: var(--primary);
+  outline: 2px solid transparent;
+  box-shadow: none;
+}
+
+.profile-form :is(.ui-input, select)[aria-invalid="true"],
+.profile-form .profile-phone:has(input[aria-invalid="true"]) {
+  @apply border-red-600;
+  box-shadow: none;
+}

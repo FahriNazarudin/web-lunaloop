@@ -80,6 +80,7 @@ instance.interceptors.response.use(
     if (!response && error.status) throw error;
     throw Object.assign(new Error(response?.data?.message || unavailable), {
       status: response?.status,
+      field: response?.data?.field,
     });
   },
 );

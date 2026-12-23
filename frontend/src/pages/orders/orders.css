@@ -1,0 +1,105 @@
+.shop-theme .order-page {
+  --paper: #fff;
+  --ink: #232323;
+  --muted: #495970;
+  --primary: #364fff;
+  --line: #dee6f2;
+  --photo-surface: #f3f3f3;
+  background: var(--paper);
+  color: var(--ink);
+}
+.order-label {
+  color: #72849f;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.order-action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.125rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  color: var(--primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.order-action:hover {
+  background: #eef2ff;
+}
+.order-solid,
+.order-solid:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: white;
+}
+.order-solid:hover {
+  background: #424242;
+}
+.order-badge {
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #39475a;
+  background: #f1f5f9;
+}
+.order-badge:is([data-status="processing"], [data-status="pending"]) {
+  color: #ad5400;
+  background: #fff9e9;
+}
+.order-badge:is([data-status="paid"], [data-status="delivered"]) {
+  color: #087d38;
+  background: #edfcf3;
+}
+.order-badge[data-status="shipped"],
+.order-estimate {
+  background: #e2ebff;
+  color: var(--primary);
+}
+.order-badge:is(
+  [data-status="denied"],
+  [data-status="cancelled"],
+  [data-status="expired"]
+) {
+  color: #b32940;
+  background: #fff1f2;
+}
+.order-row { grid-template-columns: minmax(0, 1fr) auto; }
+@media (min-width: 1024px) {
+  .order-row {
+    grid-template-columns: 24fr 15fr 17fr 23fr minmax(12rem, 21fr);
+  }
+}
+@media (max-width: 520px) {
+  .order-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .order-row > :last-child {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+  .order-row > :nth-child(4) {
+    grid-column: 1 / -1;
+  }
+  .order-row .order-badge {
+    max-width: 8rem;
+    text-align: center;
+  }
+}
+@media print {
+  .shop-theme:has(.order-receipt) .store-nav,
+  .order-receipt :is(button, a) {
+    display: none;
+  }
+  .order-receipt li {
+    break-inside: avoid;
+  }
+}

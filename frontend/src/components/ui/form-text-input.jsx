@@ -42,7 +42,7 @@ export function TextInput({
       )}
       <Control
         id={id}
-        className={cn("min-h-11 bg-paper md:text-base", className)}
+        className={cn("min-h-11 rounded-2xl bg-paper md:text-base", className)}
         required={mandatory || required}
         aria-invalid={error ? true : invalid}
         aria-describedby={descriptionIds || undefined}

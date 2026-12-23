@@ -18,6 +18,7 @@ export const routes = {
   order: {
     index: "/orders",
     detail: "/orders/:id",
+    thankYou: "/orders/:id/thank-you",
   },
   profile: "/profile",
   admin: {

@@ -96,6 +96,35 @@ export function OrderStatus({ order, compact = false, highlighted = false }) {
   );
 }
 
+export function OrderImage({ item, className }) {
+  const style = cn("shrink-0 bg-photo-surface object-contain", className);
+  return item.imageUri ? (
+    <img src={item.imageUri} alt="" loading="lazy" className={style} />
+  ) : (
+    <span
+      className={cn(style, "grid place-items-center text-muted")}
+      aria-hidden="true"
+    >
+      <Package size={20} />
+    </span>
+  );
+}
+
+export function OrderProduct({ item, children }) {
+  return (
+    <>
+      {item.imageUri !== undefined && (
+        <OrderImage item={item} className="size-12 rounded-md sm:size-14" />
+      )}
+      <div className="min-w-0 break-anywhere">
+        <p className="font-medium">{item.productName}</p>
+        <p className="text-sm text-muted">{item.categoryName}</p>
+        {children}
+      </div>
+    </>
+  );
+}
+
 export function OrderItems({ items, columnDivider = false }) {
   return (
     <ul
@@ -120,27 +149,7 @@ export function OrderItems({ items, columnDivider = false }) {
               columnDivider && "py-3 pe-3",
             )}
           >
-            {item.imageUri ? (
-              <img
-                src={item.imageUri}
-                alt=""
-                width={56}
-                height={56}
-                loading="lazy"
-                className="size-12 shrink-0 rounded-md bg-photo-surface object-contain sm:size-14"
-              />
-            ) : item.imageUri === null ? (
-              <span
-                className="grid size-12 shrink-0 place-items-center rounded-md bg-photo-surface text-muted sm:size-14"
-                aria-hidden="true"
-              >
-                <Package size={20} />
-              </span>
-            ) : null}
-            <div className="min-w-0 break-anywhere">
-              <p className="font-medium">{item.productName}</p>
-              <p className="text-sm text-muted">{item.categoryName}</p>
-            </div>
+            <OrderProduct item={item} />
           </div>
           <span
             className={cn(
@@ -171,6 +180,41 @@ export function OrderAddress({ order }) {
   );
 }
 
+function PackingGuide({ quote }) {
+  const country = new Intl.DisplayNames(["id"], { type: "region" }).of(
+    quote.country,
+  );
+  return (
+    <section className="grid gap-2 border-t border-outline pt-4 text-sm">
+      <h3 className="font-semibold">Panduan packing</h3>
+      <p>
+        {country}
+        {quote.postalCode && " · " + quote.postalCode} · {quote.service}
+      </p>
+      <p>
+        {quote.quantity} cover ({quote.quantity * 300} g) · {quote.count} dus
+      </p>
+      <ul className="grid gap-2">
+        {quote.plan.map((box) => (
+          <li
+            key={box.id + "-" + box.covers}
+            className="rounded-control bg-subtle p-3"
+          >
+            <p className="font-medium">
+              {box.count} × Dus {box.id} · {box.dimensions.join(" × ")} cm
+            </p>
+            <p>
+              Masukkan {box.covers} cover per dus. Tarif{" "}
+              {formatPrice(box.price)} per dus.
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p className="font-semibold">Total ongkir {formatPrice(quote.cost)}</p>
+    </section>
+  );
+}
+
 export function OrderDetails({ order }) {
   return (
     <div className="mt-4 grid gap-4">
@@ -182,6 +226,7 @@ export function OrderDetails({ order }) {
         <h3 className="font-semibold">Alamat pengiriman</h3>
         <OrderAddress order={order} />
       </section>
+      {order.shippingQuote && <PackingGuide quote={order.shippingQuote} />}
     </div>
   );
 }

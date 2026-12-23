@@ -1,0 +1,64 @@
+import { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { Field, FieldError, FieldLabel } from "../../components/ui/field";
+import { phoneCountries, splitPhone } from "./phone";
+
+export default function PhoneField({ value, defaultCountry, error }) {
+  const id = useId();
+  const [{ country, number }, setPhone] = useState(() =>
+    splitPhone(value, defaultCountry),
+  );
+  const selected = phoneCountries.find((option) => option.code === country);
+
+  return (
+    <Field className="sm:col-span-2">
+      <FieldLabel htmlFor={id}>
+        Nomor telepon{" "}
+        <span className="text-destructive" aria-hidden="true">
+          *
+        </span>
+      </FieldLabel>
+      <div className="profile-phone flex min-h-11 items-stretch rounded-2xl border border-input bg-paper shadow-sm focus-within:ring-1 focus-within:ring-ring">
+        <div className="relative flex shrink-0 items-center gap-2 border-r border-outline px-3 focus-within:underline">
+          <span aria-hidden="true">
+            {selected.flag} {selected.prefix}
+          </span>
+          <ChevronDown size={15} aria-hidden="true" />
+          <select
+            name="phoneCountry"
+            aria-label="Kode negara telepon"
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
+            value={country}
+            onChange={(event) =>
+              setPhone({ country: event.target.value, number })
+            }
+          >
+            {phoneCountries.map(({ code, name, prefix, flag }) => (
+              <option key={code} value={code}>
+                {flag} {name} ({prefix})
+              </option>
+            ))}
+          </select>
+        </div>
+        <input
+          id={id}
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel-national"
+          className="min-w-0 flex-1 rounded-r-2xl bg-transparent px-3 text-base outline-none"
+          placeholder={country === "ID" ? "82123456789" : "Nomor telepon"}
+          value={number}
+          onChange={(event) =>
+            setPhone(splitPhone(event.target.value, country))
+          }
+          maxLength={24}
+          required
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? id + "-error" : undefined}
+        />
+      </div>
+      <FieldError id={id + "-error"} error={{ message: error }} />
+    </Field>
+  );
+}

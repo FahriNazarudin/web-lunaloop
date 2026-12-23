@@ -100,11 +100,11 @@ function* loadOrderDetail({ type, payload }) {
   }
 }
 
-function* checkout({ payload: { key, itemIds, onSuccess } }) {
+function* checkout({ payload: { key, itemIds, shipping, onSuccess } }) {
   try {
-    const { redirectUrl } = yield call(orderAPI.checkout, itemIds);
+    const order = yield call(orderAPI.checkout, itemIds, shipping);
     yield put(getCart());
-    yield call(onSuccess, redirectUrl);
+    yield call(onSuccess, order);
     yield put(checkoutFinished());
   } catch (error) {
     if (error.status === 409) yield put(getCart());

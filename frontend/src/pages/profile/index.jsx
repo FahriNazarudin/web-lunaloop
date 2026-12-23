@@ -1,4 +1,11 @@
-import { statusClasses } from "../../components/common/status";
+import { z } from "zod";
+import { loginSchema } from "../../schemas/login-schema";
+import { registerSchema } from "../../schemas/register-schema";
+import authAPI from "../../api-backend/auth-backend";
+import { apiAuthResponseSuccess } from "../../store/auth/actions";
+import { REFRESH_AUTH } from "../../store/auth/actionType";
+import PhoneField from "./phone-field";
+import { internationalPhone } from "./phone";
 import Button from "../../components/common/button";
 import {
   Card,
@@ -8,17 +15,24 @@ import {
 } from "../../components/ui/card";
 import { FieldGroup } from "../../components/ui/field";
 import { TextInput } from "../../components/ui/form-text-input";
-import { Link } from "react-router";
-import { useId, useState } from "react";
+import { useState } from "react";
+import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
-import { MapPin, UserRound } from "lucide-react";
-import { authRequested } from "../../store/auth/actions";
+import { LockKeyhole } from "lucide-react";
 import RequireSession from "../../components/layout/require-session";
 import {
   shippingProfileSchema,
   maxAddressLength,
 } from "../../schemas/shipping-profile-schema";
 import { routes } from "../../utils/routes";
+
+// ISO codes present in the international Pos tariff file.
+const regionNames = new Intl.DisplayNames(["id"], { type: "region" });
+const countries =
+  "AD AE AF AG AI AL AM AN AO AR AS AT AU AW AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU IC IE IL IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KV KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SY SZ TA TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WS XB XE XM XN XS XZ YE YT ZA ZM ZR ZW"
+    .split(" ")
+    .map((code) => ({ code, name: regionNames.of(code) }))
+    .sort((a, b) => a.name.localeCompare(b.name, "id"));
 
 const addressFields = [
   { name: "village", label: "Kelurahan", autoComplete: "address-level4" },
@@ -30,152 +44,203 @@ const addressFields = [
 
 function readAddress(address = "") {
   const lines = address.split(/\r?\n/);
+  const country = lines.at(-1).match(/^Negara: ([A-Z]{2})$/)?.[1];
+  if (country) lines.pop();
   const details = lines.slice(-addressFields.length);
   const street = lines.slice(0, -addressFields.length).join("\n");
   if (
     !street ||
     !addressFields.every(({ label }, index) =>
-      details[index]?.startsWith(`${label}: `),
+      details[index]?.startsWith(`${label}: `)
     )
   ) {
-    return { street: address };
+    return { street: lines.join("\n"), country };
   }
 
   return {
+    country: country ?? "ID",
     street,
     ...Object.fromEntries(
       addressFields.map(({ name, label }, index) => [
         name,
         details[index].slice(label.length + 2),
-      ]),
+      ])
     ),
   };
 }
 
-function ProfileContent() {
-  const {
-    session: { user },
-    request,
-  } = useSelector((state) => state.auth);
+const passwordSchema = z
+  .object({
+    currentPassword: loginSchema.shape.password,
+    newPassword: registerSchema.shape.password,
+    confirmPassword: z.string().min(1, "Ulangi kata sandi baru."),
+  })
+  .refine(
+    ({ newPassword, confirmPassword }) => newPassword === confirmPassword,
+    {
+      path: ["confirmPassword"],
+      message: "Konfirmasi kata sandi belum cocok.",
+    }
+  );
+
+function ProfileContent({ user }) {
   const dispatch = useDispatch();
-  const shippingId = useId();
-  const [edited, setEdited] = useState(false);
+  const [firstName, ...lastName] = user.name.trim().split(/\s+/);
   const [fieldErrors, setFieldErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [hasCurrentPassword, setHasCurrentPassword] = useState(false);
+  const [shippingEdited, setShippingEdited] = useState(false);
   const address = readAddress(user.address ?? "");
-  const saving = request.id === shippingId && request.pending;
-  const shippingError = request.id === shippingId && request.error;
-  const saved = request.id === shippingId && !edited && request.message;
+  const [country, setCountry] = useState(address.country ?? "");
 
-  function saveShipping(event) {
+  async function saveProfile(event) {
     event.preventDefault();
-    if (request.pending) return;
-    const values = Object.fromEntries(new FormData(event.currentTarget));
-    const result = shippingProfileSchema.safeParse(values);
-    if (!result.success) {
-      setFieldErrors(
-        Object.fromEntries(
-          result.error.issues.map(({ path, message }) => [path[0], message]),
-        ),
-      );
-      return;
+    if (saving) return;
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
+    const first = values.firstName.trim();
+    const name = [first, values.lastName.trim()].filter(Boolean).join(" ");
+    const fields = { name };
+    const errors = {};
+    if (!first) errors.firstName = "Masukkan nama depan.";
+    else if (name.length > 100)
+      errors.lastName = "Nama lengkap maksimal 100 karakter.";
+
+    if (shippingEdited) {
+      values.phone = internationalPhone(values.phone, values.phoneCountry);
+      const result = shippingProfileSchema.safeParse(values);
+      if (!result.success) {
+        for (const issue of result.error.issues)
+          errors[issue.path[0]] ??= issue.message;
+      } else {
+        const { phone, street, country } = result.data;
+        fields.phone = phone;
+        fields.address = [
+          street,
+          ...addressFields.map(
+            ({ name, label }) => `${label}: ${result.data[name]}`
+          ),
+          `Negara: ${country}`,
+        ].join("\n");
+        if (fields.address.length > maxAddressLength)
+          errors.street =
+            "Ringkas alamat pengiriman hingga maksimal 1.000 karakter.";
+      }
     }
 
-    const { phone, street } = result.data;
-    const address = [
-      street,
-      ...addressFields.map(
-        ({ name, label }) => `${label}: ${result.data[name]}`,
-      ),
-    ].join("\n");
-    if (address.length > maxAddressLength) {
-      setFieldErrors({
-        street: "Ringkas alamat pengiriman hingga maksimal 1.000 karakter.",
-      });
+    if (values.currentPassword) {
+      const result = passwordSchema.safeParse(values);
+      if (!result.success) {
+        for (const issue of result.error.issues)
+          errors[issue.path[0]] ??= issue.message;
+      } else {
+        fields.currentPassword = result.data.currentPassword;
+        fields.newPassword = result.data.newPassword;
+      }
+    }
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) {
+      form.elements.namedItem(Object.keys(errors)[0])?.focus();
       return;
     }
-
-    setFieldErrors({});
-    const fields = { phone, address };
-    setEdited(false);
-    dispatch(
-      authRequested({ id: shippingId, mode: "shipping-profile", fields }),
-    );
+    setSaving(true);
+    try {
+      const updated = await authAPI.updateProfile(fields);
+      dispatch(apiAuthResponseSuccess(REFRESH_AUTH, updated));
+      setShippingEdited(false);
+      setHasCurrentPassword(false);
+      for (const input of form.querySelectorAll('input[type="password"]'))
+        input.value = "";
+      toast.success("Perubahan profil tersimpan.");
+    } catch (error) {
+      if (error.field) setFieldErrors({ [error.field]: error.message });
+      toast.error(error.message);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
-    <section className="shop-container shop-page">
+    <section className="shop-container shop-page [&_.common-button]:!rounded-2xl">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3 tablet:mb-8">
-        <h1 className="shop-heading">Profil</h1>
-
+        <h1 className="shop-heading">Detail profil</h1>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" to={routes.order.index}>
+            Pesanan saya
+          </Button>
+          <Button variant="outline" to={routes.product.index}>
+            Jelajahi koleksi
+          </Button>
+        </div>
       </header>
-      <div className="grid items-start gap-4 tablet:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] tablet:gap-6">
-        <Card className="min-w-0 overflow-hidden rounded-panel bg-paper pt-0 shadow-none">
-          <CardHeader className="flex-row items-center gap-3">
-            <UserRound
-              className="shrink-0 text-muted"
-              aria-hidden="true"
-              size={20}
-            />
-            <CardTitle className="text-lg">Informasi akun</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-6">
-            <dl className="profile-details grid gap-3 text-sm">
-              <div>
-                <dt>Nama</dt>
-                <dd className="font-medium">{user.name}</dd>
-              </div>
-              <div>
-                <dt>Email</dt>
-                <dd>{user.email}</dd>
-              </div>
-            </dl>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" to={routes.order.index}>
-                Pesanan saya
-              </Button>
-              <Button variant="outline" to={routes.product.index}>
-                Jelajahi koleksi
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="min-w-0 overflow-hidden rounded-panel bg-paper pt-0 shadow-none">
-          <CardHeader className="flex-row items-center gap-3">
-            <MapPin
-              className="shrink-0 text-muted"
-              aria-hidden="true"
-              size={20}
-            />
-            <CardTitle className="text-lg">Data pengiriman</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form
-              key={user.id}
-              className="grid gap-5"
-              noValidate
-              onSubmit={saveShipping}
-              onChange={(event) => {
-                setEdited(true);
-                const { name } = event.target;
-                setFieldErrors((errors) => ({ ...errors, [name]: undefined }));
-              }}
-            >
-              <FieldGroup className="sm:grid-cols-2">
+      <form
+        className="profile-form"
+        noValidate
+        onSubmit={saveProfile}
+        onChange={(event) => {
+          const { name, value, form } = event.target;
+          if (name === "currentPassword") {
+            setHasCurrentPassword(Boolean(value));
+            if (!value) {
+              form.elements.newPassword.value = "";
+              form.elements.confirmPassword.value = "";
+            }
+          }
+          setFieldErrors((errors) => ({
+            ...errors,
+            ...(name === "currentPassword" && !value && {
+              newPassword: undefined,
+              confirmPassword: undefined,
+            }),
+            ...(name === "firstName" && { lastName: undefined }),
+            ...(name === "newPassword" && { confirmPassword: undefined }),
+            [name === "phoneCountry" ? "phone" : name]: undefined,
+          }));
+        }}
+      >
+        <fieldset disabled={saving} className="min-w-0">
+          <Card className="w-full min-w-0 overflow-hidden rounded-panel bg-paper shadow-none">
+            <CardContent className="grid gap-4">
+              <FieldGroup className="sm:grid-cols-2 lg:grid-cols-3">
+                <TextInput
+                  name="firstName"
+                  label="Nama depan"
+                  autoComplete="given-name"
+                  defaultValue={firstName}
+                  maxLength={100}
+                  mandatory
+                  error={fieldErrors.firstName}
+                />
+                <TextInput
+                  name="lastName"
+                  error={fieldErrors.lastName}
+                  label="Nama belakang"
+                  autoComplete="family-name"
+                  defaultValue={lastName.join(" ")}
+                  maxLength={100}
+                />
+                <TextInput
+                  label="Email"
+                  autoComplete="username"
+                  type="email"
+                  value={user.email}
+                  readOnly
+                  className="bg-subtle text-muted sm:col-span-2 lg:col-span-1"
+                />
+              </FieldGroup>
+              <FieldGroup
+                className="sm:grid-cols-2"
+                onChange={() => setShippingEdited(true)}
+              >
+                <PhoneField
+                  value={user.phone}
+                  defaultCountry={address.country}
+                  error={fieldErrors.phone}
+                />
                 <div className="sm:col-span-2">
                   <TextInput
-                    label="Nomor telepon"
-                    type="tel"
-                    name="phone"
-                    autoComplete="tel"
-                    mandatory
-                    maxLength={24}
-                    defaultValue={user.phone ?? ""}
-                    error={fieldErrors.phone}
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <TextInput
-                    label="Jalan"
+                    label="Nama jalan dan nomor rumah"
+                    placeholder="Contoh: Jl. Melati No. 12, RT 03/RW 05"
                     multiline
                     className="min-h-20"
                     name="street"
@@ -187,47 +252,96 @@ function ProfileContent() {
                     error={fieldErrors.street}
                   />
                 </div>
+                <label className="grid gap-2 text-sm font-medium sm:col-span-2">
+                  Negara tujuan *
+                  <select
+                    name="country"
+                    aria-invalid={Boolean(fieldErrors.country)}
+                    aria-describedby={fieldErrors.country ? "country-error" : undefined}
+                    autoComplete="country"
+                    required
+                    value={country}
+                    onChange={(event) => setCountry(event.target.value)}
+                    className="h-11 w-full min-w-0 rounded-2xl border border-outline bg-paper px-3 text-base font-normal"
+                  >
+                    <option value="">Pilih negara</option>
+                    <option value="ID">Indonesia</option>
+                    {countries.map(({ code, name }) => (
+                      <option key={code} value={code}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                  {fieldErrors.country && (
+                    <span id="country-error" role="alert" className="text-error-text">
+                      {fieldErrors.country}
+                    </span>
+                  )}
+                </label>
                 {addressFields.map(({ name, label, autoComplete }) => (
                   <TextInput
                     key={name}
                     label={label}
                     name={name}
-                    type={name === "postalCode" ? "number" : "text"}
-                    autoComplete={autoComplete}
-                    mandatory
-                    maxLength={
-                      name === "postalCode" ? undefined : maxAddressLength
+                    inputMode={
+                      name === "postalCode" && country === "ID"
+                        ? "numeric"
+                        : undefined
                     }
+                    autoComplete={autoComplete}
+                    mandatory={country === "ID" || name === "city"}
+                    maxLength={name === "postalCode" ? 20 : maxAddressLength}
                     defaultValue={address[name] ?? ""}
                     error={fieldErrors[name]}
                   />
                 ))}
               </FieldGroup>
-              {shippingError && !edited ? (
-                <p className={`${statusClasses("error")} !m-0`} role="alert">
-                  {shippingError}
-                </p>
-              ) : null}
-              {saved ? (
-                <p className={`${statusClasses("success")} !m-0`} role="status">
-                  {saved}
-                </p>
-              ) : null}
-              <Button type="submit" disabled={request.pending}>
-                {saving ? "Menyimpan…" : "Simpan data pengiriman"}
+            </CardContent>
+
+            <CardContent>
+              <FieldGroup className="lg:grid-cols-3">
+                <TextInput
+                  label="Kata sandi saat ini"
+                  name="currentPassword"
+                  type="password"
+                  autoComplete="current-password"
+                  error={fieldErrors.currentPassword}
+                />
+                <TextInput
+                  label="Kata sandi baru"
+                  name="newPassword"
+                  disabled={!hasCurrentPassword}
+                  className="disabled:bg-subtle"
+                  type="password"
+                  autoComplete="new-password"
+                  error={fieldErrors.newPassword}
+                />
+                <TextInput
+                  label="Ulangi kata sandi baru"
+                  name="confirmPassword"
+                  disabled={!hasCurrentPassword}
+                  className="disabled:bg-subtle"
+                  type="password"
+                  autoComplete="new-password"
+                  error={fieldErrors.confirmPassword}
+                />
+              </FieldGroup>
+              <Button className="mt-6" type="submit" disabled={saving}>
+                {saving ? "Menyimpan…" : "Simpan perubahan"}
               </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
+            </CardContent>
+          </Card>
+        </fieldset>
+      </form>
     </section>
   );
 }
 
 export default function ProfilePage() {
+  const user = useSelector((state) => state.auth.session.user);
   return (
     <RequireSession customer>
-      <ProfileContent />
+      {user && <ProfileContent key={user.id} user={user} />}
     </RequireSession>
   );
 }

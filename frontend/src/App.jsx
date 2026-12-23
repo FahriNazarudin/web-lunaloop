@@ -115,6 +115,11 @@ const router = createBrowserRouter([
         HydrateFallback: InitialPage,
       },
       {
+        path: routes.order.thankYou,
+        lazy: lazyPage(() => import("./pages/orders/thank-you")),
+        HydrateFallback: InitialPage,
+      },
+      {
         path: routes.order.detail,
         lazy: lazyPage(() => import("./pages/orders/detail")),
         HydrateFallback: InitialPage,

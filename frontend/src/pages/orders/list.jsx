@@ -1,56 +1,94 @@
+import "./orders.css";
 import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router";
 import TableDetailLayout from "../../components/common/table-detail-layout";
 import RequireSession from "../../components/layout/require-session";
-import { Button } from "../../components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../../components/ui/card";
 import { getOrders } from "../../store/order";
 import { formatPrice } from "../../utils/format-idr";
-import { OrderDetailView } from "./detail";
-import { orderDate, OrderItems, OrderStatus } from "./order-summary";
+import { orderDetailPath, productDetailPath } from "../../utils/routes";
+import {
+  OrderImage,
+  orderDate,
+  paymentLabels,
+  shippingLabels,
+} from "./order-summary";
 
-function OrderListEntry({ order, onView }) {
+function OrderListEntry({ order }) {
+  const detail = orderDetailPath(order.id);
+  const quantity = order.items.reduce((sum, item) => sum + item.quantity, 0);
+  const shipping = order.paymentStatus === "paid" && order.shippingStatus;
+  const status = shipping || order.paymentStatus;
+  const label = shippingLabels[shipping] ?? paymentLabels[order.paymentStatus];
+  const number = order.id.slice(0, 8);
   return (
-    <Card className="overflow-hidden rounded-panel bg-paper pt-0 shadow-none">
-      <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-5 gap-y-2 border-b border-outline bg-paper px-4 py-4 tablet:px-6">
-        <CardTitle>
-          <time dateTime={order.createdAt}>
-            {orderDate.format(new Date(order.createdAt))}
-          </time>
-        </CardTitle>
-        <OrderStatus order={order} compact highlighted />
-      </CardHeader>
-      <CardContent className="grid gap-3 px-4 pb-4 pt-1 tablet:px-6">
-        <OrderItems items={order.items ?? []} />
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t border-outline pt-4">
-          <dl>
-            <dt className="text-sm text-muted">Total pesanan</dt>
-            <dd className="font-semibold">{formatPrice(order.total)}</dd>
-          </dl>
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11 rounded-full border-primary text-primary"
-            aria-haspopup="dialog"
-            onClick={onView}
+    <div className="order-row grid items-center gap-x-3 gap-y-2 py-5 lg:py-6">
+      <Link
+        to={detail}
+        className="flex flex-wrap items-center gap-3 font-semibold text-primary hover:underline"
+        aria-label={`Pesanan #${number}`}
+      >
+        <span className="flex -space-x-3">
+          {order.items.slice(0, 3).map((item) => (
+            <OrderImage
+              key={item.id}
+              item={item}
+              className="size-10 rounded-full border-[3px] border-white lg:size-11"
+            />
+          ))}
+        </span>
+        #{number}
+      </Link>
+      <time
+        dateTime={order.createdAt}
+        className="col-start-1 row-start-2 text-sm text-muted lg:col-auto lg:row-auto lg:text-base lg:text-ink"
+      >
+        {orderDate.format(new Date(order.createdAt))}
+      </time>
+      <span
+        data-status={status}
+        className="order-badge col-start-2 row-start-1 justify-self-end lg:col-auto lg:row-auto lg:justify-self-start"
+      >
+        {label}
+      </span>
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <strong className="font-semibold">{formatPrice(order.total)}</strong>
+        <span className="text-sm text-slate-500">untuk {quantity} item</span>
+      </div>
+      <div className="col-start-2 row-span-2 row-start-2 flex flex-wrap justify-end gap-2 lg:col-auto lg:row-auto">
+        {shipping === "shipped" && (
+          <Link
+            className="order-action order-solid"
+            to={detail + "#pengiriman"}
           >
-            Lihat detail
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+            Lacak
+          </Link>
+        )}
+        {shipping === "delivered" &&
+          order.items.length === 1 &&
+          order.items[0].productId && (
+            <Link
+              className="order-action"
+              to={productDetailPath(order.items[0].productId)}
+            >
+              Beli lagi
+            </Link>
+          )}
+        <Link
+          className="order-action"
+          aria-label={`Lihat pesanan #${number}`}
+          to={detail}
+        >
+          Lihat
+        </Link>
+      </div>
+    </div>
   );
 }
 
 function OrderList() {
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
-  const [selectedId, setSelectedId] = useState(null);
   const viewId = useId();
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.auth.session.user?.id);
@@ -64,42 +102,40 @@ function OrderList() {
 
   return (
     <div className="shop-container shop-page">
-      <header className="mb-4 tablet:mb-8">
-        <h1 className="shop-heading">Pesanan saya</h1>
-        <p className="mt-1 hidden text-sm text-muted tablet:block">
-          Lihat riwayat pembelian dan status pesananmu.
-        </p>
-      </header>
+      <h1 className="mb-6 text-2xl font-bold tracking-tight tablet:mb-10 tablet:text-3xl">
+        Pesanan saya
+      </h1>
+      {data?.orders.length > 0 && (
+        <div
+          aria-hidden="true"
+          className="order-row order-label hidden gap-x-3 pb-4 lg:grid"
+        >
+          <span>Pesanan</span>
+          <span>Tanggal</span>
+          <span>Status</span>
+          <span>Total</span>
+        </div>
+      )}
       <TableDetailLayout
         caption="Daftar pesanan"
         rows={data?.orders}
         view="card"
         showViewToggle={false}
-        cardGridClassName="lg:grid-cols-1"
-        renderCard={(order) => (
-          <OrderListEntry
-            order={order}
-            onView={() => setSelectedId(order.id)}
-          />
-        )}
+        cardGridClassName="gap-0 divide-y divide-outline border-y border-outline lg:grid-cols-1"
+        renderCard={(order) => <OrderListEntry order={order} />}
         loading={!data && !error}
         loadingText="Memuat pesanan…"
         error={error}
         onRetry={() => setRevision((current) => current + 1)}
         emptyText="Belum ada pesanan."
-        pagination={{
-          page,
-          hasMore: data?.hasMore ?? false,
-          onPageChange: setPage,
-        }}
+        pagination={
+          (page > 1 || data?.hasMore) && {
+            page,
+            hasMore: data?.hasMore ?? false,
+            onPageChange: setPage,
+          }
+        }
       />
-      {selectedId ? (
-        <OrderDetailView
-          key={selectedId}
-          id={selectedId}
-          onDismiss={() => setSelectedId(null)}
-        />
-      ) : null}
     </div>
   );
 }
