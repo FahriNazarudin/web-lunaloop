@@ -21,13 +21,13 @@ import { routes } from "../../utils/routes";
 
 const screens = {
   login: {
-    title: "Selamat datang kembali",
+    title: "Selamat datang",
     description: "Masuk ke akun LunaLoop kamu.",
     submit: "Masuk",
   },
   register: {
     title: "Buat akun",
-    description: "Buat akun LunaLoop dengan nama dan alamat email kamu.",
+    description: "Daftar dengan nama dan email kamu.",
     submit: "Daftar",
   },
   "forgot-password": {
@@ -105,10 +105,15 @@ export default function AuthForm({ mode, inDialog = false }) {
       ) : (
         <Form
           key={reset ? token : mode}
-          className="grid gap-5"
+          className={
+            !inDialog && (login || registering)
+              ? "grid min-h-[19.25rem] content-between gap-5"
+              : "grid gap-5"
+          }
           onSubmit={submit}
           useFormProps={{
             resolver: zodResolver(authSchemas[mode]),
+            mode: registering ? "onTouched" : "onSubmit",
             defaultValues: reset ? { token } : undefined,
           }}
           aria-busy={request.pending}
@@ -117,15 +122,26 @@ export default function AuthForm({ mode, inDialog = false }) {
             <>
               <FieldGroup>
                 {registering ? (
-                  <TextInput
-                    label="Nama lengkap"
-                    autoComplete="name"
-                    placeholder="Nama kamu"
-                    mandatory
-                    maxLength={100}
-                    error={errors.name?.message}
-                    {...register("name")}
-                  />
+                  <div className="grid grid-cols-2 gap-3">
+                    <TextInput
+                      label="Nama depan"
+                      autoComplete="given-name"
+                      placeholder="Nama depan"
+                      mandatory
+                      maxLength={100}
+                      error={errors.firstName?.message}
+                      {...register("firstName", { deps: "lastName" })}
+                    />
+                    <TextInput
+                      label="Nama belakang"
+                      autoComplete="family-name"
+                      placeholder="Nama belakang"
+                      mandatory
+                      maxLength={100}
+                      error={errors.lastName?.message}
+                      {...register("lastName")}
+                    />
+                  </div>
                 ) : null}
                 {reset ? null : (
                   <TextInput

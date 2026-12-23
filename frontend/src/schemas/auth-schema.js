@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { forgotPasswordSchema } from "./forgot-password-schema";
 import { loginSchema } from "./login-schema";
-import { registerSchema } from "./register-schema";
+import { registerSchema, registrationFormSchema } from "./register-schema";
 
 export const resetTokenSchema = z
   .string()
@@ -9,7 +9,7 @@ export const resetTokenSchema = z
 
 export const authSchemas = {
   login: loginSchema,
-  register: registerSchema,
+  register: registrationFormSchema,
   "forgot-password": forgotPasswordSchema,
   "reset-password": z
     .object({

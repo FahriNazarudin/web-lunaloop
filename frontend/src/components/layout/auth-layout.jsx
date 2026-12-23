@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, NavLink } from "react-router";
+import { AuthNavbar } from "./navbar";
 import { routes } from "../../utils/routes";
 
 const accountModes = [
@@ -15,65 +16,35 @@ export default function AuthLayout({
   children,
 }) {
   const accountFlow = mode === "login" || mode === "register";
-  const back = accountFlow ? routes.home : routes.auth.login;
+  const showNavbar = accountFlow || mode === "forgot-password";
 
   return (
-    <main className="shop-theme grid min-h-dvh tablet:grid-cols-2">
-      <aside className="hidden min-w-0 flex-col justify-between gap-8 border-r border-outline bg-tinted-surface p-[var(--gutter)] tablet:flex">
-        <Link to={routes.home} className="w-fit">
-          <img
-            src="/images/wordmark.svg"
-            width="172"
-            height="24"
-            alt="LunaLoop, beranda"
-          />
-        </Link>
-        <div className="aspect-[4/3] overflow-hidden rounded-panel border border-outline bg-photo-surface">
-          <img
-            src="/images/942519c7-268a-49d7-9b1e-c55ca0e34123.png"
-            alt=""
-            className="size-full object-cover"
-          />
-        </div>
-        {accountFlow ? (
-          <div>
-            <p className="font-semibold">
-              Simpan alamat, lacak pesanan, dan belanja lebih cepat.
-            </p>
-            <p className="mt-1 text-sm text-muted">
-              Akses riwayat pembelian serta status pembayaran Midtrans kamu
-              kapan saja.
-            </p>
-          </div>
-        ) : (
-          <p className="text-sm text-muted">
-            Atur ulang kata sandi LunaLoop melalui tautan yang dikirim ke
-            emailmu.
-          </p>
-        )}
-      </aside>
-
-      <div className="auth-form-panel flex min-w-0 flex-col px-[var(--gutter)] py-6 tablet:justify-center tablet:py-12">
-        <div className="mx-auto w-full max-w-md">
-          <div className="relative mb-6 flex min-h-11 items-center justify-center tablet:hidden">
-            <Link
-              className="shop-round absolute left-0 grid place-items-center"
-              to={back}
-              aria-label={
-                accountFlow ? "Kembali ke beranda" : "Kembali ke halaman masuk"
-              }
-            >
-              <ArrowLeft size={18} aria-hidden="true" />
-            </Link>
-            <Link to={routes.home}>
-              <img
-                src="/images/wordmark-small.svg"
-                width="143"
-                height="20"
-                alt="LunaLoop"
-              />
-            </Link>
-          </div>
+    <div className="shop-theme flex min-h-dvh flex-col">
+      {showNavbar && <AuthNavbar />}
+      <main className="grid flex-1 place-items-center px-[var(--gutter)] py-8 tablet:py-12">
+        <div className="auth-form-panel w-full min-w-0 max-w-md">
+          {(accountFlow || !showNavbar) && (
+            <div className="relative mb-6 flex min-h-11 items-center justify-center">
+              {!showNavbar && (
+                <Link
+                  className="shop-round absolute left-0 grid place-items-center tablet:hidden"
+                  to={routes.auth.login}
+                  aria-label="Kembali ke halaman masuk"
+                >
+                  <ArrowLeft size={18} aria-hidden="true" />
+                </Link>
+              )}
+              <Link to={routes.home} className="flex min-h-11 items-center">
+                <img
+                  src="/images/wordmark.svg"
+                  className="h-auto w-[143px] tablet:w-[172px]"
+                  width="143"
+                  height="20"
+                  alt="LunaLoop, beranda"
+                />
+              </Link>
+            </div>
+          )}
           {accountFlow ? (
             <nav
               className="mb-6 grid grid-cols-2 rounded-full border border-outline bg-tinted-surface p-1 text-sm font-semibold"
@@ -91,31 +62,16 @@ export default function AuthLayout({
                 </NavLink>
               ))}
             </nav>
-          ) : (
-            <Link
-              className="mb-4 hidden w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline tablet:inline-flex"
-              to={back}
-            >
-              <ArrowLeft size={16} aria-hidden="true" /> Kembali ke Masuk
-            </Link>
-          )}
-          <div
-            className={
-              accountFlow
-                ? undefined
-                : "rounded-panel border border-outline p-5 tablet:border-0 tablet:p-0"
-            }
-          >
-            <header className="mb-6">
-              <h1 className="shop-heading">{title}</h1>
-              {description && (
-                <p className="mt-1 text-sm text-muted">{description}</p>
-              )}
-            </header>
-            {children}
-          </div>
+          ) : null}
+          <header className="mb-6 text-center">
+            <h1 className="shop-heading">{title}</h1>
+            {description && (
+              <p className="mt-1 text-sm text-muted">{description}</p>
+            )}
+          </header>
+          {children}
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

@@ -240,6 +240,15 @@
   input::placeholder,
   textarea::placeholder {
     color: var(--control-muted);
+    opacity: 0.5;
+  }
+
+  select:has(option[value=""]:checked) {
+    color: color-mix(in srgb, var(--control-muted) 50%, transparent);
+  }
+
+  select option {
+    color: var(--control-text);
   }
 
   input:autofill,

@@ -91,6 +91,25 @@ function NavigationLinks({ className, copy, onClick }) {
   );
 }
 
+export function AuthNavbar() {
+  const [language, selectLanguage] = useNavLanguage();
+  const copy = navCopy[language];
+
+  return (
+    <header className="store-nav sticky top-0 z-30" lang={language}>
+      <div className="shop-container store-nav-content flex items-center justify-between gap-2">
+        <Brand label={copy.home} />
+        <LanguageButton
+          language={language}
+          label={copy.language}
+          onSelect={selectLanguage}
+          inline
+        />
+      </div>
+    </header>
+  );
+}
+
 export default function Navbar({ orderDetail = false }) {
   const [language, selectLanguage] = useNavLanguage();
   const copy = navCopy[language];
