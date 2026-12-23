@@ -240,7 +240,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
                     fullscreen
                       ? "size-14 tablet:size-[4.5rem]"
                       : "aspect-square h-auto w-full",
-                    index === active && "border-2 border-primary",
+                    index === active && "border-2 border-control-line",
                   )}
                   aria-label={`Tampilkan foto ${index + 1}`}
                   aria-current={index === active ? "true" : undefined}

@@ -26,7 +26,7 @@ export default function LanguageButton({
             type="button"
             aria-label={name}
             aria-pressed={language === code}
-            className="inline-flex w-12 items-center justify-center rounded-full text-xs font-medium text-muted aria-pressed:bg-primary aria-pressed:text-on-primary"
+            className="inline-flex w-12 items-center justify-center rounded-full text-xs font-medium text-control-muted aria-pressed:bg-primary aria-pressed:text-on-primary"
             onClick={() => onSelect(code)}
           >
             {shortLabel}

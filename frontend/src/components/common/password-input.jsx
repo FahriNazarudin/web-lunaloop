@@ -16,11 +16,16 @@ export default function PasswordInput({
 
   return (
     <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>
+        {label}
+        <span className="ms-1 text-destructive" aria-hidden="true">
+          *
+        </span>
+      </FieldLabel>
       <div className="relative">
         <Input
           id={id}
-          className="min-h-11 bg-paper pe-12 md:text-base"
+          className="min-h-11 rounded-2xl bg-paper pe-12 md:text-base"
           type={visible ? "text" : "password"}
           name={name}
           required
@@ -32,7 +37,7 @@ export default function PasswordInput({
           {...props}
         />
         <button
-          className="absolute inset-y-0 right-px grid w-11 place-items-center rounded-lg text-muted hover:text-ink focus-visible:!-outline-offset-4"
+          className="absolute inset-y-0 right-px grid w-11 place-items-center rounded-lg text-control-muted hover:text-control-text focus-visible:!-outline-offset-4"
           type="button"
           aria-label={
             visible

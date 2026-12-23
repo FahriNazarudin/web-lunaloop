@@ -22,7 +22,7 @@ export default function Footer() {
   const copyright = `© ${new Date().getFullYear()} LunaLoop. Semua hak dilindungi.`;
 
   return (
-    <footer className="border-t border-outline bg-paper py-6 tablet:py-9">
+    <footer className="border-t border-outline bg-tinted-surface py-6 tablet:py-9">
       <div className="shop-container flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-center text-sm text-muted tablet:justify-between">
         <div className="flex flex-col items-center gap-2 py-2 tablet:items-start tablet:text-left">
           <Link to={routes.home}>

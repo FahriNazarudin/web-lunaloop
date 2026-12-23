@@ -56,7 +56,7 @@ const navCopy = {
 
 function Brand({ label }) {
   return (
-    <Link to={routes.home} className="inline-flex min-h-11 w-fit items-center">
+    <Link to={routes.home} className="store-nav-brand inline-flex min-h-11 w-fit items-center">
       <picture>
         <source
           media="(min-width: 721px)"
@@ -112,12 +112,12 @@ export default function Navbar({ orderDetail = false }) {
           >
             <ArrowLeft size={18} aria-hidden="true" />
           </Link>
-          <span className="font-semibold tablet:hidden">Detail pesanan</span>
+          <span className="py-2 font-semibold tablet:hidden">Detail pesanan</span>
           <div className="hidden tablet:block">
             <Brand label={copy.home} />
           </div>
           <Link
-            className="hidden text-sm font-semibold text-primary underline underline-offset-2 tablet:inline"
+            className="hidden py-2 text-sm font-semibold text-primary underline underline-offset-2 tablet:inline"
             to={routes.order.index}
           >
             {language === "id" ? "Lihat semua pesanan" : "View all orders"}

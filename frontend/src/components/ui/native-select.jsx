@@ -13,7 +13,7 @@ export function NativeSelect({ className, ...props }) {
         {...props}
       />
       <ChevronDown
-        className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+        className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-control-muted"
         aria-hidden="true"
       />
     </div>

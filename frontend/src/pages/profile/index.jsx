@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card";
-import { FieldGroup } from "../../components/ui/field";
+import { Field, FieldGroup, FieldLabel } from "../../components/ui/field";
 import { TextInput } from "../../components/ui/form-text-input";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -34,12 +34,15 @@ const countries =
     .map((code) => ({ code, name: regionNames.of(code) }))
     .sort((a, b) => a.name.localeCompare(b.name, "id"));
 
-const addressFields = [
+const regionFields = [
   { name: "village", label: "Kelurahan", autoComplete: "address-level4" },
   { name: "district", label: "Kecamatan", autoComplete: "address-level3" },
   { name: "city", label: "Kota/Kabupaten", autoComplete: "address-level2" },
   { name: "province", label: "Provinsi", autoComplete: "address-level1" },
-  { name: "postalCode", label: "Kode pos", autoComplete: "postal-code" },
+];
+const addressFields = [
+  ...regionFields,
+  { name: "postalCode", label: "Kode pos" },
 ];
 
 function readAddress(address = "") {
@@ -179,6 +182,7 @@ function ProfileContent({ user }) {
         onSubmit={saveProfile}
         onChange={(event) => {
           const { name, value, form } = event.target;
+          if (name === "phone" || name === "phoneCountry") setShippingEdited(true);
           if (name === "currentPassword") {
             setHasCurrentPassword(Boolean(value));
             if (!value) {
@@ -201,7 +205,7 @@ function ProfileContent({ user }) {
         <fieldset disabled={saving} className="min-w-0">
           <Card className="w-full min-w-0 overflow-hidden rounded-panel bg-paper shadow-none">
             <CardContent className="grid gap-4">
-              <FieldGroup className="sm:grid-cols-2 lg:grid-cols-3">
+              <FieldGroup className="sm:grid-cols-2 lg:grid-cols-[0.8fr_0.85fr_1.1fr_1.25fr] xl:grid-cols-4">
                 <TextInput
                   name="firstName"
                   label="Nama depan"
@@ -224,20 +228,20 @@ function ProfileContent({ user }) {
                   autoComplete="username"
                   type="email"
                   value={user.email}
-                  readOnly
-                  className="bg-subtle text-muted sm:col-span-2 lg:col-span-1"
+                  disabled
+                  className="bg-subtle text-control-muted disabled:opacity-100"
                 />
-              </FieldGroup>
-              <FieldGroup
-                className="sm:grid-cols-2"
-                onChange={() => setShippingEdited(true)}
-              >
                 <PhoneField
                   value={user.phone}
                   defaultCountry={address.country}
                   error={fieldErrors.phone}
                 />
-                <div className="sm:col-span-2">
+              </FieldGroup>
+              <FieldGroup
+                className="sm:grid-cols-3"
+                onChange={() => setShippingEdited(true)}
+              >
+                <div className="col-span-full">
                   <TextInput
                     label="Nama jalan dan nomor rumah"
                     placeholder="Contoh: Jl. Melati No. 12, RT 03/RW 05"
@@ -252,9 +256,24 @@ function ProfileContent({ user }) {
                     error={fieldErrors.street}
                   />
                 </div>
-                <label className="grid gap-2 text-sm font-medium sm:col-span-2">
-                  Negara tujuan *
+                {regionFields.map(({ name, label, autoComplete }) => (
+                  <TextInput
+                    key={name}
+                    label={label}
+                    name={name}
+                    autoComplete={autoComplete}
+                    mandatory={country === "ID" || name === "city"}
+                    maxLength={maxAddressLength}
+                    defaultValue={address[name] ?? ""}
+                    error={fieldErrors[name]}
+                  />
+                ))}
+                <Field>
+                  <FieldLabel htmlFor="profile-country">
+                    Negara <span className="text-destructive" aria-hidden="true">*</span>
+                  </FieldLabel>
                   <select
+                    id="profile-country"
                     name="country"
                     aria-invalid={Boolean(fieldErrors.country)}
                     aria-describedby={fieldErrors.country ? "country-error" : undefined}
@@ -262,7 +281,7 @@ function ProfileContent({ user }) {
                     required
                     value={country}
                     onChange={(event) => setCountry(event.target.value)}
-                    className="h-11 w-full min-w-0 rounded-2xl border border-outline bg-paper px-3 text-base font-normal"
+                    className="h-11 w-full min-w-0 rounded-2xl border border-input bg-paper px-3 text-base font-normal"
                   >
                     <option value="">Pilih negara</option>
                     <option value="ID">Indonesia</option>
@@ -277,24 +296,17 @@ function ProfileContent({ user }) {
                       {fieldErrors.country}
                     </span>
                   )}
-                </label>
-                {addressFields.map(({ name, label, autoComplete }) => (
-                  <TextInput
-                    key={name}
-                    label={label}
-                    name={name}
-                    inputMode={
-                      name === "postalCode" && country === "ID"
-                        ? "numeric"
-                        : undefined
-                    }
-                    autoComplete={autoComplete}
-                    mandatory={country === "ID" || name === "city"}
-                    maxLength={name === "postalCode" ? 20 : maxAddressLength}
-                    defaultValue={address[name] ?? ""}
-                    error={fieldErrors[name]}
-                  />
-                ))}
+                </Field>
+                <TextInput
+                  name="postalCode"
+                  label="Kode pos"
+                  inputMode={country === "ID" ? "numeric" : undefined}
+                  autoComplete="postal-code"
+                  mandatory={country === "ID"}
+                  maxLength={20}
+                  defaultValue={address.postalCode ?? ""}
+                  error={fieldErrors.postalCode}
+                />
               </FieldGroup>
             </CardContent>
 

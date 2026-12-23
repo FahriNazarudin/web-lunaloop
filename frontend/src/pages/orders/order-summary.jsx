@@ -18,11 +18,11 @@ export const shippingLabels = {
   delivered: "Sampai di lokasi",
 };
 const statusColors = {
-  waiting: "border-amber-200 bg-amber-50 text-amber-900",
-  complete: "border-emerald-200 bg-emerald-50 text-emerald-900",
-  moving: "border-sky-200 bg-sky-50 text-sky-900",
-  failed: "border-rose-200 bg-rose-50 text-rose-900",
-  neutral: "border-outline bg-tinted-surface text-ink",
+  waiting: "border-warning-surface bg-warning-surface text-warning-text",
+  complete: "border-success-surface bg-success-surface text-success-text",
+  moving: "border-outline bg-tinted-surface text-primary",
+  failed: "border-error-surface bg-error-surface text-error-text",
+  neutral: "border-outline bg-surface text-muted",
 };
 const paymentTones = {
   pending: "waiting",

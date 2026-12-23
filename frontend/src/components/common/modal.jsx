@@ -60,7 +60,7 @@ export default function Modal({
         type="button"
         variant="ghost"
         size="icon"
-        className="absolute right-2 top-2 size-11 text-muted hover:text-ink"
+        className="absolute right-2 top-2 size-11 text-control-muted hover:text-control-text"
         aria-label="Tutup modal"
         onClick={onDismiss}
         disabled={busy}

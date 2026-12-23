@@ -5,7 +5,7 @@ const base =
 const storefront = "gap-2.5 text-sm font-bold leading-snug disabled:opacity-60";
 const padded = "min-h-12 px-5 py-2.5";
 const accent = `${storefront} min-h-11 px-5 py-2 !rounded-lg border-transparent bg-primary text-on-primary hover:bg-primary-hover disabled:hover:bg-primary`;
-const outline = `${storefront} border-control-line bg-transparent text-ink hover:border-ink hover:bg-subtle disabled:hover:border-control-line disabled:hover:bg-transparent`;
+const outline = `${storefront} border-control-line bg-transparent text-control-text hover:border-control-text hover:bg-subtle disabled:hover:border-control-line disabled:hover:bg-transparent`;
 const admin =
   "min-h-11 gap-2 text-sm font-semibold hover:shadow-sm disabled:opacity-50 disabled:hover:shadow-none";
 const adminPadded = `${admin} px-3 py-2`;
@@ -16,7 +16,7 @@ const variants = {
   icon: `${outline} min-h-11 !w-11 p-0`,
   admin: `${adminPadded} border-outline bg-surface`,
   adminIcon: `${admin} !w-11 border-outline bg-surface p-0`,
-  adminPrimary: `${adminPadded} border-primary bg-primary text-on-primary`,
+  adminPrimary: `${adminPadded} border-primary bg-primary text-on-primary hover:bg-primary-hover`,
   adminDanger: `${adminPadded} border-error-surface bg-error-surface text-error-text`,
 };
 

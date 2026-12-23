@@ -33,7 +33,7 @@ function OrderListEntry({ order }) {
             <OrderImage
               key={item.id}
               item={item}
-              className="size-10 rounded-full border-[3px] border-white lg:size-11"
+              className="size-10 rounded-full border-[3px] border-paper lg:size-11"
             />
           ))}
         </span>
@@ -53,7 +53,7 @@ function OrderListEntry({ order }) {
       </span>
       <div className="flex flex-wrap items-baseline gap-x-2">
         <strong className="font-semibold">{formatPrice(order.total)}</strong>
-        <span className="text-sm text-slate-500">untuk {quantity} item</span>
+        <span className="text-sm text-muted">untuk {quantity} item</span>
       </div>
       <div className="col-start-2 row-span-2 row-start-2 flex flex-wrap justify-end gap-2 lg:col-auto lg:row-auto">
         {shipping === "shipped" && (

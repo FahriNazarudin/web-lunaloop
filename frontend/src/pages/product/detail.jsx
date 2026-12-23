@@ -212,7 +212,7 @@ function AddToCartForm({
                   onChange={() => setCategoryId(id)}
                   required
                 />
-                <span className="inline-flex min-h-11 cursor-pointer items-center text-primary rounded-3xl border border-outline px-4 text-sm font-semibold peer-checked:border-primary peer-checked:bg-tinted-surface peer-checked:text-primary  peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-default peer-disabled:opacity-60">
+                <span className="inline-flex min-h-11 cursor-pointer items-center text-primary rounded-3xl border border-outline px-4 text-sm font-semibold peer-checked:border-control-line peer-checked:bg-tinted-surface peer-checked:text-primary  peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-default peer-disabled:opacity-60">
                   {name}
                 </span>
               </label>

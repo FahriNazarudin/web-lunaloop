@@ -6,13 +6,9 @@ import Navbar from "./navbar";
 export default function StorefrontLayout() {
   const navigation = useNavigation();
   const { pathname } = useLocation();
-  const orderDetail = Boolean(
-    matchPath(routes.order.detail, pathname) ||
-    matchPath(routes.order.thankYou, pathname),
-  );
-  const showFooter = !(
-    matchPath(routes.product.detail, pathname) || orderDetail
-  );
+  const thankYou = matchPath(routes.order.thankYou, pathname);
+  const orderDetail = Boolean(matchPath(routes.order.detail, pathname) || thankYou);
+  const showFooter = !matchPath(routes.product.detail, pathname) && !thankYou;
   return (
     <>
       <a
@@ -26,11 +22,7 @@ export default function StorefrontLayout() {
         <main
           id="main-content"
           tabIndex={-1}
-          className={
-            orderDetail || matchPath(routes.order.index, pathname)
-              ? "order-page flex-1"
-              : "flex-1"
-          }
+          className="flex-1"
           aria-busy={navigation.state === "loading"}
         >
           <Outlet />

@@ -229,7 +229,7 @@ export default function HomePage() {
       </section>
       <section
         id="komunitas"
-        className="home-section scroll-mt-20 bg-tinted-surface"
+        className="home-section scroll-mt-20 "
         aria-labelledby="community-title"
       >
         <div className="shop-container">

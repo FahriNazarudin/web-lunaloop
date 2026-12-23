@@ -18,6 +18,9 @@ export default {
         control: "var(--radius)",
         panel: "var(--radius-panel)",
       },
+      textColor: {
+        primary: { DEFAULT: "var(--primary-text)" },
+      },
       colors: {
         paper: "var(--paper)",
         ink: "var(--ink)",
@@ -30,10 +33,14 @@ export default {
         },
         "primary-hover": "var(--primary-hover)",
         "on-primary": "var(--on-primary)",
+        "control-text": "var(--control-text)",
+        "control-muted": "var(--control-muted)",
         "control-line": "var(--control-line)",
         subtle: "var(--subtle)",
         "tinted-surface": "var(--tinted-surface)",
         "photo-surface": "var(--photo-surface)",
+        "warning-text": "var(--warning-text)",
+        "warning-surface": "var(--warning-surface)",
         "error-text": "var(--error-text)",
         "error-surface": "var(--error-surface)",
         "success-text": "var(--success-text)",
@@ -41,11 +48,11 @@ export default {
         background: "var(--paper)",
         foreground: "var(--ink)",
         input: "var(--control-line)",
-        ring: "var(--primary)",
+        ring: "var(--control-text)",
         "muted-foreground": "var(--muted)",
         accent: {
           DEFAULT: "var(--subtle)",
-          foreground: "var(--ink)",
+          foreground: "var(--control-text)",
         },
         secondary: {
           DEFAULT: "var(--subtle)",

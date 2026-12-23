@@ -251,7 +251,7 @@ export default function AdminProductsPage() {
             key={label}
             type="button"
             aria-pressed={active === value}
-            className="shop-quiet-pill aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary"
+            className="shop-quiet-pill aria-pressed:border-control-line aria-pressed:bg-primary aria-pressed:text-on-primary"
             onClick={() =>
               setFilters((current) => ({ ...current, page: 1, active: value }))
             }

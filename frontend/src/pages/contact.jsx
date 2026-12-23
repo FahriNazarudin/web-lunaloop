@@ -5,7 +5,7 @@ import { Field, FieldGroup, FieldLabel } from "../components/ui/field";
 import { TextInput } from "../components/ui/form-text-input";
 import { Textarea } from "../components/ui/text-area";
 
-const fieldStyle = "min-h-12 rounded-xl border-outline bg-white shadow-none";
+const fieldStyle = "min-h-12 rounded-xl border-control-line bg-paper shadow-none";
 export default function Contact() {
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState("");

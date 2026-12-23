@@ -73,7 +73,7 @@ export default function SearchButton({ label }) {
             placeholder={label}
             enterKeyHint="search"
             maxLength={120}
-            className="min-h-11 min-w-0 shadow-none md:text-base !rounded-none !border-x-0 !border-t-0 !border-ink !bg-transparent !px-0 !py-1"
+            className="min-h-11 min-w-0 shadow-none md:text-base !rounded-none !border-x-0 !border-t-0 !border-control-line !bg-transparent !px-0 !py-1"
           />
         </Field>
       </Form>

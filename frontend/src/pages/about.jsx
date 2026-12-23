@@ -97,7 +97,7 @@ export default function About() {
                     aria-label={title}
                     aria-pressed={active === index}
                     onClick={() => setActive(index)}
-                    className="rounded-xl border border-outline p-1 aria-pressed:border-primary"
+                    className="rounded-xl border border-outline p-1 aria-pressed:border-control-line"
                   >
                     <img
                       className="aspect-square w-full rounded-lg object-cover"

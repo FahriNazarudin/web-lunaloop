@@ -56,7 +56,7 @@ function TableDetailSearch({
       <Input
         aria-label={label}
         placeholder={label}
-        className="h-12 w-full rounded-full border-outline bg-white pl-10 text-sm shadow-none"
+        className="h-12 w-full rounded-full border-control-line bg-paper pl-10 text-sm shadow-none"
         type="search"
         maxLength={120}
         value={value}

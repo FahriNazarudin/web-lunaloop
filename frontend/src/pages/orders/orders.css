@@ -1,15 +1,5 @@
-.shop-theme .order-page {
-  --paper: #fff;
-  --ink: #232323;
-  --muted: #495970;
-  --primary: #364fff;
-  --line: #dee6f2;
-  --photo-surface: #f3f3f3;
-  background: var(--paper);
-  color: var(--ink);
-}
 .order-label {
-  color: #72849f;
+  color: var(--muted);
   font-size: 0.78rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -24,7 +14,7 @@
   padding: 0.5rem 1.125rem;
   border: 1.5px solid currentColor;
   border-radius: 999px;
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.9375rem;
   font-weight: 600;
   transition:
@@ -32,45 +22,45 @@
     color 0.18s;
 }
 .order-action:hover {
-  background: #eef2ff;
+  background: var(--tinted-surface);
 }
 .order-solid,
 .order-solid:hover {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: white;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 .order-solid:hover {
-  background: #424242;
+  background: var(--primary-hover);
 }
 .order-badge {
   border-radius: 999px;
   padding: 0.2rem 0.65rem;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #39475a;
-  background: #f1f5f9;
+  color: var(--muted);
+  background: var(--surface);
 }
 .order-badge:is([data-status="processing"], [data-status="pending"]) {
-  color: #ad5400;
-  background: #fff9e9;
+  color: var(--warning-text);
+  background: var(--warning-surface);
 }
 .order-badge:is([data-status="paid"], [data-status="delivered"]) {
-  color: #087d38;
-  background: #edfcf3;
+  color: var(--success-text);
+  background: var(--success-surface);
 }
 .order-badge[data-status="shipped"],
 .order-estimate {
-  background: #e2ebff;
-  color: var(--primary);
+  background: var(--tinted-surface);
+  color: var(--primary-text);
 }
 .order-badge:is(
   [data-status="denied"],
   [data-status="cancelled"],
   [data-status="expired"]
 ) {
-  color: #b32940;
-  background: #fff1f2;
+  color: var(--error-text);
+  background: var(--error-surface);
 }
 .order-row { grid-template-columns: minmax(0, 1fr) auto; }
 @media (min-width: 1024px) {
@@ -95,7 +85,7 @@
   }
 }
 @media print {
-  .shop-theme:has(.order-receipt) .store-nav,
+  .shop-theme:has(.order-receipt) > :is(.store-nav, footer),
   .order-receipt :is(button, a) {
     display: none;
   }

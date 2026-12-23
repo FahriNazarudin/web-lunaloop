@@ -11,14 +11,14 @@ export default function PhoneField({ value, defaultCountry, error }) {
   const selected = phoneCountries.find((option) => option.code === country);
 
   return (
-    <Field className="sm:col-span-2">
+    <Field>
       <FieldLabel htmlFor={id}>
         Nomor telepon{" "}
         <span className="text-destructive" aria-hidden="true">
           *
         </span>
       </FieldLabel>
-      <div className="profile-phone flex min-h-11 items-stretch rounded-2xl border border-input bg-paper shadow-sm focus-within:ring-1 focus-within:ring-ring">
+      <div className="profile-phone flex min-h-11 items-stretch rounded-2xl border border-input bg-paper shadow-sm">
         <div className="relative flex shrink-0 items-center gap-2 border-r border-outline px-3 focus-within:underline">
           <span aria-hidden="true">
             {selected.flag} {selected.prefix}
@@ -46,7 +46,7 @@ export default function PhoneField({ value, defaultCountry, error }) {
           type="tel"
           inputMode="tel"
           autoComplete="tel-national"
-          className="min-w-0 flex-1 rounded-r-2xl bg-transparent px-3 text-base outline-none"
+          className="min-w-0 flex-1 rounded-r-2xl bg-transparent px-3 text-base"
           placeholder={country === "ID" ? "82123456789" : "Nomor telepon"}
           value={number}
           onChange={(event) =>

@@ -100,7 +100,7 @@ function OrderHeader({ order, email }) {
           type="button"
           aria-label="Salin nomor pesanan"
           onClick={() => copyNumber(order.id)}
-          className="-my-2 grid size-9 place-items-center text-slate-400 hover:text-primary"
+          className="-my-2 grid size-9 place-items-center text-muted hover:text-primary"
         >
           <Copy size={16} />
         </button>
@@ -116,7 +116,7 @@ function OrderHeader({ order, email }) {
       {fields.map(([label, value]) => (
         <div
           key={label}
-          className="min-w-0 bg-white p-4 last:col-span-2 lg:last:col-span-1 xl:p-5"
+          className="min-w-0 bg-paper p-4 last:col-span-2 lg:last:col-span-1 xl:p-5"
         >
           <dt className="order-label">{label}</dt>
           <dd className="mt-2 break-anywhere text-sm font-semibold sm:text-base">
@@ -177,14 +177,14 @@ function OrderSummary({ order, email, loading }) {
                 item={item}
                 className="size-14 rounded-2xl sm:size-16"
               />
-              <span className="absolute -right-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full bg-ink px-1 text-xs font-semibold text-white ring-2 ring-white">
+              <span className="absolute -right-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1 text-xs font-semibold text-on-primary ring-2 ring-paper">
                 <span className="sr-only">Jumlah </span>
                 {item.quantity}
               </span>
             </div>
             <div className="min-w-0 flex-1 break-anywhere text-sm sm:text-base">
               <p className="font-semibold">{item.productName}</p>
-              <p className="mt-1 text-sm text-slate-500">{item.categoryName}</p>
+              <p className="mt-1 text-sm text-muted">{item.categoryName}</p>
             </div>
             <span className="text-right text-sm font-semibold tabular-nums sm:text-base">
               {formatPrice(item.quantity * item.unitPrice)}
@@ -214,7 +214,7 @@ function OrderSummary({ order, email, loading }) {
           <dd className="text-2xl font-bold">{formatPrice(order.total)}</dd>
         </div>
       </dl>
-      <Card className="mt-4 break-inside-avoid break-anywhere rounded-3xl border-slate-100 bg-slate-50 p-5 shadow-none ">
+      <Card className="mt-4 break-inside-avoid break-anywhere rounded-3xl border-outline bg-surface p-5 shadow-none ">
         <CardTitle className="mb-4 flex items-center gap-2.5 text-lg tracking-tight">
           <ReceiptText
             className="text-primary"
@@ -314,7 +314,7 @@ function Progress({ order, children }) {
     <aside
       id="pengiriman"
       tabIndex={-1}
-      className="scroll-mt-24 rounded-3xl border border-slate-100 bg-slate-50 p-5 outline-none tablet:p-7"
+      className="scroll-mt-24 rounded-3xl border border-outline bg-surface p-5 outline-none tablet:p-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold tracking-tight">Status pesanan</h2>
@@ -337,11 +337,11 @@ function Progress({ order, children }) {
             >
               {ongoing && i < steps.length - 1 && (
                 <span
-                  className={`absolute bottom-0 left-[6px] top-5 w-0.5 ${i < active ? "bg-primary" : "bg-slate-200"}`}
+                  className={`absolute bottom-0 left-[6px] top-5 w-0.5 ${i < active ? "bg-primary" : "bg-outline"}`}
                 />
               )}
               <span
-                className={`absolute left-0 top-1 size-3.5 rounded-full border-2 bg-white ring-4 ${i < active || (paid && i === active && shippingStatus === "delivered") ? "border-primary !bg-primary ring-slate-50" : i === active ? "border-primary ring-indigo-100" : "border-slate-200 ring-slate-50"}`}
+                className={`absolute left-0 top-1 size-3.5 rounded-full border-2 bg-paper ring-4 ${i < active || (paid && i === active && shippingStatus === "delivered") ? "border-primary !bg-primary ring-surface" : i === active ? "border-control-line ring-outline" : "border-outline ring-surface"}`}
               />
               {i === 0 && (
                 <p className="mb-1 text-sm font-semibold text-primary">
@@ -358,7 +358,7 @@ function Progress({ order, children }) {
                 </p>
               )}
               <p
-                className={`font-semibold ${i > active ? "text-slate-500" : ""}`}
+                className={`font-semibold ${i > active ? "text-muted" : ""}`}
               >
                 {label}
               </p>
