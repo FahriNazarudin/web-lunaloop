@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { selectShipping, selectOrderList } from "@/store/order/selector";
+import { selectCurrentUser } from "@/store/auth/selector";
 import { Link, useNavigate, useParams } from "react-router";
 import OrderReceipt from "../orders/order-receipt";
 import AdminHeading from "./admin-heading";
@@ -8,14 +10,14 @@ import { routes } from "../../utils/routes";
 import Status from "../../components/common/status";
 import TableDetailLayout from "../../components/common/table-detail-layout";
 import { Button } from "../../components/ui/button";
-import { changeShipping, getOrders } from "../../store/order";
+import { updateShipping, getOrderList } from "@/store/actions";
 import { formatPrice } from "../../utils/format-idr";
 import { useOrderFormat } from "../orders/order-summary";
 
 function ShippingAction({ order, requestKey, onSaved }) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const shipping = useSelector((state) => state.order.shipping);
+  const shipping = useSelector(selectShipping);
   const { id, paymentStatus, shippingStatus } = order;
   const canShip = shippingStatus === "processing" && paymentStatus === "paid";
   const canDeliver = shippingStatus === "shipped";
@@ -24,10 +26,10 @@ function ShippingAction({ order, requestKey, onSaved }) {
   function moveShipping() {
     if (shipping.id) return;
     dispatch(
-      changeShipping({
+      updateShipping({
         key: requestKey,
         id,
-        status: canShip ? "shipped" : "delivered",
+        shippingStatus: canShip ? "shipped" : "delivered",
         onSuccess: onSaved,
       }),
     );
@@ -159,10 +161,8 @@ export default function PaymentAdminPage() {
   const keyword = id ?? listKeyword;
   const viewId = useId();
   const dispatch = useDispatch();
-  const {
-    session: { user },
-  } = useSelector((state) => state.auth);
-  const { orderList } = useSelector((state) => state.order);
+  const user = useSelector(selectCurrentUser);
+  const orderList = useSelector(selectOrderList);
   const userId = user?.id;
   const key = JSON.stringify([viewId, userId, id, page, keyword, revision]);
   const { data, error: loadError } = orderList.key === key ? orderList : {};
@@ -179,7 +179,7 @@ export default function PaymentAdminPage() {
   }, [nextKeyword, searchPending]);
 
   useEffect(() => {
-    if (userId) dispatch(getOrders({ key, admin: true, page, keyword }));
+    if (userId) dispatch(getOrderList({ key, admin: true, page, keyword }));
   }, [dispatch, key, page, keyword, userId]);
 
   function reload() {

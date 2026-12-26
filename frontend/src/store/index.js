@@ -1,8 +1,8 @@
 import { configureStore } from "@reduxjs/toolkit";
 import createSagaMiddleware from "redux-saga";
-import { ADD_PRODUCT, UPDATE_PRODUCT } from "./product/actionType";
-import rootReducer from "./reducers";
-import rootSaga from "./sagas";
+import { ADD_PRODUCT, UPDATE_PRODUCT } from "./product/action-types.js";
+import rootReducer from "./root-reducer.js";
+import rootSaga from "./root-saga.js";
 
 const sagaMiddleware = createSagaMiddleware();
 

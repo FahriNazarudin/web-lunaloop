@@ -1,13 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { selectProductList } from "@/store/product/selector";
 import { Link } from "react-router";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Marquee from "react-fast-marquee";
 import Button from "../../components/common/button";
 import Status from "../../components/common/status";
 import { EmptyCatalog, ProductGrid } from "../../shared/product/product-grid";
-import { getProduct } from "../../store/product/actions";
+import { getProductList } from "@/store/actions";
 import { routes } from "../../utils/routes";
 
 const collaborations = [
@@ -84,10 +85,10 @@ export default function HomePage() {
   const communityRegion = useRef(null);
   const [canScrollBack, setCanScrollBack] = useState(false);
   const [canScrollForward, setCanScrollForward] = useState(false);
-  const { productList } = useSelector((state) => state.product);
+  const productList = useSelector(selectProductList);
 
   useEffect(() => {
-    dispatch(getProduct({ key, filter: { page_size: 12, is_active: true } }));
+    dispatch(getProductList({ key, pageSize: 12, isActive: true }));
   }, [dispatch, key]);
 
   const loading = productList.key !== key || productList.isLoading;

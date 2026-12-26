@@ -1,12 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { selectCurrentUser } from "@/store/auth/selector";
+import { selectOrderById } from "@/store/order/selector";
 import { useParams } from "react-router";
 import { useSnapPayment } from "../../shared/use-snap-payment";
 import Status from "../../components/common/status";
 import RequireSession from "../../components/layout/require-session";
 import { Button } from "../../components/ui/button";
-import { getOrderDetail, leaveOrderDetail } from "../../store/order";
+import { getOrderById, resetOrderById } from "@/store/actions";
 import OrderReceipt from "./order-receipt";
 
 function OrderDetailView({ id }) {
@@ -15,18 +17,18 @@ function OrderDetailView({ id }) {
   const pay = useSnapPayment();
   const viewId = useId();
   const dispatch = useDispatch();
-  const { id: userId, email } = useSelector((state) => state.auth.session.user);
-  const { orderDetail } = useSelector((state) => state.order);
+  const { id: userId, email } = useSelector(selectCurrentUser);
+  const orderDetail = useSelector(selectOrderById);
   const key = JSON.stringify([viewId, userId, id, revision]);
   const {
     data: order,
     error,
-    loading = false,
-  } = orderDetail.key === key ? orderDetail : { loading: true };
+    isLoading: loading = false,
+  } = orderDetail.key === key ? orderDetail : { isLoading: true };
 
   useEffect(() => {
-    dispatch(getOrderDetail({ key, id }));
-    return () => dispatch(leaveOrderDetail());
+    dispatch(getOrderById({ key, id }));
+    return () => dispatch(resetOrderById());
   }, [dispatch, key, id]);
 
   function checkStatus() {

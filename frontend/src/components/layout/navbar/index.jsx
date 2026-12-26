@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowLeft, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { useSelector } from "react-redux";
+import { selectCurrentUser } from "@/store/auth/selector";
 import { Link, NavLink } from "react-router";
 import { routes } from "../../../utils/routes";
 import AccountButton from "./account-button";
@@ -69,7 +70,7 @@ export function AuthNavbar({ floating = false }) {
 export default function Navbar({ thankYou = false }) {
   const { t } = useTranslation();
   const copy = t("nav", { returnObjects: true });
-  const user = useSelector((state) => state.auth.session.user);
+  const user = useSelector(selectCurrentUser);
   const [menuOpen, setMenuOpen] = useState(false);
 
   function closePanel(event) {

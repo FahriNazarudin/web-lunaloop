@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getProduct } from "../../store/product/actions";
+import { selectProductList } from "@/store/product/selector";
+import { getProductList } from "@/store/actions";
 import { PageError } from "../not-found";
 import { useSearchParams } from "react-router";
 import { Search } from "lucide-react";
@@ -13,7 +14,7 @@ export default function ProductListPage() {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const viewId = useId();
-  const { productList } = useSelector((state) => state.product);
+  const productList = useSelector(selectProductList);
   const [params, setSearchParams] = useSearchParams();
   const query = params.get("q") || "";
   const [search, setSearch] = useState(query);
@@ -25,9 +26,11 @@ export default function ProductListPage() {
 
   useEffect(() => {
     dispatch(
-      getProduct({
+      getProductList({
         key,
-        filter: { page: rawPage, keyword: query, is_active: true },
+        page: rawPage,
+        keyword: query,
+        isActive: true,
       }),
     );
   }, [dispatch, key, rawPage, query]);

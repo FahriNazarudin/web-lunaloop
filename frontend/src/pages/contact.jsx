@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { translateMessage } from "@/config/messages";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { resetContact, sendContact } from "@/store/actions";
+import { selectContact } from "@/store/contact/selector";
 import { ArrowRight, ChevronDown, Package } from "lucide-react";
 import { Link } from "react-router";
-import api from "../api-backend/axios-instance";
 import { contactLinks } from "../components/layout/social-links";
 import { FieldGroup } from "../components/ui/field";
 import { TextInput } from "../components/ui/form-text-input";
@@ -43,10 +45,23 @@ export default function Contact() {
 
 function ContactForm() {
   const { t } = useTranslation();
-  const [sending, setSending] = useState(false);
+  const dispatch = useDispatch();
+  const { saving: sending, isSuccess, error } = useSelector(selectContact);
   const [feedback, setFeedback] = useState(null);
 
-  async function submit(event) {
+  useEffect(
+    () => () => {
+      dispatch(resetContact());
+    },
+    [dispatch],
+  );
+
+  function clearFeedback() {
+    setFeedback(null);
+    if (isSuccess || error) dispatch(resetContact());
+  }
+
+  function submit(event) {
     event.preventDefault();
     if (sending) return;
     const form = event.currentTarget;
@@ -66,21 +81,13 @@ function ContactForm() {
       return;
     }
 
-    setSending(true);
     setFeedback(null);
-    try {
-      await api.post("/contact", {
-        name: values.get("name"),
-        email: values.get("email"),
-        message,
-      });
-      form.reset();
-      setFeedback({ key: "contact.sent" });
-    } catch (error) {
-      setFeedback({ error: error.message });
-    } finally {
-      setSending(false);
-    }
+    dispatch(
+      sendContact({
+        data: { name: values.get("name"), email: values.get("email"), message },
+        onSuccess: () => form.reset(),
+      }),
+    );
   }
 
   return (
@@ -88,7 +95,7 @@ function ContactForm() {
       id="pesan"
       aria-labelledby="contact-title"
       onSubmit={submit}
-      onChange={() => setFeedback(null)}
+      onChange={clearFeedback}
       className="min-w-0 scroll-mt-[var(--store-header-height)] rounded-panel bg-surface p-[clamp(1.25rem,3vw,2.75rem)]"
     >
       <h2
@@ -151,9 +158,13 @@ function ContactForm() {
             <ArrowRight aria-hidden="true" size={18} />
           </button>
           <p role="status" className="text-[0.9375rem] text-muted">
-            {feedback?.error
-              ? translateMessage(t, feedback.error)
-              : t(feedback?.key ?? "contact.reply", { count: feedback?.count })}
+            {error
+              ? translateMessage(t, error)
+              : isSuccess
+                ? t("contact.sent")
+                : t(feedback?.key ?? "contact.reply", {
+                    count: feedback?.count,
+                  })}
           </p>
         </div>
       </fieldset>

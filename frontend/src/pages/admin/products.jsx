@@ -7,12 +7,14 @@ import { Link, useNavigate, useParams } from "react-router";
 import AdminHeading from "./admin-heading";
 import { Check, Funnel, Plus, RotateCcw } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
+import { selectProductById, selectProductList } from "@/store/product/selector";
+import { selectCurrentUser } from "@/store/auth/selector";
 import {
   deleteProduct,
-  getProduct,
+  getProductList,
   getProductById,
   reactivateProduct,
-} from "../../store/action";
+} from "@/store/actions";
 import Modal from "../../components/common/modal";
 import TableDetailLayout from "@/components/common/table-detail-layout";
 import { Badge } from "../../components/ui/badge";
@@ -77,7 +79,7 @@ function ProductRecord({ id, children }) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const viewId = useId();
-  const { productById } = useSelector((state) => state.product);
+  const productById = useSelector(selectProductById);
   const [attempt, setAttempt] = useState(0);
   const key = JSON.stringify([viewId, id, attempt]);
 
@@ -273,10 +275,8 @@ export default function AdminProductsPage() {
   const [revision, setRevision] = useState(0);
   const dispatch = useDispatch();
   const viewId = useId();
-  const {
-    session: { user },
-  } = useSelector((state) => state.auth);
-  const { productList } = useSelector((state) => state.product);
+  const user = useSelector(selectCurrentUser);
+  const productList = useSelector(selectProductList);
   const [action, setAction] = useState(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
@@ -308,14 +308,12 @@ export default function AdminProductsPage() {
   useEffect(() => {
     if (!id && role === "admin") {
       dispatch(
-        getProduct({
+        getProductList({
           key,
-          filter: {
-            page,
-            page_size: pageSize,
-            keyword: debouncedKeyword,
-            is_active: active,
-          },
+          page,
+          pageSize,
+          keyword: debouncedKeyword,
+          isActive: active,
         }),
       );
     }

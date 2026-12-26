@@ -10,29 +10,34 @@ import {
   take,
   takeEvery,
 } from "redux-saga/effects";
-import cartAPI from "../../api-backend/cart-backend";
+import {
+  apiAddCartItem,
+  apiDeleteCartItem,
+  apiGetCart,
+  apiUpdateCartItem,
+} from "../../helpers/api/cart-backend.js";
+import { selectSession } from "../auth/selector.js";
+import { selectCart } from "./selector.js";
 import {
   API_AUTH_RESPONSE_ERROR,
   API_AUTH_RESPONSE_SUCCESS,
-} from "../auth/actionType";
+} from "../auth/action-types.js";
 import {
   apiCartResponseError,
   apiCartResponseSuccess,
   getCart,
   setCartSession,
-} from "./actions";
+} from "./actions.js";
 import {
   ADD_CART_ITEM,
   DELETE_CART_ITEM,
   GET_CART,
   SET_CART_SESSION,
   UPDATE_CART_ITEM,
-} from "./actionType";
-
-const selectCart = (state) => state.cart;
+} from "./action-types.js";
 
 function* syncCartSession() {
-  const session = yield select((state) => state.auth.session);
+  const session = yield select(selectSession);
   const { userId } = yield select(selectCart);
   const nextUserId = session.user?.role === "user" ? session.user.id : null;
   if (!session.loading && userId !== nextUserId) {
@@ -41,24 +46,23 @@ function* syncCartSession() {
 }
 
 function* loadItems() {
-  const { items } = yield call(cartAPI.getCart);
+  const { items } = yield call(apiGetCart);
   return items;
 }
 
 function* addItem({ data }) {
-  const { productId, categoryId, quantity } = data;
-  return yield call(cartAPI.addCartItem, { productId, categoryId, quantity });
+  return yield call(apiAddCartItem, data);
 }
 
 function* updateItem({ item, quantity }) {
   if (!Number.isSafeInteger(quantity) || quantity < 1) {
     throw new Error("Jumlah produk tidak valid.");
   }
-  return yield call(cartAPI.updateCartItem, item.id, { quantity });
+  return yield call(apiUpdateCartItem, { id: item.id, quantity });
 }
 
 function* removeItem({ item }) {
-  yield call(cartAPI.deleteCartItem, item.id);
+  yield call(apiDeleteCartItem, { id: item.id });
   return null;
 }
 

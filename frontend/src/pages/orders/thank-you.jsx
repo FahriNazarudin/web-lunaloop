@@ -1,8 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { Check, Package } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { resetPayment, verifyPayment } from "@/store/actions";
+import { selectPayment } from "@/store/order/selector";
 import { Link, Navigate, useLocation, useParams } from "react-router";
-import orderAPI from "../../api-backend/order-backend";
 import Status from "../../components/common/status";
 import RequireSession from "../../components/layout/require-session";
 import { Button } from "../../components/ui/button";
@@ -11,33 +13,17 @@ import { orderDetailPath, routes } from "../../utils/routes";
 function Confirmation({ id }) {
   const { t } = useTranslation();
   const { state } = useLocation();
-  const [order, setOrder] = useState(null);
-  const [error, setError] = useState(false);
+  const dispatch = useDispatch();
+  const key = useId();
+  const payment = useSelector(selectPayment);
+  const { data: order, error } = payment.key === key ? payment : {};
   const detail = orderDetailPath(id);
+  const retries = state?.success === false ? 0 : 3;
 
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    let timer;
-    async function verify(retries) {
-      try {
-        const result = await orderAPI.refresh(id, signal);
-        if (signal.aborted) return;
-        if (result.paymentStatus === "pending" && retries > 0) {
-          timer = setTimeout(() => verify(retries - 1), 1500);
-          return;
-        }
-        setOrder(result);
-      } catch {
-        if (!signal.aborted) setError(true);
-      }
-    }
-    verify(state?.success === false ? 0 : 3);
-    return () => {
-      controller.abort();
-      clearTimeout(timer);
-    };
-  }, [id, state]);
+    dispatch(verifyPayment({ key, id, retries }));
+    return () => dispatch(resetPayment());
+  }, [dispatch, key, id, retries]);
 
   if (error)
     return (

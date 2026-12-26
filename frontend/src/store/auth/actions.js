@@ -3,7 +3,8 @@ import {
   API_AUTH_RESPONSE_SUCCESS,
   CHECK_SESSION,
   SUBMIT_AUTH,
-} from "./actionType";
+  UPDATE_PROFILE,
+} from "./action-types.js";
 
 export const apiAuthResponseSuccess = (actionType, data) => ({
   type: API_AUTH_RESPONSE_SUCCESS,
@@ -13,6 +14,11 @@ export const apiAuthResponseSuccess = (actionType, data) => ({
 export const apiAuthResponseError = (actionType, error) => ({
   type: API_AUTH_RESPONSE_ERROR,
   payload: { actionType, error },
+});
+
+export const updateProfile = ({ data, onSuccess, onError }) => ({
+  type: UPDATE_PROFILE,
+  payload: { data, onSuccess, onError },
 });
 
 export const sessionRequested = () => ({

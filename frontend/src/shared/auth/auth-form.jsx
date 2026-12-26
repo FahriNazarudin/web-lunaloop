@@ -8,6 +8,7 @@ import { Form } from "@/components/ui/form";
 import { TextInput } from "@/components/ui/form-text-input";
 import { useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { selectAuth } from "@/store/auth/selector";
 import PasswordInput from "../../components/common/password-input";
 import AuthLayout from "../../components/layout/auth-layout";
 import {
@@ -18,7 +19,7 @@ import {
   useSearchParams,
 } from "react-router";
 import { authSchemas, resetTokenSchema } from "../../schemas/auth-schema";
-import { authRequested } from "../../store/auth/actions";
+import { authRequested } from "@/store/actions";
 import { routes } from "../../utils/routes";
 
 export default function AuthForm({ mode, inDialog = false }) {
@@ -34,7 +35,7 @@ export default function AuthForm({ mode, inDialog = false }) {
   const {
     session: { user },
     request,
-  } = useSelector((state) => state.auth);
+  } = useSelector(selectAuth);
   const dispatch = useDispatch();
   const id = useId();
   const error = request.id === id && request.error;

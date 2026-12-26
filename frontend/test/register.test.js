@@ -19,7 +19,11 @@ test("registration submits normalized full names", () => {
 
 test("registration requires a last name", () => {
   for (const lastName of [undefined, "", "   "]) {
-    const result = schema.safeParse({ ...account, firstName: "Dina", lastName });
+    const result = schema.safeParse({
+      ...account,
+      firstName: "Dina",
+      lastName,
+    });
     assert.equal(result.success, false);
     assert.deepEqual(result.error.issues[0].path, ["lastName"]);
     assert.equal(result.error.issues[0].message, "Masukkan nama belakang.");

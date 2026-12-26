@@ -1,12 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { ShoppingCart } from "lucide-react";
 import { useSelector } from "react-redux";
+import { selectCartCount } from "@/store/cart/selector";
 import { NavLink } from "react-router";
 import { routes } from "../../../utils/routes";
 
 export default function CartButton() {
   const { t } = useTranslation();
-  const count = useSelector((state) => state.cart.items.length);
+  const count = useSelector(selectCartCount);
 
   return (
     <NavLink

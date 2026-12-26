@@ -3,13 +3,15 @@ import { translateMessage } from "@/config/messages";
 import { useEffect, useId, useRef, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
+import { selectSession } from "@/store/auth/selector";
+import { selectCart } from "@/store/cart/selector";
+import { selectProductById } from "@/store/product/selector";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import toast from "react-hot-toast";
-import { addCartItem } from "../../store/cart/actions";
+import { addCartItem, getProductById } from "@/store/actions";
 import { formatPrice, formatProductPrice } from "../../utils/format-idr";
 import { routes } from "../../utils/routes";
 import LoginDialog from "../../shared/auth/login-dialog";
-import { getProductById } from "../../store/product/actions";
 import { PageError } from "../not-found";
 import { Button } from "../../components/ui/button";
 import { Field, FieldLabel } from "../../components/ui/field";
@@ -94,14 +96,11 @@ function AddToCartForm({
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const {
-    session: { user, loading },
-  } = useSelector((state) => state.auth);
+  const { user, loading } = useSelector(selectSession);
   const accountId = user?.id;
   const admin = user?.role === "admin";
-  const { userId, isLoading, saving, loadError, error } = useSelector(
-    (state) => state.cart,
-  );
+  const { userId, isLoading, saving, loadError, error } =
+    useSelector(selectCart);
   const fieldId = useId();
   const pendingAdd = useRef(null);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -317,7 +316,7 @@ export default function ProductDetailPage() {
   const viewId = useId();
   const key = JSON.stringify([viewId, id]);
   const dispatch = useDispatch();
-  const { productById } = useSelector((state) => state.product);
+  const productById = useSelector(selectProductById);
 
   useEffect(() => {
     dispatch(getProductById({ id, key, includeCategories: true }));

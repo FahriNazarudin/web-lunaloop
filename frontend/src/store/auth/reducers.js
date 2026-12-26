@@ -4,15 +4,19 @@ import {
   CHECK_SESSION,
   REFRESH_AUTH,
   SUBMIT_AUTH,
-} from "./actionType";
+  UPDATE_PROFILE,
+} from "./action-types.js";
 
 const initialState = {
+  saving: false,
   session: { user: null, loading: true, error: "" },
   request: { id: null, pending: false, error: "", message: "" },
 };
 
 export default function authReducer(state = initialState, action) {
   switch (action.type) {
+    case UPDATE_PROFILE:
+      return { ...state, saving: true };
     case SUBMIT_AUTH:
       if (state.request.pending) return state;
       return {
@@ -33,6 +37,15 @@ export default function authReducer(state = initialState, action) {
           return {
             ...state,
             session: { user: data, loading: false, error: "" },
+          };
+        case UPDATE_PROFILE:
+          return {
+            ...state,
+            saving: false,
+            session:
+              state.session.user && state.session.user.id === data?.id
+                ? { user: data, loading: false, error: "" }
+                : state.session,
           };
         case REFRESH_AUTH:
           if (
@@ -67,6 +80,8 @@ export default function authReducer(state = initialState, action) {
     case API_AUTH_RESPONSE_ERROR: {
       const { actionType, error } = action.payload;
       switch (actionType) {
+        case UPDATE_PROFILE:
+          return { ...state, saving: false };
         case CHECK_SESSION:
           if (!state.session.loading) return state;
           return { ...state, session: { user: null, loading: false, error } };

@@ -1,51 +1,36 @@
 import { useTranslation } from "react-i18next";
 import { formatEstimate } from "../../pages/orders/preorder";
 import { translateMessage } from "@/config/messages";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router";
-import orderAPI from "../../api-backend/order-backend";
+import { useDispatch, useSelector } from "react-redux";
+import { getShippingRates, resetShippingRates } from "@/store/actions";
+import { selectShippingRates } from "@/store/order/selector";
 import { formatPrice } from "../../utils/format-idr";
 import { routes } from "../../utils/routes";
 
 export function useShipping(user, items, enabled) {
-  const [revision, retry] = useState(0);
-  const [result, setResult] = useState(null);
+  const dispatch = useDispatch();
+  const result = useSelector(selectShippingRates);
   const request =
     enabled && user.address && items.length
       ? JSON.stringify(items.map(({ id, quantity }) => [id, quantity]))
       : null;
-  const key = JSON.stringify([user.id, user.address, request, revision]);
+  const key = JSON.stringify([user.id, user.address, request]);
 
   useEffect(() => {
     if (!request) return;
-    const controller = new AbortController();
-    const ids = JSON.parse(request).map(([id]) => id);
-    orderAPI
-      .shipping(ids, controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted)
-          setResult({
-            key,
-            international: data.international,
-            rate: data.options[0],
-          });
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted)
-          setResult({ key, error: error.message });
-      });
-    return () => controller.abort();
-  }, [key, request]);
+    const itemIds = JSON.parse(request).map(([id]) => id);
+    dispatch(getShippingRates({ key, itemIds }));
+    return () => dispatch(resetShippingRates());
+  }, [dispatch, key, request]);
 
-  return {
-    ...(request && result?.key === key ? result : {}),
-    refresh: () => retry((n) => n + 1),
-  };
+  return request && result.key === key ? result : {};
 }
 
-export function ShippingRates({ shipping, user, busy }) {
+export function ShippingRates({ shipping, user }) {
   const { t } = useTranslation();
-  const { error, rate, international, refresh } = shipping;
+  const { error, rate, international } = shipping;
   return (
     <section className="min-w-0">
       <h3 className="mb-2 font-medium">{t("common.shipping")}</h3>

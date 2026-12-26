@@ -3,7 +3,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { store } from "./store";
-import { sessionRequested } from "./store/auth/actions";
+import { sessionRequested } from "./store/actions";
 import "./index.css";
 
 store.dispatch(sessionRequested());

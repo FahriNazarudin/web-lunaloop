@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect, useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { selectDashboard } from "@/store/admin/selector";
 import { Link } from "react-router";
 import AdminHeading from "./admin-heading";
 import Status from "../../components/common/status";
@@ -23,7 +24,7 @@ import {
 } from "../../components/ui/card";
 import { Skeleton } from "../../components/ui/skeleton";
 import { cn } from "../../lib/utils";
-import { getDashboard } from "../../store/admin";
+import { getDashboard } from "@/store/actions";
 import { formatPrice } from "../../utils/format-idr";
 import { routes } from "../../utils/routes";
 import { useOrderFormat } from "../orders/order-summary";
@@ -122,12 +123,12 @@ export default function AdminDashboard() {
 
   const key = useId();
   const dispatch = useDispatch();
-  const dashboard = useSelector((state) => state.admin.dashboard);
+  const dashboard = useSelector(selectDashboard);
   const { data, error } = dashboard.key === key ? dashboard : {};
   const loading = !data && !error;
 
   useEffect(() => {
-    dispatch(getDashboard(key));
+    dispatch(getDashboard({ key }));
   }, [dispatch, key]);
 
   return (
@@ -141,7 +142,7 @@ export default function AdminDashboard() {
             variant="outline"
             className="min-h-11"
             type="button"
-            onClick={() => dispatch(getDashboard(key))}
+            onClick={() => dispatch(getDashboard({ key }))}
           >
             {t("common.retry")}
           </Button>

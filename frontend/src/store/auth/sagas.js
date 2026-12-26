@@ -7,21 +7,29 @@ import {
   put,
   select,
   takeEvery,
+  takeLeading,
 } from "redux-saga/effects";
-import { accessTokenTimeLeft } from "../../api-backend/access-token";
-import authAPI from "../../api-backend/auth-backend";
-import { refreshAccessToken } from "../../api-backend/axios-instance";
-import { apiAuthResponseError, apiAuthResponseSuccess } from "./actions";
+import { accessTokenTimeLeft } from "../../utils/access-token.js";
+import {
+  apiGetCurrentUser,
+  apiLogout,
+  apiSubmitAuth,
+  apiUpdateProfile,
+} from "../../helpers/api/auth-backend.js";
+import { selectCurrentUser } from "./selector.js";
+import { refreshAccessToken } from "../../utils/api-utils.js";
+import { apiAuthResponseError, apiAuthResponseSuccess } from "./actions.js";
 import {
   API_AUTH_RESPONSE_SUCCESS,
   CHECK_SESSION,
   REFRESH_AUTH,
   SUBMIT_AUTH,
-} from "./actionType";
+  UPDATE_PROFILE,
+} from "./action-types.js";
 
 function* checkSession({ type }) {
   try {
-    const user = yield call(authAPI.getCurrentUser);
+    const user = yield call(apiGetCurrentUser);
     return apiAuthResponseSuccess(type, user);
   } catch (error) {
     return error.status === 401
@@ -34,16 +42,29 @@ function* authenticate({ type, payload: { mode, fields } }) {
   try {
     const response =
       mode === "logout"
-        ? yield call(authAPI.logoutSession)
-        : yield call(authAPI.submitAuth, mode, fields);
+        ? yield call(apiLogout)
+        : yield call(apiSubmitAuth, { mode, fields });
     const user =
       mode === "login" || mode === "register"
-        ? yield call(authAPI.getCurrentUser)
+        ? yield call(apiGetCurrentUser)
         : null;
     return apiAuthResponseSuccess(type, { mode, response, user });
   } catch (error) {
     return apiAuthResponseError(type, error.message);
   }
+}
+
+function* saveProfile({ type, payload: { data, onSuccess, onError } }) {
+  let user;
+  try {
+    user = yield call(apiUpdateProfile, { data });
+  } catch (error) {
+    yield put(apiAuthResponseError(type, error.message));
+    if (onError) yield call(onError, error);
+    return;
+  }
+  yield put(apiAuthResponseSuccess(type, user));
+  if (onSuccess) yield call(onSuccess, user);
 }
 
 function* runAuthRequest(active, worker, action) {
@@ -68,7 +89,7 @@ function changesAuthentication(action) {
 }
 
 function* keepAccessTokenFresh() {
-  if (!(yield select((state) => state.auth.session.user))) return;
+  if (!(yield select(selectCurrentUser))) return;
   while (true) {
     const timeLeft = yield call(accessTokenTimeLeft);
     if (timeLeft > 0) {
@@ -77,7 +98,7 @@ function* keepAccessTokenFresh() {
     }
     try {
       yield call(refreshAccessToken);
-      const user = yield call(authAPI.getCurrentUser);
+      const user = yield call(apiGetCurrentUser);
       yield put(apiAuthResponseSuccess(REFRESH_AUTH, user));
     } catch (error) {
       if (error.status === 401) {
@@ -98,6 +119,7 @@ export default function* authSaga() {
   const active = new Set();
   const tasks = {};
   yield all([
+    takeLeading(UPDATE_PROFILE, saveProfile),
     takeEvery(CHECK_SESSION, runAuthRequest, active, checkSession),
     takeEvery(SUBMIT_AUTH, runAuthRequest, active, authenticate),
     takeEvery(changesAuthentication, restartRefresh, tasks),

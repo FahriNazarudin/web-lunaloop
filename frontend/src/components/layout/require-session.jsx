@@ -4,6 +4,7 @@ import { statusClasses } from "../common/status";
 import { buttonClasses } from "../common/button";
 import { Navigate, useLocation } from "react-router";
 import { useSelector } from "react-redux";
+import { selectSession } from "@/store/auth/selector";
 import Status from "../common/status";
 import { routes } from "../../utils/routes";
 
@@ -13,9 +14,7 @@ export default function RequireSession({
   customer = false,
 }) {
   const { t } = useTranslation();
-  const {
-    session: { user, loading, error },
-  } = useSelector((state) => state.auth);
+  const { user, loading, error } = useSelector(selectSession);
   const { pathname } = useLocation();
   if (loading)
     return (

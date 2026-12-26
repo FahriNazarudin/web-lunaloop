@@ -5,7 +5,21 @@ import AdminHeading from "./admin-heading";
 import { routes } from "../../utils/routes";
 import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
-import { userAPI } from "../../api-backend/user-backend";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  addUser,
+  deleteUser,
+  getUserById,
+  getUserList,
+  resetUserById,
+  resetUserList,
+  updateUser,
+} from "@/store/actions";
+import {
+  selectUserById,
+  selectUserList,
+  selectUserSaving,
+} from "@/store/user/selector";
 import Modal from "../../components/common/modal";
 import PasswordInput from "../../components/common/password-input";
 import Status from "../../components/common/status";
@@ -95,22 +109,15 @@ function CustomerForm({ customer, busy, onSubmit, children }) {
 
 function CustomerRecord({ id, children }) {
   const { t } = useTranslation();
-  const [result, setResult] = useState(null);
-  const [loadAttempt, setLoadAttempt] = useState(0);
+  const dispatch = useDispatch();
+  const key = useId();
+  const userById = useSelector(selectUserById);
+  const result = userById.key === key ? userById : null;
 
   useEffect(() => {
-    const controller = new AbortController();
-    async function load() {
-      try {
-        const data = await userAPI.get(id, controller.signal);
-        if (!controller.signal.aborted) setResult({ customer: data });
-      } catch (error) {
-        if (!controller.signal.aborted) setResult({ error: error.message });
-      }
-    }
-    load();
-    return () => controller.abort();
-  }, [id, loadAttempt]);
+    dispatch(getUserById({ id, key }));
+    return () => dispatch(resetUserById());
+  }, [dispatch, id, key]);
 
   if (result?.error)
     return (
@@ -120,17 +127,14 @@ function CustomerRecord({ id, children }) {
           type="button"
           variant="outline"
           className="min-h-11"
-          onClick={() => {
-            setResult(null);
-            setLoadAttempt((attempt) => attempt + 1);
-          }}
+          onClick={() => dispatch(getUserById({ id, key }))}
         >
           {t("common.retry")}
         </Button>
       </>
     );
-  if (!result) return <Status>{t("customers.loadingDetails")}</Status>;
-  return children(result.customer);
+  if (!result?.data) return <Status>{t("customers.loadingDetails")}</Status>;
+  return children(result.data);
 }
 
 function CustomerDetailPage({ id }) {
@@ -168,23 +172,27 @@ function CustomerDetailPage({ id }) {
 function CustomerDialog({ action, onDismiss, onSaved }) {
   const { t } = useTranslation();
   const { type, row } = action;
-  const [busy, setBusy] = useState(false);
+  const dispatch = useDispatch();
+  const busy = useSelector(selectUserSaving);
   const [error, setError] = useState("");
   const deleting = type === "delete";
 
-  async function save(data) {
+  function save(data) {
     if (busy) return;
-    setBusy(true);
     setError("");
-    try {
-      if (deleting) await userAPI.remove(row.id);
-      else if (type === "edit") await userAPI.update(row.id, data);
-      else await userAPI.create(data);
-      onSaved();
-    } catch (error) {
-      setError(error.message);
-      setBusy(false);
-    }
+    const submitAction = deleting
+      ? deleteUser
+      : type === "edit"
+        ? updateUser
+        : addUser;
+    dispatch(
+      submitAction({
+        id: row?.id,
+        data,
+        onSuccess: onSaved,
+        onError: (error) => setError(error.message),
+      }),
+    );
   }
 
   function submit(event, customer) {
@@ -295,12 +303,15 @@ export default function CustomerAdminPage() {
 
   const [query, setQuery] = useState({ page: 1, keyword: "" });
   const [search, setSearch] = useState("");
-  const [result, setResult] = useState(null);
+  const dispatch = useDispatch();
+  const viewId = useId();
+  const userList = useSelector(selectUserList);
   const [action, setAction] = useState(null);
   const { page, keyword } = query;
   const nextKeyword = search.trim();
   const searchPending = !id && nextKeyword !== keyword;
-  const current = result?.query === query ? result : null;
+  const key = JSON.stringify([viewId, page, keyword]);
+  const current = userList.key === key ? userList : null;
   const rows = current?.data?.users;
 
   useEffect(() => {
@@ -314,19 +325,9 @@ export default function CustomerAdminPage() {
 
   useEffect(() => {
     if (id) return;
-    const controller = new AbortController();
-    async function load() {
-      try {
-        const data = await userAPI.list(query, controller.signal);
-        if (!controller.signal.aborted) setResult({ query, data });
-      } catch (error) {
-        if (!controller.signal.aborted)
-          setResult({ query, error: error.message });
-      }
-    }
-    load();
-    return () => controller.abort();
-  }, [query, id]);
+    dispatch(getUserList({ key, ...query }));
+    return () => dispatch(resetUserList());
+  }, [dispatch, query, id, key]);
 
   function onSaved() {
     toast.success(t(feedback[action.type]));
@@ -352,7 +353,7 @@ export default function CustomerAdminPage() {
           onChange: setSearch,
           label: t("customers.search"),
         }}
-        loading={!current || searchPending}
+        loading={!current || current.isLoading || searchPending}
         loadingText={t("customers.loading")}
         error={current?.error}
         onRetry={() => setQuery({ page, keyword })}

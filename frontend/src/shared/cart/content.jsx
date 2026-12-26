@@ -4,6 +4,9 @@ import { ArrowRight, Minus, Plus, ShoppingCart, X } from "lucide-react";
 import { useEffect, useId } from "react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
+import { selectCart } from "@/store/cart/selector";
+import { selectCurrentUser } from "@/store/auth/selector";
+import { selectCheckout } from "@/store/order/selector";
 import { Link } from "react-router";
 import { useSnapPayment } from "../use-snap-payment";
 import Status from "../../components/common/status";
@@ -16,12 +19,12 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 import { ShippingRates, useShipping } from "./shipping";
-import { checkoutRequested } from "../../store/order";
 import {
+  checkout,
   deleteCartItem,
   getCart,
   updateCartItem,
-} from "../../store/cart/actions";
+} from "@/store/actions";
 import { formatPrice } from "../../utils/format-idr";
 import { routes, productDetailPath } from "../../utils/routes";
 
@@ -131,18 +134,15 @@ function CartItemCard({ item, busy, maxQuantity, onAdjust, onRemove }) {
 
 export default function CartContent() {
   const { t } = useTranslation();
-  const { items, userId, isLoading, saving, loadError, error } = useSelector(
-    (state) => state.cart,
-  );
+  const { items, userId, isLoading, saving, loadError, error } =
+    useSelector(selectCart);
   const dispatch = useDispatch();
-  const {
-    session: { user },
-  } = useSelector((state) => state.auth);
+  const user = useSelector(selectCurrentUser);
   const viewId = useId();
   const key = JSON.stringify([viewId, user.id]);
-  const { checkout: checkoutState } = useSelector((state) => state.order);
+  const checkoutState = useSelector(selectCheckout);
   const pay = useSnapPayment();
-  const checkingOut = checkoutState.loading;
+  const checkingOut = checkoutState.isLoading;
   const checkoutError = checkoutState.key === key ? checkoutState.error : null;
   useEffect(() => {
     if (checkoutError)
@@ -167,10 +167,10 @@ export default function CartContent() {
     total <= 2147483647n &&
     Boolean(phone && address);
 
-  function checkout() {
+  function handleCheckout() {
     if (!canCheckout) return;
     dispatch(
-      checkoutRequested({
+      checkout({
         key,
         shipping: {
           service: shipping.rate.service,
@@ -273,7 +273,7 @@ export default function CartContent() {
                 {formatPrice(productTotal)}
               </span>
             </div>
-            <ShippingRates shipping={shipping} user={user} busy={busy} />
+            <ShippingRates shipping={shipping} user={user} />
             <div
               aria-live="polite"
               className="flex flex-wrap items-center justify-between gap-2 border-t border-outline pt-5 font-semibold"
@@ -290,7 +290,7 @@ export default function CartContent() {
               type="button"
               className="min-h-12 w-full rounded-full"
               disabled={!canCheckout}
-              onClick={checkout}
+              onClick={handleCheckout}
             >
               {checkingOut ? t("common.processing") : t("cart.pay")}{" "}
               <ArrowRight size={18} aria-hidden="true" />

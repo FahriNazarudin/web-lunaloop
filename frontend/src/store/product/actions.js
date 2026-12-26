@@ -3,11 +3,11 @@ import {
   API_PRODUCT_RESPONSE_ERROR,
   API_PRODUCT_RESPONSE_SUCCESS,
   DELETE_PRODUCT,
-  GET_PRODUCT,
+  GET_PRODUCT_LIST,
   GET_PRODUCT_BY_ID,
   REACTIVATE_PRODUCT,
   UPDATE_PRODUCT,
-} from "./actionType";
+} from "./action-types.js";
 
 export const apiProductResponseSuccess = (actionType, data, key) => ({
   type: API_PRODUCT_RESPONSE_SUCCESS,
@@ -19,7 +19,18 @@ export const apiProductResponseError = (actionType, error, key) => ({
   payload: { actionType, error, key },
 });
 
-export const getProduct = (payload) => ({ type: GET_PRODUCT, payload });
+export const getProductList = ({
+  key,
+  page,
+  pageSize,
+  sortBy,
+  sortOrder,
+  keyword,
+  isActive,
+}) => ({
+  type: GET_PRODUCT_LIST,
+  payload: { key, page, pageSize, sortBy, sortOrder, keyword, isActive },
+});
 export const getProductById = (payload) => ({
   type: GET_PRODUCT_BY_ID,
   payload,

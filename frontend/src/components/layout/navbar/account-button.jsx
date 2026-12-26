@@ -11,8 +11,9 @@ import {
 } from "lucide-react";
 import { useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { selectAuthRequest } from "@/store/auth/selector";
 import { NavLink, useMatch } from "react-router";
-import { authRequested } from "../../../store/auth/actions";
+import { authRequested } from "@/store/actions";
 import { routes } from "../../../utils/routes";
 import { statusClasses } from "../../common/status";
 
@@ -29,7 +30,7 @@ export default function AccountButton({
   const { t } = useTranslation();
   const id = useId();
   const dispatch = useDispatch();
-  const request = useSelector((state) => state.auth.request);
+  const request = useSelector(selectAuthRequest);
   const admin = role === "admin";
   const ordersPage = useMatch({ path: routes.order.index, end: false });
   const AccountIcon = admin ? ShieldUser : UserRound;

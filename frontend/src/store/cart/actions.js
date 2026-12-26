@@ -6,7 +6,7 @@ import {
   GET_CART,
   SET_CART_SESSION,
   UPDATE_CART_ITEM,
-} from "./actionType";
+} from "./action-types.js";
 
 export const apiCartResponseSuccess = (actionType, data) => ({
   type: API_CART_RESPONSE_SUCCESS,

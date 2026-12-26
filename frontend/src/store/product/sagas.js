@@ -1,26 +1,33 @@
 import { all, call, put, takeEvery, takeLatest } from "redux-saga/effects";
-import productAPI from "../../api-backend/product-backend";
-import { apiProductResponseError, apiProductResponseSuccess } from "./actions";
+import {
+  apiAddProduct,
+  apiDeleteProduct,
+  apiGetCategories,
+  apiGetProductById,
+  apiGetProductList,
+  apiReactivateProduct,
+  apiUpdateProduct,
+} from "../../helpers/api/product-backend.js";
+import {
+  apiProductResponseError,
+  apiProductResponseSuccess,
+} from "./actions.js";
 import {
   ADD_PRODUCT,
   DELETE_PRODUCT,
-  GET_PRODUCT,
+  GET_PRODUCT_LIST,
   GET_PRODUCT_BY_ID,
   REACTIVATE_PRODUCT,
   UPDATE_PRODUCT,
-} from "./actionType";
+} from "./action-types.js";
 
-function loadList({ filter }, signal) {
-  return productAPI.getProductList(filter, signal);
-}
-
-function* loadDetail({ id, includeCategories }, signal) {
+function* loadDetail({ id, includeCategories, signal }) {
   if (!includeCategories) {
-    return { product: yield call(productAPI.getProductById, id, signal) };
+    return { product: yield call(apiGetProductById, { id, signal }) };
   }
   const [product, categoryData] = yield all([
-    call(productAPI.getProductById, id, signal),
-    call(() => productAPI.getCategories(signal).catch(() => null)),
+    call(apiGetProductById, { id, signal }),
+    call(() => apiGetCategories({ signal }).catch(() => null)),
   ]);
   return { product, categories: categoryData?.categories ?? [] };
 }
@@ -28,16 +35,13 @@ function* loadDetail({ id, includeCategories }, signal) {
 function* readProduct(request, { type, payload }) {
   const controller = new AbortController();
   try {
-    const data = yield call(request, payload, controller.signal);
+    const data = yield call(request, { ...payload, signal: controller.signal });
     yield put(apiProductResponseSuccess(type, data, payload.key));
   } catch (error) {
     yield put(
       apiProductResponseError(
         type,
-        {
-          message: error.message,
-          status: error.status,
-        },
+        { message: error.message, status: error.status },
         payload.key,
       ),
     );
@@ -59,21 +63,13 @@ function* saveProduct(request, { type, payload }) {
   if (payload.onSuccess) yield call(payload.onSuccess, response);
 }
 
-export default function* watchProduct() {
+export default function* productSaga() {
   yield all([
-    takeLatest(GET_PRODUCT, readProduct, loadList),
+    takeLatest(GET_PRODUCT_LIST, readProduct, apiGetProductList),
     takeLatest(GET_PRODUCT_BY_ID, readProduct, loadDetail),
-    takeEvery(ADD_PRODUCT, saveProduct, ({ data }) =>
-      productAPI.createProduct(data),
-    ),
-    takeEvery(UPDATE_PRODUCT, saveProduct, ({ id, data }) =>
-      productAPI.updateProduct(id, data),
-    ),
-    takeEvery(DELETE_PRODUCT, saveProduct, ({ id }) =>
-      productAPI.deleteProduct(id),
-    ),
-    takeEvery(REACTIVATE_PRODUCT, saveProduct, ({ id }) =>
-      productAPI.reactivateProduct(id),
-    ),
+    takeEvery(ADD_PRODUCT, saveProduct, apiAddProduct),
+    takeEvery(UPDATE_PRODUCT, saveProduct, apiUpdateProduct),
+    takeEvery(DELETE_PRODUCT, saveProduct, apiDeleteProduct),
+    takeEvery(REACTIVATE_PRODUCT, saveProduct, apiReactivateProduct),
   ]);
 }

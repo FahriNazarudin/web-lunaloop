@@ -2,10 +2,12 @@ import { useTranslation } from "react-i18next";
 import "./orders.css";
 import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { selectCurrentUser } from "@/store/auth/selector";
+import { selectOrderList } from "@/store/order/selector";
 import { Link } from "react-router";
 import TableDetailLayout from "../../components/common/table-detail-layout";
 import RequireSession from "../../components/layout/require-session";
-import { getOrders } from "../../store/order";
+import { getOrderList } from "@/store/actions";
 import { formatPrice } from "../../utils/format-idr";
 import { orderDetailPath, productDetailPath } from "../../utils/routes";
 import { OrderImage, useOrderFormat } from "./order-summary";
@@ -92,13 +94,13 @@ function OrderList() {
   const [revision, setRevision] = useState(0);
   const viewId = useId();
   const dispatch = useDispatch();
-  const userId = useSelector((state) => state.auth.session.user?.id);
-  const orderList = useSelector((state) => state.order.orderList);
+  const userId = useSelector(selectCurrentUser)?.id;
+  const orderList = useSelector(selectOrderList);
   const key = JSON.stringify([viewId, userId, page, revision]);
   const { data, error } = orderList.key === key ? orderList : {};
 
   useEffect(() => {
-    if (userId) dispatch(getOrders({ key, page, admin: false }));
+    if (userId) dispatch(getOrderList({ key, page, admin: false }));
   }, [dispatch, key, page, userId]);
 
   return (

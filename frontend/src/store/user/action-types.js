@@ -1,0 +1,9 @@
+export const GET_USER_LIST = "GET_USER_LIST";
+export const GET_USER_BY_ID = "GET_USER_BY_ID";
+export const RESET_USER_LIST = "RESET_USER_LIST";
+export const RESET_USER_BY_ID = "RESET_USER_BY_ID";
+export const ADD_USER = "ADD_USER";
+export const UPDATE_USER = "UPDATE_USER";
+export const DELETE_USER = "DELETE_USER";
+export const API_USER_RESPONSE_SUCCESS = "API_USER_RESPONSE_SUCCESS";
+export const API_USER_RESPONSE_ERROR = "API_USER_RESPONSE_ERROR";

@@ -3,9 +3,7 @@ import { translateMessage, validation } from "@/config/messages";
 import { z } from "zod";
 import { loginSchema } from "../../schemas/login-schema";
 import { registerSchema } from "../../schemas/register-schema";
-import authAPI from "../../api-backend/auth-backend";
-import { apiAuthResponseSuccess } from "../../store/auth/actions";
-import { REFRESH_AUTH } from "../../store/auth/actionType";
+import { updateProfile } from "@/store/actions";
 import PhoneField from "./phone-field";
 import { internationalPhone } from "./phone";
 import Button from "../../components/common/button";
@@ -20,6 +18,7 @@ import { TextInput } from "../../components/ui/form-text-input";
 import { useState, useMemo } from "react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
+import { selectCurrentUser, selectProfileSaving } from "@/store/auth/selector";
 import { LockKeyhole } from "lucide-react";
 import RequireSession from "../../components/layout/require-session";
 import {
@@ -96,13 +95,13 @@ function ProfileContent({ user }) {
   const countries = useMemo(() => getCountries(i18n.language), [i18n.language]);
   const [firstName, ...lastName] = user.name.trim().split(/\s+/);
   const [fieldErrors, setFieldErrors] = useState({});
-  const [saving, setSaving] = useState(false);
+  const saving = useSelector(selectProfileSaving);
   const [hasCurrentPassword, setHasCurrentPassword] = useState(false);
   const [shippingEdited, setShippingEdited] = useState(false);
   const address = readAddress(user.address ?? "");
   const [country, setCountry] = useState(address.country ?? "");
 
-  async function saveProfile(event) {
+  function saveProfile(event) {
     event.preventDefault();
     if (saving) return;
     const form = event.currentTarget;
@@ -150,21 +149,22 @@ function ProfileContent({ user }) {
       form.elements.namedItem(Object.keys(errors)[0])?.focus();
       return;
     }
-    setSaving(true);
-    try {
-      const updated = await authAPI.updateProfile(fields);
-      dispatch(apiAuthResponseSuccess(REFRESH_AUTH, updated));
-      setShippingEdited(false);
-      setHasCurrentPassword(false);
-      for (const input of form.querySelectorAll('input[type="password"]'))
-        input.value = "";
-      toast.success(t("profile.saved"));
-    } catch (error) {
-      if (error.field) setFieldErrors({ [error.field]: error.message });
-      toast.error(translateMessage(t, error.message));
-    } finally {
-      setSaving(false);
-    }
+    dispatch(
+      updateProfile({
+        data: fields,
+        onSuccess: () => {
+          setShippingEdited(false);
+          setHasCurrentPassword(false);
+          for (const input of form.querySelectorAll('input[type="password"]'))
+            input.value = "";
+          toast.success(t("profile.saved"));
+        },
+        onError: (error) => {
+          if (error.field) setFieldErrors({ [error.field]: error.message });
+          toast.error(translateMessage(t, error.message));
+        },
+      }),
+    );
   }
 
   return (
@@ -365,7 +365,7 @@ function ProfileContent({ user }) {
 }
 
 export default function ProfilePage() {
-  const user = useSelector((state) => state.auth.session.user);
+  const user = useSelector(selectCurrentUser);
   return (
     <RequireSession customer>
       {user && <ProfileContent key={user.id} user={user} />}

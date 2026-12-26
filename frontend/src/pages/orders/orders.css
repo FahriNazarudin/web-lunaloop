@@ -62,7 +62,9 @@
   color: var(--error-text);
   background: var(--error-surface);
 }
-.order-row { grid-template-columns: minmax(0, 1fr) auto; }
+.order-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 @media (min-width: 1024px) {
   .order-row {
     grid-template-columns: 24fr 15fr 17fr 23fr minmax(12rem, 21fr);

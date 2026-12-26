@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useId, useState } from "react";
 import { Link } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
+import { selectProductSaving } from "@/store/product/selector";
 import { statusClasses } from "../../components/common/status";
 import { Button } from "../../components/ui/button";
 import {
@@ -17,7 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "../../components/ui/text-area";
 import { cn } from "../../lib/utils";
-import { addProduct, updateProduct } from "../../store/product/actions";
+import { addProduct, updateProduct } from "@/store/actions";
 import { productSchema } from "../../schemas/product-schema";
 import { productDetailPath, routes } from "../../utils/routes";
 import ProductImagesField from "./product-images-field";
@@ -104,7 +105,7 @@ export default function ProductForm({
   const [product, setProduct] = useState(null);
   const [saveError, setSaveError] = useState("");
   const dispatch = useDispatch();
-  const { saving: pending } = useSelector((state) => state.product);
+  const pending = useSelector(selectProductSaving);
   const { control, handleSubmit, reset, setError, clearErrors } = useForm({
     resolver: zodResolver(productSchema),
     defaultValues: {

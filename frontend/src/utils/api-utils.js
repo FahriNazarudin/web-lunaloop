@@ -1,10 +1,11 @@
 import axios from "axios";
+import { URL_REFRESH_TOKEN } from "../helpers/url-backend/auth-backend-url.js";
 import {
   accessTokenTimeLeft,
   getAccessToken,
   removeAccessToken,
   saveAccessToken,
-} from "./access-token";
+} from "./access-token.js";
 
 const instance = axios.create({
   baseURL: "/api",
@@ -34,7 +35,7 @@ export function replaceAccessToken(credentials) {
 export function refreshAccessToken() {
   if (pendingRefresh) return pendingRefresh;
   const request = instance
-    .post("/auth/refresh")
+    .post(URL_REFRESH_TOKEN)
     .then((credentials) => {
       if (pendingRefresh !== request) throw new axios.CanceledError();
       saveAccessToken(credentials);
