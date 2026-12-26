@@ -47,7 +47,7 @@ function TableDetailSearch({
   disabled,
 }) {
   return (
-    <Field className="catalog-search relative grid w-full max-w-md min-w-0">
+    <Field className="catalog-search relative grid min-w-0 max-w-md flex-[1_1_14rem]">
       <Search
         className="pointer-events-none absolute left-4 top-4 text-muted"
         size={16}
@@ -219,15 +219,10 @@ export default function TableDetailLayout({
 }) {
   const mobile = useIsMobile();
   const showMobileCards = mobileCards && mobile;
-  const rightContent =
-    propsRight === undefined && searchProps ? (
-      <TableDetailSearch {...searchProps} />
-    ) : (
-      propsRight
-    );
   const hasActions = Boolean(handleView || handleEdit || handleDelete);
   const showCards = showMobileCards || (view === "card" && Boolean(renderCard));
   const canToggleView = Boolean(showViewToggle && renderCard && onViewChange);
+  const hasControls = Boolean(searchProps || propsRight || canToggleView);
   const showStandaloneContent =
     !loading && !error && (rows.length ? showCards : Boolean(emptyContent));
   const Container = showStandaloneContent ? "div" : Card;
@@ -266,15 +261,15 @@ export default function TableDetailLayout({
 
   return (
     <section>
-      {(propsLeft || rightContent || canToggleView) && (
+      {(propsLeft || hasControls) && (
         <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
           {propsLeft && (
             <div className="flex min-w-0 flex-wrap items-center gap-3">
               {propsLeft}
             </div>
           )}
-          {(rightContent || canToggleView) && (
-            <div className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-2">
+          {hasControls && (
+            <div className="flex min-w-0 flex-[1_1_18rem] items-center justify-end gap-2">
               {canToggleView && (
                 <div
                   role="group"
@@ -311,18 +306,17 @@ export default function TableDetailLayout({
                   </Button>
                 </div>
               )}
-              {rightContent}
+              {searchProps && <TableDetailSearch {...searchProps} />}
+              {propsRight}
             </div>
           )}
         </div>
       )}
 
       <Container
-        className={cn(
-          Container === "div"
-            ? "flex flex-col gap-4"
-            : columnDividers && "pt-0",
-        )}
+        className={
+          showStandaloneContent ? "flex flex-col gap-4" : "table-panel"
+        }
       >
         {loading ? (
           <p className="border-t border-outline p-4" role="status">
@@ -356,7 +350,7 @@ export default function TableDetailLayout({
             {rows.map((row) => (
               <li key={row[rowKey]} className="min-w-0">
                 {showMobileCards ? (
-                  <Card className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-panel p-4 shadow-none">
+                  <Card className="table-panel grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-panel p-4 shadow-none">
                     <dl className="grid min-w-0 gap-2 break-anywhere text-sm">
                       {bodyColumns.map(({ key, header, render, rowHeader }) => (
                         <div key={key}>

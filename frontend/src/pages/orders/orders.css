@@ -91,8 +91,14 @@
     min-height: 0;
   }
   .shop-theme:has(.order-receipt) > :is(.store-nav, footer),
+  .admin-theme:has(.order-receipt) > :not(:has(#admin-content)),
+  .admin-theme:has(.order-receipt) .admin-header,
+  #admin-content:has(.order-receipt) > header,
   .order-receipt button {
     display: none;
+  }
+  #admin-content:has(.order-receipt) {
+    padding: 0;
   }
   .order-receipt {
     padding: 0;
@@ -107,7 +113,7 @@
     background: white;
   }
   .order-receipt > dl > :last-child {
-    display: none; /* Email is included in the shipping address. */
+    display: none; /* Email or shipping status is printed elsewhere. */
   }
   .order-receipt > .grid:has(section) {
     display: block;

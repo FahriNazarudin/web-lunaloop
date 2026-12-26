@@ -245,9 +245,7 @@ export default function ProductForm({
         ) : null}
       </fieldset>
       <div className="min-w-0 border-t border-outline pt-4">
-        <h2 className="mb-4 text-xl font-semibold tracking-tight">
-          Foto produk
-        </h2>
+        <h2 className="mb-4 text-base font-semibold">Foto produk</h2>
         <Controller
           name="images"
           control={control}

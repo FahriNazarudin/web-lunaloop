@@ -10,7 +10,7 @@ import {
 import { useEffect, useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
-import { Plus } from "lucide-react";
+import AdminHeading from "./admin-heading";
 import Status from "../../components/common/status";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -116,8 +116,6 @@ export default function AdminDashboard() {
   const key = useId();
   const dispatch = useDispatch();
   const dashboard = useSelector((state) => state.admin.dashboard);
-  const name = useSelector((state) => state.auth.session.user?.name);
-  const firstName = name?.trim().split(/\s+/)[0] || "Admin";
   const { data, error } = dashboard.key === key ? dashboard : {};
   const loading = !data && !error;
 
@@ -126,13 +124,8 @@ export default function AdminDashboard() {
   }, [dispatch, key]);
 
   return (
-    <div className="grid gap-6 sm:gap-7">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="shop-heading break-anywhere">Dashboard</h1>
-    
-        </div>
-      </header>
+    <>
+      <AdminHeading title="Dashboard" />
 
       {error ? (
         <div className="grid justify-items-start gap-2">
@@ -147,7 +140,7 @@ export default function AdminDashboard() {
           </Button>
         </div>
       ) : (
-        <>
+        <div className="grid gap-6 sm:gap-7">
           <section
             aria-label="Ringkasan toko"
             aria-busy={loading}
@@ -168,10 +161,7 @@ export default function AdminDashboard() {
             aria-busy={loading}
             className="grid gap-3"
           >
-            <h2
-              id="dashboard-recent"
-              className="text-xl font-semibold tracking-tight sm:text-2xl"
-            >
+            <h2 id="dashboard-recent" className="text-base font-semibold">
               Aktivitas terbaru
             </h2>
             <div className="grid gap-3 xl:grid-cols-2 [&>*:first-child]:xl:col-span-2">
@@ -185,15 +175,15 @@ export default function AdminDashboard() {
               ))}
             </div>
           </section>
-        </>
+        </div>
       )}
-    </div>
+    </>
   );
 }
 
 function DashboardMetric({ title, value, to, Icon, loading }) {
   return (
-    <Card className="min-w-0 rounded-2xl bg-paper pt-0">
+    <Card className="admin-panel min-w-0">
       <Link
         to={to}
         className="flex h-full flex-col rounded-[inherit] hover:bg-surface focus-visible:!outline-offset-2"
@@ -212,7 +202,7 @@ function DashboardMetric({ title, value, to, Icon, loading }) {
               aria-hidden="true"
             />
           ) : (
-            <p className="break-anywhere text-3xl font-semibold tabular-nums tracking-tight">
+            <p className="break-anywhere text-xl font-semibold tabular-nums tracking-tight">
               {value == null ? "—" : formatCount.format(value)}
             </p>
           )}
@@ -232,7 +222,7 @@ function DashboardActivity({
   renderRow,
 }) {
   return (
-    <Card className="min-w-0 rounded-2xl bg-paper pt-0">
+    <Card className="admin-panel min-w-0">
       <CardHeader className="p-0">
         <CardTitle className="text-base" role="heading" aria-level={3}>
           <Link

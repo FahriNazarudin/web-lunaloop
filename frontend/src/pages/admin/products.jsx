@@ -1,9 +1,9 @@
-import PageBanner from "../../components/common/page-banner";
 import { statusClasses } from "../../components/common/status";
 import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
-import { Link } from "react-router";
-import { Plus, RotateCcw } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router";
+import AdminHeading from "./admin-heading";
+import { Check, Funnel, Plus, RotateCcw } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   deleteProduct,
@@ -15,6 +15,12 @@ import Modal from "../../components/common/modal";
 import TableDetailLayout from "@/components/common/table-detail-layout";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../../components/ui/dropdown-menu";
 import ProductForm from "../../shared/product/product-form";
 import { productVariants } from "../../shared/product/variants";
 import { formatPrice } from "../../utils/format-idr";
@@ -22,7 +28,49 @@ import { routes } from "../../utils/routes";
 
 const pageSize = 10;
 
-function EditProduct({ id, onSaved, onPending, onCancel }) {
+const statusOptions = [
+  { value: undefined, label: "Semua" },
+  { value: true, label: "Aktif" },
+  { value: false, label: "Nonaktif" },
+];
+
+function ProductStatusFilter({ active, onChange }) {
+  const selected = statusOptions.find((option) => option.value === active);
+  const label = `Filter status produk: ${selected.label}`;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant={active === undefined ? "outline" : "default"}
+          size="icon"
+          className="size-12 shrink-0 rounded-full"
+          aria-label={label}
+          title={label}
+        >
+          <Funnel size={18} aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" aria-label="Status produk">
+        {statusOptions.map(({ value, label }) => (
+          <DropdownMenuItem
+            key={label}
+            role="menuitemradio"
+            aria-checked={active === value}
+            className="justify-between"
+            onSelect={() => onChange(value)}
+          >
+            {label}
+            {active === value && <Check size={16} aria-hidden="true" />}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function ProductRecord({ id, children }) {
   const dispatch = useDispatch();
   const viewId = useId();
   const { productById } = useSelector((state) => state.product);
@@ -55,14 +103,7 @@ function EditProduct({ id, onSaved, onPending, onCancel }) {
       </>
     );
   if (!product) return <p role="status">Memuat produk…</p>;
-  return (
-    <ProductForm
-      initialProduct={product}
-      onSaved={onSaved}
-      onPending={onPending}
-      onCancel={onCancel}
-    />
-  );
+  return children(product);
 }
 
 function ProductStatus({ status }) {
@@ -89,7 +130,10 @@ const columns = [
     rowHeader: true,
     cellClassName: "min-w-32 break-anywhere",
     render: (product) => (
-      <div className="flex items-center gap-3">
+      <Link
+        to={encodeURIComponent(product.id)}
+        className="flex items-center gap-3 underline-offset-4 hover:text-primary hover:underline"
+      >
         {product.imageUri ? (
           <img
             src={product.imageUri}
@@ -100,7 +144,7 @@ const columns = [
           />
         ) : null}
         <span>{product.name}</span>
-      </div>
+      </Link>
     ),
   },
   {
@@ -126,7 +170,97 @@ function productDeleteAction(product) {
     : { label: "Aktifkan kembali", icon: RotateCcw, destructive: false };
 }
 
+function ProductDetails({ product, chooseAction }) {
+  const [photo, setPhoto] = useState(0);
+  const images = product.images ?? [];
+  const image = images[photo]?.imageUri ?? product.imageUri;
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-2 xl:gap-10">
+      {image && (
+        <div className="min-w-0">
+          <img
+            src={image}
+            alt={product.name}
+            className="aspect-square max-h-[32rem] w-full rounded-panel bg-photo-surface object-contain"
+          />
+          {images.length > 1 && (
+            <div
+              className="mt-3 flex flex-wrap gap-2"
+              role="group"
+              aria-label="Foto produk"
+            >
+              {images.map((item, index) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={`Foto ${index + 1}`}
+                  aria-pressed={index === photo}
+                  className="size-14 rounded-lg border border-outline bg-photo-surface p-1 aria-pressed:border-control-line"
+                  onClick={() => setPhoto(index)}
+                >
+                  <img
+                    src={item.imageUri}
+                    alt=""
+                    className="size-full object-contain"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <section className="min-w-0">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="break-anywhere text-base font-semibold">
+            {product.name}
+          </h2>
+          <ProductStatus status={product.status} />
+        </div>
+        <p className="mt-3 break-anywhere whitespace-pre-wrap leading-relaxed text-muted">
+          {product.description}
+        </p>
+        <h3 className="mt-6 font-semibold">Harga per varian</h3>
+        <dl className="admin-panel mt-2 divide-y divide-outline">
+          {productVariants.map((name) => (
+            <div
+              key={name}
+              className="flex flex-wrap justify-between gap-2 px-4 py-3"
+            >
+              <dt className="text-muted">{name}</dt>
+              <dd className="font-semibold tabular-nums">
+                {formatVariantPrice(product, name)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button
+            className="min-h-11"
+            onClick={() => chooseAction(product, "edit")}
+          >
+            Ubah produk
+          </Button>
+          <Button
+            variant="outline"
+            className="min-h-11"
+            onClick={() =>
+              chooseAction(
+                product,
+                product.status === "active" ? "delete" : "reactivate",
+              )
+            }
+          >
+            {productDeleteAction(product).label}
+          </Button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export default function AdminProductsPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ page: 1, keyword: "" });
   const [revision, setRevision] = useState(0);
@@ -157,15 +291,15 @@ export default function AdminProductsPage() {
   const role = user?.role;
 
   useEffect(() => {
-    if (!searchPending) return;
+    if (id || !searchPending) return;
     const timer = setTimeout(() => {
       setFilters((current) => ({ ...current, page: 1, keyword }));
     }, 350);
     return () => clearTimeout(timer);
-  }, [keyword, searchPending]);
+  }, [id, keyword, searchPending]);
 
   useEffect(() => {
-    if (role === "admin") {
+    if (!id && role === "admin") {
       dispatch(
         getProduct({
           key,
@@ -178,7 +312,11 @@ export default function AdminProductsPage() {
         }),
       );
     }
-  }, [dispatch, key, role, page, debouncedKeyword, active]);
+  }, [dispatch, key, role, page, debouncedKeyword, active, id]);
+
+  useEffect(() => {
+    setAction(null);
+  }, [id]);
 
   function refresh(page = filters.page) {
     setFilters((current) => ({ ...current, page }));
@@ -226,125 +364,88 @@ export default function AdminProductsPage() {
     setAction(null);
   }
 
+  function renderEditor(product) {
+    return (
+      <ProductForm
+        initialProduct={product}
+        onPending={setBusy}
+        onSaved={() => saved("Perubahan produk disimpan.", id ? page : 1)}
+        onCancel={dismissAction}
+      />
+    );
+  }
+
   return (
     <>
-      <PageBanner title="Daftar Produk">
-        <Link
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
-          to={routes.admin.addProduct}
-        >
-          <Plus size={18} aria-hidden="true" />
-          Tambah produk
-        </Link>
-      </PageBanner>
-      <div
-        className="mb-4 flex flex-wrap gap-2"
-        aria-label="Status produk"
-        role="group"
-      >
-        {[
-          [undefined, "Semua"],
-          [true, "Aktif"],
-          [false, "Nonaktif"],
-        ].map(([value, label]) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={active === value}
-            className="shop-quiet-pill aria-pressed:border-control-line aria-pressed:bg-primary aria-pressed:text-on-primary"
-            onClick={() =>
-              setFilters((current) => ({ ...current, page: 1, active: value }))
-            }
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <TableDetailLayout
-        mobileCards
-        caption="Daftar produk"
-        columns={columns}
-        rows={products}
-        searchProps={{ value: search, onChange: setSearch }}
-        loading={loading}
-        loadingText="Memuat produk…"
-        error={error}
-        onRetry={() => refresh()}
-        emptyText={
-          debouncedKeyword
-            ? "Produk yang kamu cari belum ditemukan."
-            : "Belum ada produk."
-        }
-        pagination={{
-          page,
-          hasMore,
-          disabled: searchPending,
-          onPageChange: (nextPage) => {
-            setFilters((current) => ({ ...current, page: nextPage }));
-          },
-        }}
-        handleView={(product) => chooseAction(product, "view")}
-        handleEdit={(product) => chooseAction(product, "edit")}
-        handleDelete={(product) =>
-          chooseAction(
-            product,
-            product.status === "active" ? "delete" : "reactivate",
-          )
-        }
-        deleteAction={productDeleteAction}
-      />
-      {action?.type === "view" ? (
-        <Modal
-          key="view"
-          title={action.product.name}
-          className="max-w-[47.5rem]"
-          onDismiss={dismissAction}
-        >
-          <div className="grid gap-4">
-            {action.product.imageUri && (
-              <img
-                src={action.product.imageUri}
-                alt={action.product.name}
-                className="max-h-64 w-full rounded-xl bg-photo-surface object-contain"
-              />
+      {id ? (
+        <>
+          <AdminHeading
+            to={routes.admin.products}
+            parent="Produk"
+            title="Detail produk"
+          />
+          <ProductRecord key={JSON.stringify([id, revision])} id={id}>
+            {(product) => (
+              <ProductDetails product={product} chooseAction={chooseAction} />
             )}
-            <div>
-              <ProductStatus status={action.product.status} />
-            </div>
-            <dl className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-3 text-sm">
-              {productVariants.map((name) => (
-                <div key={name} className="rounded-xl bg-tinted-surface p-3">
-                  <dt className="text-muted">{name}</dt>
-                  <dd className="font-semibold tabular-nums">
-                    {formatVariantPrice(action.product, name)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <p className="break-anywhere whitespace-pre-wrap text-sm text-muted">
-              {action.product.description}
-            </p>
-            <div className="flex flex-wrap justify-end gap-2 border-t border-outline pt-4">
-              <Button
-                variant="outline"
-                onClick={() =>
-                  chooseAction(
-                    action.product,
-                    action.product.status === "active"
-                      ? "delete"
-                      : "reactivate",
-                  )
-                }
+          </ProductRecord>
+        </>
+      ) : (
+        <>
+          <AdminHeading title="Produk" />
+          <TableDetailLayout
+            mobileCards
+            caption="Daftar produk"
+            columns={columns}
+            rows={products}
+            propsLeft={
+              <Link
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
+                to={routes.admin.addProduct}
               >
-                {productDeleteAction(action.product).label}
-              </Button>
-              <Button onClick={() => chooseAction(action.product, "edit")}>
-                Ubah produk
-              </Button>
-            </div>
-          </div>
-        </Modal>
-      ) : action?.type === "edit" ? (
+                <Plus size={18} aria-hidden="true" />
+                Tambah produk
+              </Link>
+            }
+            searchProps={{ value: search, onChange: setSearch }}
+            propsRight={
+              <ProductStatusFilter
+                active={active}
+                onChange={(active) =>
+                  setFilters((current) => ({ ...current, page: 1, active }))
+                }
+              />
+            }
+            loading={loading}
+            loadingText="Memuat produk…"
+            error={error}
+            onRetry={() => refresh()}
+            emptyText={
+              debouncedKeyword
+                ? "Produk yang kamu cari belum ditemukan."
+                : "Belum ada produk."
+            }
+            pagination={{
+              page,
+              hasMore,
+              disabled: searchPending,
+              onPageChange: (nextPage) => {
+                setFilters((current) => ({ ...current, page: nextPage }));
+              },
+            }}
+            handleView={(product) => navigate(encodeURIComponent(product.id))}
+            handleEdit={(product) => chooseAction(product, "edit")}
+            handleDelete={(product) =>
+              chooseAction(
+                product,
+                product.status === "active" ? "delete" : "reactivate",
+              )
+            }
+            deleteAction={productDeleteAction}
+          />
+        </>
+      )}
+      {action?.type === "edit" ? (
         <Modal
           key="edit"
           title="Ubah produk"
@@ -352,12 +453,11 @@ export default function AdminProductsPage() {
           busy={busy}
           onDismiss={dismissAction}
         >
-          <EditProduct
-            id={action.product.id}
-            onPending={setBusy}
-            onSaved={() => saved("Perubahan produk disimpan.", 1)}
-            onCancel={dismissAction}
-          />
+          {id ? (
+            renderEditor(action.product)
+          ) : (
+            <ProductRecord id={action.product.id}>{renderEditor}</ProductRecord>
+          )}
         </Modal>
       ) : action ? (
         <Modal

@@ -5,6 +5,8 @@ import { FieldGroup } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { TextInput } from "@/components/ui/form-text-input";
 import { useId } from "react";
+import { useNavLanguage } from "../../hooks/use-nav-language";
+import { authText } from "./auth-copy";
 import { useDispatch, useSelector } from "react-redux";
 import PasswordInput from "../../components/common/password-input";
 import AuthLayout from "../../components/layout/auth-layout";
@@ -24,11 +26,15 @@ const screens = {
     title: "Selamat datang",
     description: "Masuk ke akun LunaLoop kamu.",
     submit: "Masuk",
+    prompt: "Belum punya akun?",
+    alternate: "Daftar",
   },
   register: {
     title: "Buat akun",
     description: "Daftar dengan nama dan email kamu.",
     submit: "Daftar",
+    prompt: "Sudah punya akun?",
+    alternate: "Masuk",
   },
   "forgot-password": {
     title: "Lupa kata sandi?",
@@ -48,6 +54,9 @@ export default function AuthForm({ mode, inDialog = false }) {
   const login = mode === "login";
   const registering = mode === "register";
   const reset = mode === "reset-password";
+  const [navLanguage, selectLanguage] = useNavLanguage();
+  const language = inDialog ? "id" : navLanguage;
+  const t = (text) => authText(language, text);
   const { state } = useLocation();
   const fromCart = state?.from === routes.cart;
   const [params] = useSearchParams();
@@ -87,19 +96,23 @@ export default function AuthForm({ mode, inDialog = false }) {
       {invalidLink ? (
         <>
           <p className={statusClasses("error")} role="alert">
-            Tautan atur ulang kata sandi tidak valid.
+            {t("Tautan atur ulang kata sandi tidak valid.")}
           </p>
           <Button asChild className="min-h-11 w-full">
-            <Link to={routes.auth.forgotPassword}>Minta tautan baru</Link>
+            <Link to={routes.auth.forgotPassword}>
+              {t("Minta tautan baru")}
+            </Link>
           </Button>
         </>
       ) : message ? (
         <>
           <p className={statusClasses("success")} role="status">
-            {message}
+            {t(message)}
           </p>
           <Button asChild className="min-h-11 w-full">
-            <Link to={routes.auth.login}>Kembali ke halaman masuk</Link>
+            <Link to={routes.auth.login} state={state}>
+              {t("Kembali ke halaman masuk")}
+            </Link>
           </Button>
         </>
       ) : (
@@ -124,68 +137,84 @@ export default function AuthForm({ mode, inDialog = false }) {
                 {registering ? (
                   <div className="grid grid-cols-2 gap-3">
                     <TextInput
-                      label="Nama depan"
+                      label={t("Nama depan")}
                       autoComplete="given-name"
-                      placeholder="Nama depan"
+                      placeholder={t("Nama depan")}
                       mandatory
                       maxLength={100}
-                      error={errors.firstName?.message}
+                      error={t(errors.firstName?.message)}
                       {...register("firstName", { deps: "lastName" })}
                     />
                     <TextInput
-                      label="Nama belakang"
+                      label={t("Nama belakang")}
                       autoComplete="family-name"
-                      placeholder="Nama belakang"
+                      placeholder={t("Nama belakang")}
                       mandatory
                       maxLength={100}
-                      error={errors.lastName?.message}
+                      error={t(errors.lastName?.message)}
                       {...register("lastName")}
                     />
                   </div>
                 ) : null}
                 {reset ? null : (
                   <TextInput
-                    label="Alamat email"
+                    label={t("Alamat email")}
                     type="email"
-                    autoComplete="email"
-                    placeholder="nama@email.com"
+                    autoComplete={login ? "username" : "email"}
+                    placeholder={
+                      language === "en" ? "you@example.com" : "nama@email.com"
+                    }
                     mandatory
                     autoFocus={inDialog}
                     maxLength={254}
-                    error={errors.email?.message}
+                    error={t(errors.email?.message)}
                     {...register("email")}
                   />
                 )}
                 {login || registering || reset ? (
                   <PasswordInput
                     isLogin={login}
-                    label={reset ? "Kata sandi baru" : "Kata sandi"}
+                    language={language}
+                    label={t(reset ? "Kata sandi baru" : "Kata sandi")}
                     placeholder={
-                      login ? "Kata sandi akunmu" : "Minimal 8 karakter"
+                      registering
+                        ? t("Minimal 8 karakter")
+                        : login && !inDialog
+                          ? t("Kata sandi akunmu")
+                          : undefined
                     }
-                    error={errors.password?.message}
+                    error={t(errors.password?.message)}
                     {...register("password")}
                   />
                 ) : null}
                 {reset ? (
                   <PasswordInput
-                    label="Ulangi kata sandi"
-                    error={errors.confirmPassword?.message}
+                    language={language}
+                    label={t("Ulangi kata sandi")}
+                    error={t(errors.confirmPassword?.message)}
                     {...register("confirmPassword")}
                   />
                 ) : null}
               </FieldGroup>
               {error && Object.keys(errors).length === 0 ? (
-                <p className="text-sm text-error-text" role="alert">
-                  {error}
+                <p
+                  className="break-anywhere text-sm text-error-text"
+                  role="alert"
+                >
+                  {t(error)}
                 </p>
               ) : null}
               {login ? (
                 <Link
-                  className="font-semibold underline underline-offset-4 -my-2 inline-flex min-h-11 items-center justify-self-end text-sm"
+                  className={
+                    inDialog
+                      ? "-my-3 inline-flex min-h-11 items-center justify-self-end text-sm font-medium underline underline-offset-4"
+                      : "-my-2 inline-flex min-h-11 items-center justify-self-end text-sm font-semibold underline underline-offset-4"
+                  }
                   to={routes.auth.forgotPassword}
+                  state={state}
                 >
-                  Lupa kata sandi?
+                  {t("Lupa kata sandi?")}
                 </Link>
               ) : null}
               <Button
@@ -193,7 +222,7 @@ export default function AuthForm({ mode, inDialog = false }) {
                 type="submit"
                 disabled={request.pending}
               >
-                {request.pending ? "Memproses…" : screen.submit}
+                {t(request.pending ? "Memproses…" : screen.submit)}
               </Button>
             </>
           )}
@@ -201,36 +230,14 @@ export default function AuthForm({ mode, inDialog = false }) {
       )}
       {message || invalidLink ? null : (
         <p className="mt-5 text-center text-sm text-muted auth-links">
-          {login ? (
-            <>
-              Belum punya akun?{" "}
-              <Link
-                className="font-semibold underline underline-offset-4"
-                to={routes.auth.register}
-                state={fromCart ? state : undefined}
-              >
-                Daftar
-              </Link>
-            </>
-          ) : registering ? (
-            <>
-              Sudah punya akun?{" "}
-              <Link
-                className="font-semibold underline underline-offset-4"
-                to={routes.auth.login}
-                state={fromCart ? state : undefined}
-              >
-                Masuk
-              </Link>
-            </>
-          ) : (
-            <Link
-              className="font-semibold underline underline-offset-4"
-              to={routes.auth.login}
-            >
-              Kembali ke halaman masuk
-            </Link>
-          )}
+          {screen.prompt && `${t(screen.prompt)} `}
+          <Link
+            className="font-semibold underline underline-offset-4"
+            to={login ? routes.auth.register : routes.auth.login}
+            state={state}
+          >
+            {t(screen.alternate ?? "Kembali ke halaman masuk")}
+          </Link>
         </p>
       )}
     </>
@@ -239,10 +246,12 @@ export default function AuthForm({ mode, inDialog = false }) {
   if (inDialog) return content;
   return (
     <AuthLayout
-      title={screen.title}
-      description={screen.description}
+      title={t(screen.title)}
+      description={t(screen.description)}
       mode={mode}
-      routeState={fromCart ? state : undefined}
+      routeState={state}
+      language={language}
+      selectLanguage={selectLanguage}
     >
       {content}
     </AuthLayout>

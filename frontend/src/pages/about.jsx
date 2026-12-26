@@ -1,159 +1,162 @@
-import { useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
+import Button from "../components/common/button";
+import { routes } from "../utils/routes";
+import "./about.css";
 
-const court = "/images/942519c7-268a-49d7-9b1e-c55ca0e34123.png";
-const cover =
-  "/images/Generated Image Sept 09 2026 from Google AI Studio (1).png";
-const stories = [
+const guide = [
   {
-    image: court,
-    title: "Dimulai dari satu goresan",
-    copy: "Raket kesayangan sering lecet justru saat dibawa pulang. Dari situ, kami mulai merancang cover untuk menemani perjalanan ke lapangan dan kembali ke rumah.",
+    title: "Thermal",
+    copy: "Sering main di lapangan terbuka? Lapisan foil membantu menjaga suhu rangka dan senar saat kamu membawa raket di bawah terik matahari.",
+    image: "/images/DRHFZdwkwH7.webp",
+    alt: "Pemain duduk di lapangan merah bersama raket bercover merah muda.",
+    color: "bg-paper",
   },
   {
-    image: cover,
-    title: "Motif yang terasa seperti kamu",
-    copy: "Kami membayangkan cover pertama kami seperti bagian dari isi tas yang lain. Kamu memilihnya karena corak dan warnanya terasa akrab dengan gayamu.",
+    title: "Non-Thermal",
+    copy: "Kalau kamu suka bawaan yang ringan, pilih lapisan ini. Bahannya lentur dan bagian dalamnya lembut untuk melindungi raket dari goresan.",
+    image: "/images/DQgsEZokh60.webp",
+    alt: "Pemain menyandang raket bercover garis hijau di bahu.",
+    color: "bg-tinted-surface",
   },
   {
-    image: "/images/bare-kind-ueZ5XSjcZ2g-unsplash.jpg",
-    title: "Dari padel sampai tenis",
-    copy: "Untuk kamu yang baru belajar servis atau sudah punya jadwal main tetap, merawat raket bisa dimulai dari kebiasaan kecil setelah setiap set.",
+    title: "Cara merawat cover",
+    copy: "Setelah bermain, seka bagian yang kotor dengan kain lembap. Biarkan cover kering sepenuhnya sebelum memasukkan raket kembali.",
+    image: "/images/DPTMxX3Emen.webp",
+    alt: "Cover bermotif hitam putih di samping pemain yang sedang beristirahat.",
+    color: "bg-ink text-paper",
   },
 ];
 
 export default function About() {
-  const [active, setActive] = useState(0);
-  const story = stories[active];
   return (
-    <article>
-      <section className="shop-container shop-page grid items-center gap-4 tablet:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] tablet:gap-8 tablet:!pb-0">
-        <div>
-          <p className="text-sm font-semibold text-primary">Tentang LunaLoop</p>
-          <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight tablet:text-5xl">
-            Gaya kamu,{" "}
-            <em className="hero-title-accent font-medium">
-              bahkan setelah set terakhir.
-            </em>
-          </h1>
-          <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted tablet:text-base">
-            Kami merancang cover raket padel dan tenis yang memadukan
-            perlindungan harian tangguh dengan motif penuh karakter.
+    <article className="about-page">
+      <header className="shop-container pb-8 pt-3 tablet:pb-12 tablet:pt-5">
+        <div className="about-intro">
+          <div>
+            <p className="about-label">LunaLoop · Padel &amp; Tenis</p>
+            <h1 className="text-balance">
+              Gaya kamu, bahkan setelah{" "}
+              <em className="text-primary">set terakhir.</em>
+            </h1>
+          </div>
+          <p className="about-lead text-muted">
+            Kami merancang cover untuk melindungi raket padel dan tenismu
+            sepanjang perjalanan. Pilih warna dan motif yang cocok dengan
+            gayamu, dari garis klasik sampai corak bergelombang.
           </p>
         </div>
+      </header>
+
+      <div className="about-court">
         <img
-          src={court}
-          alt=""
-          className="aspect-[4/3] w-full rounded-panel border border-outline bg-photo-surface object-cover"
+          src="/images/lunaloop-tennis.webp"
+          width={1586}
+          height={992}
+          alt="Dua raket dan tiga bola tenis di atas lapangan merah muda."
+          fetchPriority="high"
+          className="size-full object-cover"
         />
-      </section>
-      <section className="home-section border-y border-outline bg-tinted-surface">
-        <div className="shop-container">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 tablet:mb-8">
-            <h2 className="shop-heading">Cerita LunaLoop</h2>
-            <div className="flex gap-1">
-              {[
-                [ArrowLeft, -1, "Cerita sebelumnya"],
-                [ArrowRight, 1, "Cerita berikutnya"],
-              ].map(([Icon, step, label]) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-label={label}
-                  onClick={() =>
-                    setActive(
-                      (index) =>
-                        (index + step + stories.length) % stories.length,
-                    )
-                  }
-                  className="shop-round grid place-items-center bg-paper"
-                >
-                  <Icon size={18} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid items-center gap-4 tablet:grid-cols-2 tablet:gap-8">
-            <img
-              src={story.image}
-              alt=""
-              className="aspect-[4/3] w-full rounded-panel border border-outline bg-photo-surface object-cover"
-            />
-            <div>
-              <div aria-live="polite">
-                <p className="text-xs font-medium text-primary">
-                  Cerita {active + 1} dari {stories.length}
-                </p>
-                <h3 className="mt-1 text-xl font-semibold">{story.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {story.copy}
-                </p>
-              </div>
-              <div className="mt-4 grid max-w-sm grid-cols-3 gap-2">
-                {stories.map(({ title, image }, index) => (
-                  <button
-                    key={title}
-                    type="button"
-                    aria-label={title}
-                    aria-pressed={active === index}
-                    onClick={() => setActive(index)}
-                    className="rounded-xl border border-outline p-1 aria-pressed:border-control-line"
-                  >
-                    <img
-                      className="aspect-square w-full rounded-lg object-cover"
-                      src={image}
-                      alt=""
-                      loading="lazy"
-                    />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+        <div className="shop-container absolute inset-x-0 bottom-5 tablet:bottom-10">
+          <a className="shop-quiet-pill" href="#cerita">
+            Cerita kami <ArrowDown size={16} aria-hidden="true" />
+          </a>
         </div>
-      </section>
-      <section className="shop-container shop-page">
-        <h2 className="shop-heading">
-          <span className="tablet:hidden">Thermal vs Non-Thermal</span>
-          <span className="hidden tablet:inline">
-            Pilih lapisan &amp; rawat dengan mudah
-          </span>
-        </h2>
-        <p className="mt-2 hidden max-w-lg text-sm text-muted tablet:block">
-          Setiap motif hadir dalam dua pilihan konstruksi bagian dalam,
-          disesuaikan dengan ritme bermain dan perjalananmu.
-        </p>
-        <div className="mt-4 grid gap-4 tablet:mt-8 tablet:grid-cols-2 tablet:gap-6">
-          {[
-            [
-              "Thermal",
-              "Lapisan insulasi foil untuk menjaga kestabilan suhu frame dan senar saat di lapangan terbuka.",
-            ],
-            [
-              "Non-Thermal",
-              "Ringan dan fleksibel dengan lapisan lembut anti-gores untuk mobilitas harian.",
-            ],
-          ].map(([title, copy]) => (
-            <article
-              key={title}
-              className="rounded-panel border border-outline p-4 tablet:p-8"
-            >
+      </div>
+
+      <section
+        id="cerita"
+        aria-labelledby="story-title"
+        className="scroll-mt-[var(--store-header-height)] bg-paper"
+      >
+        <div className="shop-container about-section">
+          <div className="about-heading">
+            <p className="about-label">Cerita LunaLoop</p>
+            <h2 id="story-title" className="shop-heading text-balance">
+              Berawal dari satu goresan
+            </h2>
+          </div>
+          <div>
+            <p className="about-lead">
+              Raket kesayangan kami justru sering lecet dalam perjalanan pulang.
+              Dari situ, kami mulai memikirkan cara melindunginya setelah
+              pertandingan selesai.
+            </p>
+            <p className="mt-5 max-w-[64ch] leading-relaxed text-muted tablet:text-lg">
+              Kami ingin memilih cover seperti saat memilih tas untuk dibawa ke
+              lapangan. Ada yang suka garis tegas, ada juga yang langsung jatuh
+              hati pada warna merah muda.
+            </p>
+            <figure className="mt-8 tablet:mt-12">
               <img
-                className="aspect-[8/5] w-full rounded-xl bg-photo-surface object-cover"
-                src={cover}
-                alt=""
+                className="aspect-[3/2] w-full object-cover object-right"
+                src="/images/lunaloop-hero.webp"
+                alt="Dua cover LunaLoop bergaris hijau dan merah muda di bangku lapangan."
+                width={1672}
+                height={941}
                 loading="lazy"
               />
-              <h3 className="mt-4 text-lg font-semibold">Varian {title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted">{copy}</p>
-            </article>
-          ))}
+              <figcaption className="mt-3 text-sm text-muted">
+                Satu motif garis dalam dua warna.
+              </figcaption>
+            </figure>
+            <p className="mt-8 border-t border-outline pt-8 text-balance text-2xl tracking-tight tablet:mt-12 tablet:pt-12 tablet:text-3xl">
+              Dari sesi padel pertamamu sampai jadwal tenis tiap akhir pekan,
+              kami ingin kamu bisa langsung mengenali raketmu di antara deretan
+              raket lain.
+            </p>
+          </div>
         </div>
-        <div className="mt-4 rounded-panel border border-outline bg-tinted-surface p-4 tablet:mt-8 tablet:p-6">
-          <h3 className="font-semibold">Cara merawat cover</h3>
-          <p className="mt-1 text-sm text-muted">
-            Bersihkan dengan kain lembap dan keringkan sebelum menyimpan raket.
-          </p>
+      </section>
+
+      <section className="bg-surface" aria-labelledby="guide-title">
+        <div className="shop-container about-section">
+          <div className="about-heading">
+            <p className="about-label">Panduan cover</p>
+            <h2 className="shop-heading text-balance" id="guide-title">
+              Lapisan dan perawatan
+            </h2>
+            <p className="mt-5 max-w-md leading-relaxed text-muted">
+              Pilih lapisan sesuai tempat kamu biasa bermain dan cara kamu
+              membawa raket.
+            </p>
+          </div>
+          <ol className="flex min-w-0 flex-col gap-6">
+            {guide.map(({ title, copy, image, alt, color }, index) => (
+              <li key={title} className={`about-guide-item ${color}`}>
+                <img
+                  src={image}
+                  alt={alt}
+                  loading="lazy"
+                  className="aspect-[5/4] w-full object-cover sm:aspect-square sm:h-full"
+                />
+                <div className="self-center p-6 xl:p-10">
+                  <span className="text-sm tabular-nums" aria-hidden="true">
+                    0{index + 1} / 0{guide.length}
+                  </span>
+                  <h3 className="mt-4 text-2xl font-medium tracking-tight xl:text-3xl">
+                    {title}
+                  </h3>
+                  <p className="mt-3 leading-relaxed">{copy}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="about-closing bg-paper text-center">
+        <div className="shop-container">
+          <h2 className="shop-heading mx-auto max-w-[20ch] text-balance">
+            Motif mana yang paling kamu suka?
+          </h2>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button className="shop-pill" to={routes.product.index}>
+              Lihat koleksi
+            </Button>
+            <Button className="shop-pill" variant="outline" to={routes.contact}>
+              Hubungi kami
+            </Button>
+          </div>
         </div>
       </section>
     </article>

@@ -180,13 +180,13 @@ export function OrderAddress({ order }) {
   );
 }
 
-function PackingGuide({ quote }) {
+export function PackingGuide({ quote }) {
   const country = new Intl.DisplayNames(["id"], { type: "region" }).of(
     quote.country,
   );
   return (
-    <section className="grid gap-2 border-t border-outline pt-4 text-sm">
-      <h3 className="font-semibold">Panduan packing</h3>
+    <section className="mt-6 grid gap-2 break-anywhere border-t border-outline pt-4 text-sm">
+      <h2 className="text-base font-semibold">Panduan packing</h2>
       <p>
         {country}
         {quote.postalCode && " · " + quote.postalCode} · {quote.service}
@@ -212,21 +212,5 @@ function PackingGuide({ quote }) {
       </ul>
       <p className="font-semibold">Total ongkir {formatPrice(quote.cost)}</p>
     </section>
-  );
-}
-
-export function OrderDetails({ order }) {
-  return (
-    <div className="mt-4 grid gap-4">
-      <section>
-        <h3 className="font-semibold">Produk</h3>
-        <OrderItems items={order.items} />
-      </section>
-      <section>
-        <h3 className="font-semibold">Alamat pengiriman</h3>
-        <OrderAddress order={order} />
-      </section>
-      {order.shippingQuote && <PackingGuide quote={order.shippingQuote} />}
-    </div>
   );
 }

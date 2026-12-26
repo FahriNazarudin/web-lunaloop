@@ -38,7 +38,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, lazy: lazyPage(() => import("./pages/admin/dashboard")) },
       {
-        path: routes.admin.products,
+        path: `${routes.admin.products}/:id?`,
         lazy: lazyPage(() => import("./pages/admin/products")),
       },
       {
@@ -46,11 +46,11 @@ const router = createBrowserRouter([
         lazy: lazyPage(() => import("./pages/admin/product-add")),
       },
       {
-        path: routes.admin.orders,
+        path: `${routes.admin.orders}/:id?`,
         lazy: lazyPage(() => import("./pages/admin/payment")),
       },
       {
-        path: routes.admin.customer,
+        path: `${routes.admin.customer}/:id?`,
         lazy: lazyPage(() => import("./pages/admin/customer")),
       },
     ],

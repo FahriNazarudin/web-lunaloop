@@ -8,11 +8,15 @@ export default function PasswordInput({
   isLogin,
   label,
   error,
+  hint,
+  language = "id",
   ...props
 }) {
   const id = useId();
-  const errorId = error ? `${id}-error` : undefined;
+  const messageId = error || hint ? `${id}-message` : undefined;
   const [visible, setVisible] = useState(false);
+  const [show, hide] =
+    language === "en" ? ["Show", "Hide"] : ["Tampilkan", "Sembunyikan"];
 
   return (
     <Field>
@@ -33,17 +37,13 @@ export default function PasswordInput({
           maxLength={72}
           autoComplete={isLogin ? "current-password" : "new-password"}
           aria-invalid={error ? true : undefined}
-          aria-describedby={errorId}
+          aria-describedby={messageId}
           {...props}
         />
         <button
           className="absolute inset-y-0 right-px grid w-11 place-items-center rounded-lg text-control-muted hover:text-control-text focus-visible:!-outline-offset-4"
           type="button"
-          aria-label={
-            visible
-              ? `Sembunyikan ${label.toLowerCase()}`
-              : `Tampilkan ${label.toLowerCase()}`
-          }
+          aria-label={`${visible ? hide : show} ${label.toLowerCase()}`}
           aria-controls={id}
           onClick={() => setVisible((value) => !value)}
         >
@@ -54,7 +54,12 @@ export default function PasswordInput({
           )}
         </button>
       </div>
-      <FieldError id={errorId} error={{ message: error }} />
+      <FieldError id={messageId} error={{ message: error }} />
+      {!error && hint && (
+        <p id={messageId} className="text-sm text-muted">
+          {hint}
+        </p>
+      )}
     </Field>
   );
 }

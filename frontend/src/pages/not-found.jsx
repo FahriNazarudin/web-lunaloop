@@ -1,9 +1,17 @@
-import { SearchX } from "lucide-react";
-import { Link, useRouteError } from "react-router";
+import { ArrowUpRight, House, Search } from "lucide-react";
+import { Form, Link, useRouteError } from "react-router";
 import Button from "../components/common/button";
 import Footer from "../components/layout/footer";
 import Navbar from "../components/layout/navbar";
 import { routes } from "../utils/routes";
+import "./not-found.css";
+
+const shortcuts = [
+  ["Koleksi", routes.product.index],
+  ["Keranjang", routes.cart],
+  ["Pesanan saya", routes.order.index],
+  ["Tentang LunaLoop", routes.about],
+];
 
 export default function RouteError() {
   return <PageError error={useRouteError()} />;
@@ -13,7 +21,7 @@ export function NotFoundPage() {
   return (
     <div className="shop-theme flex min-h-dvh flex-col">
       <Navbar />
-      <main className="grid flex-1">
+      <main className="flex-1">
         <PageError error={{ status: 404 }} />
       </main>
       <Footer />
@@ -21,41 +29,123 @@ export function NotFoundPage() {
   );
 }
 
+function CatalogShortcuts() {
+  return (
+    <section className="bg-paper" aria-labelledby="shortcut-heading">
+      <div className="shop-container home-section grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+        <div className="min-w-0">
+          <h2 id="shortcut-heading" className="shop-heading text-balance">
+            Cari produk atau pilih halaman
+          </h2>
+          <Form
+            action={routes.product.index}
+            method="get"
+            role="search"
+            className="mt-6 flex max-w-lg items-center gap-2 rounded-full border border-control-line p-1 pl-4"
+          >
+            <Search
+              size={18}
+              aria-hidden="true"
+              className="shrink-0 text-muted"
+            />
+            <input
+              type="search"
+              name="q"
+              aria-label="Cari produk"
+              placeholder="Cari motif cover…"
+              maxLength={120}
+              className="min-w-0 flex-1 bg-transparent py-2 placeholder:text-muted placeholder:opacity-100"
+            />
+            <Button type="submit" className="shop-pill">
+              Cari
+            </Button>
+          </Form>
+        </div>
+        <nav
+          aria-label="Tautan cepat"
+          className="grid sm:grid-cols-2 sm:gap-x-8"
+        >
+          {shortcuts.map(([label, to]) => (
+            <Link
+              key={to}
+              to={to}
+              className="flex items-center justify-between gap-3 border-b border-outline py-5 font-medium hover:text-primary hover:underline"
+            >
+              {label}
+              <ArrowUpRight size={20} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </section>
+  );
+}
+
+function moveLayers(event) {
+  if (event.pointerType !== "mouse") return;
+  const { left, top, width, height } =
+    event.currentTarget.getBoundingClientRect();
+  const style = event.currentTarget.style;
+  style.setProperty(
+    "--shift-x",
+    `${((event.clientX - left) / width - 0.5) * 20}px`,
+  );
+  style.setProperty(
+    "--shift-y",
+    `${((event.clientY - top) / height - 0.5) * 16}px`,
+  );
+}
+
 export function PageError({ error }) {
   if (error?.status === 404) {
     return (
-      <section className="shop-container grid min-h-[min(75dvh,54rem)] place-items-center py-12 text-center">
-        <div className="mx-auto grid w-full max-w-lg justify-items-center gap-6">
-          <span className="grid size-16 place-items-center rounded-full border border-outline bg-tinted-surface text-primary">
-            <SearchX className="size-8" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="mb-2 text-sm font-semibold text-primary">404</p>
-            <h1 className="text-balance text-3xl font-semibold tracking-tight tablet:text-5xl">
-              Halaman tidak ditemukan
+      <>
+        <title>Halaman tidak ditemukan | LunaLoop</title>
+        <section
+          className="not-found-hero"
+          onPointerMove={moveLayers}
+          onPointerLeave={({ currentTarget }) => {
+            currentTarget.style.removeProperty("--shift-x");
+            currentTarget.style.removeProperty("--shift-y");
+          }}
+        >
+          <div className="shop-container">
+            <div className="not-found-code" aria-hidden="true">
+              <span>404</span>
+              <svg viewBox="0 0 64 64" className="not-found-ball" fill="none">
+                <circle cx="32" cy="32" r="31" fill="currentColor" />
+                <path
+                  d="M12 9a31 31 0 0 1 0 46M52 9a31 31 0 0 0 0 46"
+                  stroke="white"
+                  strokeWidth="3.5"
+                />
+              </svg>
+            </div>
+            <h1>
+              <span className="sr-only">404. </span>Halaman ini
+              <em className="block text-primary">tidak ditemukan.</em>
             </h1>
-            <p className="mx-auto mt-3 max-w-sm break-anywhere text-pretty text-sm text-muted">
+            <p className="mx-auto mt-5 max-w-[46ch] break-anywhere text-pretty text-muted tablet:text-lg">
               {error.message ||
-                "Tautan ini mungkin keliru atau halamannya sudah dipindahkan."}
+                "Periksa kembali tautannya. Halaman ini mungkin sudah pindah atau dihapus."}
             </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Button className="shop-pill" to={routes.home}>
+                <House size={18} aria-hidden="true" />
+                Kembali ke beranda
+              </Button>
+              <Button
+                className="shop-pill"
+                variant="outline"
+                to={routes.contact}
+              >
+                Hubungi kami
+              </Button>
+            </div>
           </div>
-          <div className="grid w-full gap-2 tablet:flex tablet:justify-center">
-            <Button
-              to={routes.home}
-              className="shop-pill !w-full tablet:!w-fit"
-            >
-              Kembali ke beranda
-            </Button>
-            <Button
-              to={routes.product.index}
-              variant="outline"
-              className="shop-pill !w-full !border-primary !text-primary tablet:!w-fit"
-            >
-              Jelajahi koleksi
-            </Button>
-          </div>
-        </div>
-      </section>
+        </section>
+        <CatalogShortcuts />
+      </>
     );
   }
 

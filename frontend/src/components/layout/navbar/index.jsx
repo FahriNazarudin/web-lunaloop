@@ -91,12 +91,16 @@ function NavigationLinks({ className, copy, onClick }) {
   );
 }
 
-export function AuthNavbar() {
-  const [language, selectLanguage] = useNavLanguage();
+export function AuthNavbar({ language, selectLanguage, floating = false }) {
   const copy = navCopy[language];
 
   return (
-    <header className="store-nav sticky top-0 z-30" lang={language}>
+    <header
+      className={floating
+        ? "store-nav store-nav-floating sticky top-0 z-30"
+        : "store-nav store-nav-main border-b border-outline bg-paper"}
+      lang={language}
+    >
       <div className="shop-container store-nav-content flex items-center justify-between gap-2">
         <Brand label={copy.home} />
         <LanguageButton
@@ -122,7 +126,7 @@ export default function Navbar({ thankYou = false }) {
 
   if (thankYou) {
     return (
-      <header className="store-nav sticky top-0 z-30" lang={language}>
+      <header className="store-nav store-nav-floating sticky top-0 z-30" lang={language}>
         <div className="shop-container store-nav-content relative flex items-center justify-center tablet:justify-between">
           <Link
             className="shop-round absolute left-[var(--gutter)] grid place-items-center tablet:hidden"
@@ -147,8 +151,11 @@ export default function Navbar({ thankYou = false }) {
   }
 
   return (
-    <header className="store-nav sticky top-0 z-30 text-ink" lang={language}>
-      <div className="shop-container store-nav-content relative flex items-center gap-2 tablet:gap-8">
+    <header
+      className="store-nav store-nav-main sticky top-0 z-30 bg-paper text-ink"
+      lang={language}
+    >
+      <div className="shop-container store-nav-content relative flex items-center gap-2 bg-paper tablet:gap-8">
         <Brand label={copy.home} />
         <nav aria-label={copy.navigation} className="hidden gap-6 tablet:flex">
           <NavigationLinks
@@ -166,8 +173,7 @@ export default function Navbar({ thankYou = false }) {
             />
           </div>
           {user?.role !== "admin" && (
-            <CartButton className="p-2"
-            label={copy.cart} filledLabel={copy.cartFull} />
+            <CartButton label={copy.cart} filledLabel={copy.cartFull} />
           )}
           <div className="hidden tablet:flex">
             {user ? (

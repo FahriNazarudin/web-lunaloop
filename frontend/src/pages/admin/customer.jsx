@@ -1,4 +1,6 @@
-import PageBanner from "../../components/common/page-banner";
+import { Link, useNavigate, useParams } from "react-router";
+import AdminHeading from "./admin-heading";
+import { routes } from "../../utils/routes";
 import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
 import { userAPI } from "../../api-backend/user-backend";
@@ -17,6 +19,14 @@ const columns = [
     header: "Nama",
     rowHeader: true,
     cellClassName: "break-anywhere",
+    render: ({ id, name }) => (
+      <Link
+        to={encodeURIComponent(id)}
+        className="underline-offset-4 hover:text-primary hover:underline"
+      >
+        {name}
+      </Link>
+    ),
   },
   { key: "email", header: "Email", cellClassName: "break-anywhere" },
 ];
@@ -24,7 +34,6 @@ const columns = [
 const titles = {
   create: "Tambah pelanggan",
   edit: "Ubah pelanggan",
-  view: "Rincian pelanggan",
   delete: "Hapus pelanggan?",
 };
 const feedback = {
@@ -97,22 +106,15 @@ function CustomerForm({ customer, busy, onSubmit, children }) {
   );
 }
 
-function CustomerDialog({ action, onDismiss, onSaved }) {
-  const { type, row } = action;
-  const lookupId = type === "edit" || type === "view" ? row.id : null;
+function CustomerRecord({ id, children }) {
   const [result, setResult] = useState(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const customer = result?.customer;
-  const deleting = type === "delete";
 
   useEffect(() => {
-    if (!lookupId) return;
     const controller = new AbortController();
     async function load() {
       try {
-        const data = await userAPI.get(lookupId, controller.signal);
+        const data = await userAPI.get(id, controller.signal);
         if (!controller.signal.aborted) setResult({ customer: data });
       } catch (error) {
         if (!controller.signal.aborted) setResult({ error: error.message });
@@ -120,7 +122,63 @@ function CustomerDialog({ action, onDismiss, onSaved }) {
     }
     load();
     return () => controller.abort();
-  }, [lookupId, loadAttempt]);
+  }, [id, loadAttempt]);
+
+  if (result?.error)
+    return (
+      <>
+        <Status tone="error">{result.error}</Status>
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11"
+          onClick={() => {
+            setResult(null);
+            setLoadAttempt((attempt) => attempt + 1);
+          }}
+        >
+          Coba lagi
+        </Button>
+      </>
+    );
+  if (!result) return <Status>Memuat rincian pelanggan…</Status>;
+  return children(result.customer);
+}
+
+function CustomerDetailPage({ id }) {
+  return (
+    <>
+      <AdminHeading
+        to={routes.admin.customer}
+        parent="Pelanggan"
+        title="Detail pelanggan"
+      />
+      <CustomerRecord key={id} id={id}>
+        {(customer) => (
+          <dl className="admin-panel grid max-w-2xl divide-y divide-outline text-sm">
+            {details.map(([label, key]) => (
+              <div
+                key={key}
+                className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-3"
+              >
+                <dt className="text-muted">{label}</dt>
+                <dd className="break-anywhere whitespace-pre-wrap">
+                  {customer[key] || "Belum diisi"}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </CustomerRecord>
+    </>
+  );
+}
+
+function CustomerDialog({ action, onDismiss, onSaved }) {
+  const { type, row } = action;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const deleting = type === "delete";
 
   async function save(data) {
     if (busy) return;
@@ -128,7 +186,7 @@ function CustomerDialog({ action, onDismiss, onSaved }) {
     setError("");
     try {
       if (deleting) await userAPI.remove(row.id);
-      else if (customer) await userAPI.update(customer.id, data);
+      else if (type === "edit") await userAPI.update(row.id, data);
       else await userAPI.create(data);
       onSaved();
     } catch (error) {
@@ -137,7 +195,7 @@ function CustomerDialog({ action, onDismiss, onSaved }) {
     }
   }
 
-  function submit(event) {
+  function submit(event, customer) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));
     data.name = data.name.trim();
@@ -194,41 +252,22 @@ function CustomerDialog({ action, onDismiss, onSaved }) {
       onDismiss={onDismiss}
       busy={busy}
     >
-      {result?.error ? (
-        <>
-          <Status tone="error">{result.error}</Status>
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11"
-            onClick={() => {
-              setResult(null);
-              setLoadAttempt((attempt) => attempt + 1);
-            }}
-          >
-            Coba lagi
-          </Button>
-        </>
-      ) : lookupId && !customer ? (
-        <Status>Memuat rincian pelanggan…</Status>
-      ) : type === "view" ? (
-        <dl className="grid gap-3 text-sm">
-          {details.map(([label, key]) => (
-            <div
-              key={key}
-              className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 border-t border-outline pt-2.5"
-            >
-              <dt className="text-muted">{label}</dt>
-              <dd className="break-anywhere whitespace-pre-wrap">
-                {customer[key] || "Belum diisi"}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : deleting ? (
+      {deleting ? (
         controls
+      ) : type === "edit" ? (
+        <CustomerRecord id={row.id}>
+          {(customer) => (
+            <CustomerForm
+              customer={customer}
+              busy={busy}
+              onSubmit={(event) => submit(event, customer)}
+            >
+              {controls}
+            </CustomerForm>
+          )}
+        </CustomerRecord>
       ) : (
-        <CustomerForm customer={customer} busy={busy} onSubmit={submit}>
+        <CustomerForm busy={busy} onSubmit={submit}>
           {controls}
         </CustomerForm>
       )}
@@ -237,13 +276,15 @@ function CustomerDialog({ action, onDismiss, onSaved }) {
 }
 
 export default function CustomerAdminPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
   const [query, setQuery] = useState({ page: 1, keyword: "" });
   const [search, setSearch] = useState("");
   const [result, setResult] = useState(null);
   const [action, setAction] = useState(null);
   const { page, keyword } = query;
   const nextKeyword = search.trim();
-  const searchPending = nextKeyword !== keyword;
+  const searchPending = !id && nextKeyword !== keyword;
   const current = result?.query === query ? result : null;
   const rows = current?.data?.users;
 
@@ -257,6 +298,7 @@ export default function CustomerAdminPage() {
   }, [nextKeyword, searchPending]);
 
   useEffect(() => {
+    if (id) return;
     const controller = new AbortController();
     async function load() {
       try {
@@ -269,7 +311,7 @@ export default function CustomerAdminPage() {
     }
     load();
     return () => controller.abort();
-  }, [query]);
+  }, [query, id]);
 
   function onSaved() {
     toast.success(feedback[action.type]);
@@ -280,9 +322,11 @@ export default function CustomerAdminPage() {
     } else setQuery({ page, keyword });
   }
 
+  if (id) return <CustomerDetailPage id={id} />;
+
   return (
     <>
-      <PageBanner title="Pelanggan" />
+      <AdminHeading title="Pelanggan" />
       <TableDetailLayout
         mobileCards
         caption="Daftar pelanggan"
@@ -305,7 +349,7 @@ export default function CustomerAdminPage() {
           hasMore: current?.data?.hasMore ?? false,
           onPageChange: (page) => setQuery({ page, keyword }),
         }}
-        handleView={(row) => setAction({ type: "view", row })}
+        handleView={(row) => navigate(encodeURIComponent(row.id))}
         handleEdit={(row) => setAction({ type: "edit", row })}
         handleDelete={(row) => setAction({ type: "delete", row })}
       />

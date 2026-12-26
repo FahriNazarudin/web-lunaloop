@@ -10,17 +10,17 @@ export default function CartButton({ label, filledLabel }) {
     <NavLink
       to={routes.cart}
       end
-      className="store-nav-control store-nav-icon !px-2 !w-14"
+      className="store-nav-control min-w-11 gap-1"
       aria-label={count ? `${filledLabel}, ${count} item` : label}
     >
       <ShoppingCart
         data-cart-animation-target
-        className="size-[18px] "
+        className="size-[18px]"
         aria-hidden="true"
       />
       {count ? (
         <span
-          className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs text-on-primary"
+          className="self-start pt-1 text-xs font-bold tabular-nums"
           aria-hidden="true"
         >
           {count}

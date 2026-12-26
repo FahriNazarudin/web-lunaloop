@@ -1,9 +1,12 @@
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/inter/wght-italic.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: "Inter Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
   color-scheme: light;
   color: var(--ink);
   background: var(--paper);
@@ -108,6 +111,19 @@
 
   .admin-heading h1 {
     @apply text-3xl font-medium leading-tight tracking-tight;
+  }
+
+  .admin-theme .table-panel,
+  .admin-panel {
+    @apply rounded-panel border border-outline bg-paper;
+  }
+
+  .admin-theme .table-panel {
+    @apply overflow-hidden;
+  }
+
+  .admin-theme .table-panel > :first-child {
+    @apply border-t-0;
   }
 
   .table-column-dividers > :is(thead, tbody) > tr > * + *,
@@ -485,7 +501,6 @@ details[open]::details-content {
 }
 
 .shop-heading {
-  font-family: Georgia, serif;
   font-size: clamp(1.85rem, 4vw, 3rem);
   font-weight: 400;
   line-height: 1.06;
@@ -533,23 +548,23 @@ details[open]::details-content {
 
 .shop-theme .store-nav {
   --nav-icon-width: 2.75rem;
-  background: transparent;
 }
 
-.store-nav :is(.store-nav-control:not(:hover, :has(+ :popover-open)), [role="group"]) {
+.admin-header-controls .store-nav-control:not(:hover, :has(+ :popover-open)),
+.store-nav-floating [role="group"] {
   background: color-mix(in srgb, var(--paper) 90%, transparent);
 }
 
-.store-nav-content > :is(a, nav, span),
-.store-nav-brand,
+.store-nav-floating .store-nav-content > :is(a, span),
+.store-nav-floating .store-nav-brand,
 .admin-header > a {
   border-radius: 9999px;
   background: color-mix(in srgb, var(--tinted-surface) 55%, transparent);
   backdrop-filter: blur(12px);
 }
 
-.store-nav-content > :is(a:not(.shop-round), nav, span),
-.store-nav-brand {
+.store-nav-floating .store-nav-content > :is(a:not(.shop-round), span),
+.store-nav-floating .store-nav-brand {
   margin-inline: -0.75rem;
   padding-inline: 0.75rem;
 }
@@ -557,6 +572,21 @@ details[open]::details-content {
 .shop-theme .store-nav-control {
   border: 1px solid var(--line);
   font-size: 0.875rem;
+}
+
+.store-nav-main :is(.store-nav-control, [role="group"], [aria-pressed]) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.store-nav-main .store-nav-control:is(:hover, .active, [data-active="true"]),
+.store-nav-main .store-nav-control:has(+ :popover-open),
+.store-nav-main [aria-pressed]:hover,
+.store-nav-main [aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
 }
 
 .shop-theme .store-nav-link.active {
@@ -588,7 +618,6 @@ details[open]::details-content {
 }
 
 .home-hero {
-  margin-top: calc(-1 * var(--store-header-height));
   display: grid;
   background: var(--tinted-surface);
 }
@@ -600,7 +629,6 @@ details[open]::details-content {
 
 .hero-title {
   color: var(--ink);
-  font-family: Georgia, serif;
   font-size: clamp(2.65rem, 7.5vw, 6rem);
   font-weight: 400;
   line-height: 0.98;
@@ -720,13 +748,16 @@ details[open]::details-content {
 
   .home-hero::after {
     z-index: 1;
-    background: linear-gradient(to right, var(--tinted-surface), transparent 58%);
+    background: linear-gradient(
+      to right,
+      var(--tinted-surface),
+      transparent 58%
+    );
     pointer-events: none;
     content: "";
   }
 
   .home-hero-copy {
-    padding-top: var(--store-header-height);
     z-index: 2;
   }
 

@@ -22,7 +22,7 @@ export default function AdminPage() {
         </a>
         <AdminSidebar />
         <div className="min-w-0 flex-1">
-          <header className="admin-header sticky top-0 z-20 flex h-16 items-center justify-between gap-2 bg-transparent px-3 text-sidebar-foreground sm:px-5 md:justify-end">
+          <header className="admin-header sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b-2 border-sidebar-border bg-transparent px-3 text-sidebar-foreground sm:px-5 md:justify-end">
             <Link
               to={routes.admin.index}
               className="inline-flex min-h-11 min-w-0 items-center gap-3 px-2 md:hidden"
