@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   createBrowserRouter,
   data,
@@ -20,11 +21,14 @@ function lazyPage(load, name = "default") {
 }
 
 function InitialPage() {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   return (
     <div className="px-6 pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
       <Status>
-        {pathname === routes.home ? "Memuat LunaLoop…" : "Memuat halaman…"}
+        {pathname === routes.home
+          ? t("common.loadingBrand")
+          : t("common.loadingPage")}
       </Status>
     </div>
   );

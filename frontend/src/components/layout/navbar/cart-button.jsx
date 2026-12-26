@@ -1,9 +1,11 @@
+import { useTranslation } from "react-i18next";
 import { ShoppingCart } from "lucide-react";
 import { useSelector } from "react-redux";
 import { NavLink } from "react-router";
 import { routes } from "../../../utils/routes";
 
-export default function CartButton({ label, filledLabel }) {
+export default function CartButton() {
+  const { t } = useTranslation();
   const count = useSelector((state) => state.cart.items.length);
 
   return (
@@ -11,7 +13,7 @@ export default function CartButton({ label, filledLabel }) {
       to={routes.cart}
       end
       className="store-nav-control min-w-11 gap-1"
-      aria-label={count ? `${filledLabel}, ${count} item` : label}
+      aria-label={count ? t("nav.itemCount", { count }) : t("nav.cart")}
     >
       <ShoppingCart
         data-cart-animation-target

@@ -1,10 +1,16 @@
-import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useId, useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Field, FieldError, FieldLabel } from "../../components/ui/field";
-import { phoneCountries, splitPhone } from "./phone";
+import { getPhoneCountries, splitPhone } from "./phone";
 
 export default function PhoneField({ value, defaultCountry, error }) {
+  const { t, i18n } = useTranslation();
   const id = useId();
+  const phoneCountries = useMemo(
+    () => getPhoneCountries(i18n.language),
+    [i18n.language],
+  );
   const [{ country, number }, setPhone] = useState(() =>
     splitPhone(value, defaultCountry),
   );
@@ -13,7 +19,7 @@ export default function PhoneField({ value, defaultCountry, error }) {
   return (
     <Field>
       <FieldLabel htmlFor={id}>
-        Nomor telepon{" "}
+        {t("common.phone")}{" "}
         <span className="text-destructive" aria-hidden="true">
           *
         </span>
@@ -26,7 +32,7 @@ export default function PhoneField({ value, defaultCountry, error }) {
           <ChevronDown size={15} aria-hidden="true" />
           <select
             name="phoneCountry"
-            aria-label="Kode negara telepon"
+            aria-label={t("profile.phoneCode")}
             className="absolute inset-0 size-full cursor-pointer opacity-0"
             value={country}
             onChange={(event) =>
@@ -47,7 +53,7 @@ export default function PhoneField({ value, defaultCountry, error }) {
           inputMode="tel"
           autoComplete="tel-national"
           className="min-w-0 flex-1 rounded-r-2xl bg-transparent px-3 text-base"
-          placeholder={country === "ID" ? "82123456789" : "Nomor telepon"}
+          placeholder={country === "ID" ? "82123456789" : t("common.phone")}
           value={number}
           onChange={(event) =>
             setPhone(splitPhone(event.target.value, country))

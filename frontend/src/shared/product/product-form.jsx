@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { translateMessage } from "@/config/messages";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { useId, useState } from "react";
@@ -30,6 +32,7 @@ function ProductField({
   className,
   ...props
 }) {
+  const { t } = useTranslation();
   const id = useId();
   const errorId = `${id}-error`;
   const countId = `${id}-count`;
@@ -75,7 +78,8 @@ function ProductField({
                   id={countId}
                   className="px-3 pb-2 text-right text-xs tabular-nums text-muted"
                 >
-                  {field.value.length}/{props.maxLength} karakter
+                  {field.value.length}/{props.maxLength}{" "}
+                  {t("products.characters")}
                 </FieldDescription>
               </div>
             ) : (
@@ -95,6 +99,7 @@ export default function ProductForm({
   onPending,
   onCancel,
 }) {
+  const { t } = useTranslation();
   const editing = Boolean(initialProduct);
   const [product, setProduct] = useState(null);
   const [saveError, setSaveError] = useState("");
@@ -118,8 +123,8 @@ export default function ProductForm({
       images: initialProduct?.images ?? [],
     },
   });
-  const submitText = editing ? "Simpan perubahan" : "Terbitkan produk";
-  const pendingText = editing ? "Menyimpan…" : "Menerbitkan…";
+  const submitText = editing ? t("common.saveChanges") : t("products.publish");
+  const pendingText = editing ? t("common.saving") : t("products.publishing");
   const submitButton = (
     <Button
       type="submit"
@@ -180,31 +185,31 @@ export default function ProductForm({
       aria-busy={pending}
     >
       <fieldset disabled={pending} className="m-0 grid min-w-0 gap-5">
-        <legend className="sr-only">Informasi produk</legend>
+        <legend className="sr-only">{t("products.information")}</legend>
         <ProductField
           control={control}
           name="name"
-          label="Nama produk"
+          label={t("products.name")}
           className="h-11 md:text-base"
           required
           maxLength={120}
-          placeholder="Contoh: Sunset Coral Loop"
+          placeholder={t("products.example")}
         />
         <ProductField
           control={control}
           name="description"
-          label="Deskripsi motif"
+          label={t("products.pattern")}
           component={Textarea}
           className="md:text-base"
           required
           maxLength={2000}
           rows={3}
           showCharacterCount={editing}
-          placeholder="Ceritakan detail produk ini."
+          placeholder={t("products.patternHint")}
         />
         <fieldset className="grid min-w-0 gap-2">
           <legend className="mb-2 text-sm font-medium">
-            Harga per variasi (Rp)
+            {t("products.prices")}
           </legend>
           <FieldGroup className="gap-3 sm:grid-cols-3">
             {productVariants.map((name) => (
@@ -229,23 +234,23 @@ export default function ProductForm({
         </fieldset>
         {!editing && saveError ? (
           <p className={`${statusClasses("error")} !m-0`} role="alert">
-            {saveError}
+            {translateMessage(t, saveError)}
           </p>
         ) : null}
         {product ? (
           <p className={`${statusClasses("success")} !m-0`} role="status">
-            Produk berhasil diterbitkan.{" "}
+            {t("products.published")}{" "}
             <Link
               className="font-semibold underline underline-offset-4"
               to={productDetailPath(product.id)}
             >
-              Lihat produk
+              {t("products.view")}
             </Link>
           </p>
         ) : null}
       </fieldset>
       <div className="min-w-0 border-t border-outline pt-4">
-        <h2 className="mb-4 text-base font-semibold">Foto produk</h2>
+        <h2 className="mb-4 text-base font-semibold">{t("products.photos")}</h2>
         <Controller
           name="images"
           control={control}
@@ -263,7 +268,7 @@ export default function ProductForm({
       {!editing && (
         <div className="flex flex-wrap justify-end gap-2 border-t border-outline pt-4">
           <Button asChild variant="outline" className="min-h-11 rounded-full">
-            <Link to={routes.admin.products}>Batal</Link>
+            <Link to={routes.admin.products}>{t("common.cancel")}</Link>
           </Button>
           {submitButton}
         </div>
@@ -272,7 +277,7 @@ export default function ProductForm({
         <div className="grid gap-3 border-t border-outline pt-4">
           {saveError ? (
             <p className={`${statusClasses("error")} !m-0`} role="alert">
-              {saveError}
+              {translateMessage(t, saveError)}
             </p>
           ) : null}
           <div className="flex flex-wrap justify-end gap-2">
@@ -283,7 +288,7 @@ export default function ProductForm({
               onClick={onCancel}
               disabled={pending}
             >
-              Batal
+              {t("common.cancel")}
             </Button>
             {submitButton}
           </div>

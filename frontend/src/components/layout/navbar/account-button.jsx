@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { translateMessage } from "@/config/messages";
 import {
   Check,
   ChevronDown,
@@ -24,6 +26,7 @@ export default function AccountButton({
   name,
   showLinks = true,
 }) {
+  const { t } = useTranslation();
   const id = useId();
   const dispatch = useDispatch();
   const request = useSelector((state) => state.auth.request);
@@ -106,7 +109,7 @@ export default function AccountButton({
         </button>
         {error && (
           <p className={`${statusClasses("error")} !mb-0 mt-1`} role="alert">
-            {error}
+            {translateMessage(t, error)}
           </p>
         )}
       </div>

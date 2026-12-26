@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ClipboardCheck, ClipboardList, House, UsersRound } from "lucide-react";
 import { Link, matchPath, NavLink, useLocation } from "react-router";
 import {
@@ -15,13 +16,14 @@ import {
 import { routes } from "../../utils/routes";
 
 const links = [
-  { label: "Dashboard", to: routes.admin.index, Icon: House, end: true },
-  { label: "Produk", to: routes.admin.products, Icon: ClipboardList },
-  { label: "Pesanan", to: routes.admin.orders, Icon: ClipboardCheck },
-  { label: "Pelanggan", to: routes.admin.customer, Icon: UsersRound },
+  { label: "admin.dashboard", to: routes.admin.index, Icon: House, end: true },
+  { label: "admin.products", to: routes.admin.products, Icon: ClipboardList },
+  { label: "orders.title", to: routes.admin.orders, Icon: ClipboardCheck },
+  { label: "admin.customers", to: routes.admin.customer, Icon: UsersRound },
 ];
 
 export default function AdminSidebar() {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
 
@@ -54,7 +56,7 @@ export default function AdminSidebar() {
       <SidebarContent className="group-data-[collapsible=icon]:overflow-auto">
         <SidebarGroup className="px-6 pt-6 group-data-[collapsible=icon]:px-0">
           <SidebarGroupContent>
-            <nav aria-label="Navigasi admin">
+            <nav aria-label={t("admin.navigation")}>
               <SidebarMenu>
                 {links.map(({ label, to, Icon, end = false }) => (
                   <SidebarMenuItem
@@ -64,18 +66,18 @@ export default function AdminSidebar() {
                     <SidebarMenuButton
                       asChild
                       isActive={Boolean(matchPath({ path: to, end }, pathname))}
-                      tooltip={label}
+                      tooltip={t(label)}
                       className="h-11 gap-2 rounded-xl px-4 font-semibold data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground group-data-[collapsible=icon]:!size-11 group-data-[collapsible=icon]:justify-center [&>svg]:size-4"
                     >
                       <NavLink
                         to={to}
                         end={end}
-                        aria-label={label}
+                        aria-label={t(label)}
                         onClick={closeMobileSidebar}
                       >
                         <Icon aria-hidden="true" strokeWidth={1.7} />
                         <span className="group-data-[collapsible=icon]:hidden">
-                          {label}
+                          {t(label)}
                         </span>
                       </NavLink>
                     </SidebarMenuButton>

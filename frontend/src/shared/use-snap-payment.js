@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { generatePath, useNavigate } from "react-router";
 import { orderDetailPath, routes } from "../utils/routes";
@@ -26,6 +27,7 @@ function loadSnap({ clientKey, isProduction }) {
 }
 
 export function useSnapPayment() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   return async function pay({ id, payment }) {
     if (active) return;
@@ -47,13 +49,13 @@ export function useSnapPayment() {
         onPending: () => finish(false),
         onClose: () => finish(false),
         onError: () => {
-          toast.error("Pembayaran gagal. Coba lagi dari detail pesanan.");
+          toast.error(t("cart.paymentFailed"));
           finish(false);
         },
       });
     } catch {
       active = false;
-      toast.error("Midtrans gagal dibuka. Coba lagi dari detail pesanan.");
+      toast.error(t("cart.openFailed"));
       navigate(orderDetailPath(id), { replace: true });
     }
   };

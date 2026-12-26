@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { translateMessage } from "@/config/messages";
 import { statusClasses } from "../common/status";
 import { buttonClasses } from "../common/button";
 import { Navigate, useLocation } from "react-router";
@@ -10,6 +12,7 @@ export default function RequireSession({
   admin = false,
   customer = false,
 }) {
+  const { t } = useTranslation();
   const {
     session: { user, loading, error },
   } = useSelector((state) => state.auth);
@@ -17,20 +20,20 @@ export default function RequireSession({
   if (loading)
     return (
       <div className="px-6 pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
-        <Status>Memuat akun…</Status>
+        <Status>{t("common.loadingAccount")}</Status>
       </div>
     );
   if (error)
     return (
       <div className="px-6 pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
         <p className={statusClasses("error")} role="alert">
-          {error}
+          {translateMessage(t, error)}
         </p>
         <button
           className={buttonClasses("outline")}
           onClick={() => window.location.reload()}
         >
-          Coba lagi
+          {t("common.retry")}
         </button>
       </div>
     );

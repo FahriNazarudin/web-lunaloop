@@ -1,22 +1,10 @@
+import { useTranslation } from "react-i18next";
+import { formatAddress } from "../../utils/format-address";
 import { Package } from "lucide-react";
 import { Badge } from "../../components/ui/badge";
 import { cn } from "../../lib/utils";
 import { formatPrice } from "../../utils/format-idr";
 
-export const paymentLabels = {
-  pending: "Belum lunas",
-  paid: "Lunas",
-  denied: "Pembayaran ditolak",
-  cancelled: "Pembayaran dibatalkan",
-  expired: "Pembayaran kedaluwarsa",
-  refunded: "Dana dikembalikan",
-  partially_refunded: "Dana dikembalikan sebagian",
-};
-export const shippingLabels = {
-  processing: "Diproses",
-  shipped: "Dikirim",
-  delivered: "Sampai di lokasi",
-};
 const statusColors = {
   waiting: "border-warning-surface bg-warning-surface text-warning-text",
   complete: "border-success-surface bg-success-surface text-success-text",
@@ -38,10 +26,15 @@ const shippingTones = {
   shipped: "moving",
   delivered: "complete",
 };
-export const orderDate = new Intl.DateTimeFormat("id-ID", {
-  dateStyle: "medium",
-  timeZone: "Asia/Jakarta",
-});
+export function useOrderFormat() {
+  const { t, i18n } = useTranslation();
+  const options = { dateStyle: "medium", timeZone: "Asia/Jakarta" };
+  return {
+    paymentLabels: t("orders.payment", { returnObjects: true }),
+    shippingLabels: t("orders.shipping", { returnObjects: true }),
+    orderDate: new Intl.DateTimeFormat(i18n.language, options),
+  };
+}
 
 function OrderStatusField({ label, value, tone, highlighted }) {
   return (
@@ -71,6 +64,8 @@ function OrderStatusField({ label, value, tone, highlighted }) {
 }
 
 export function OrderStatus({ order, compact = false, highlighted = false }) {
+  const { t } = useTranslation();
+  const { paymentLabels, shippingLabels } = useOrderFormat();
   return (
     <dl
       className={cn(
@@ -81,14 +76,14 @@ export function OrderStatus({ order, compact = false, highlighted = false }) {
       )}
     >
       <OrderStatusField
-        label="Pembayaran"
-        value={paymentLabels[order.paymentStatus] ?? "Status belum tersedia"}
+        label={t("common.payment")}
+        value={paymentLabels[order.paymentStatus] ?? t("orders.statusUnknown")}
         tone={paymentTones[order.paymentStatus]}
         highlighted={highlighted}
       />
       <OrderStatusField
-        label="Pengiriman"
-        value={shippingLabels[order.shippingStatus] ?? "Belum diproses"}
+        label={t("common.shipping")}
+        value={shippingLabels[order.shippingStatus] ?? t("orders.notProcessed")}
         tone={shippingTones[order.shippingStatus]}
         highlighted={highlighted}
       />
@@ -126,13 +121,14 @@ export function OrderProduct({ item, children }) {
 }
 
 export function OrderItems({ items, columnDivider = false }) {
+  const { t } = useTranslation();
   return (
     <ul
       className={cn(
         "divide-y divide-outline",
         columnDivider && "grid grid-cols-[minmax(0,1fr)_auto]",
       )}
-      aria-label="Produk yang dipesan"
+      aria-label={t("orders.products")}
     >
       {items.map((item) => (
         <li
@@ -168,31 +164,34 @@ export function OrderItems({ items, columnDivider = false }) {
 }
 
 export function OrderAddress({ order }) {
+  const { t, i18n } = useTranslation();
   return (
     <div className="break-words">
       <div>
         {order.recipientName} · {order.recipientPhone}
       </div>
       <div className="whitespace-pre-wrap text-muted">
-        {order.shippingAddress}
+        {formatAddress(order.shippingAddress, t, i18n.language)}
       </div>
     </div>
   );
 }
 
 export function PackingGuide({ quote }) {
-  const country = new Intl.DisplayNames(["id"], { type: "region" }).of(
+  const { t, i18n } = useTranslation();
+  const country = new Intl.DisplayNames([i18n.language], { type: "region" }).of(
     quote.country,
   );
   return (
     <section className="mt-6 grid gap-2 break-anywhere border-t border-outline pt-4 text-sm">
-      <h2 className="text-base font-semibold">Panduan packing</h2>
+      <h2 className="text-base font-semibold">{t("orders.packingGuide")}</h2>
       <p>
         {country}
         {quote.postalCode && " · " + quote.postalCode} · {quote.service}
       </p>
       <p>
-        {quote.quantity} cover ({quote.quantity * 300} g) · {quote.count} dus
+        {t("orders.covers", { count: quote.quantity })} ({quote.quantity * 300}{" "}
+        g) · {t("orders.boxes", { count: quote.count })}
       </p>
       <ul className="grid gap-2">
         {quote.plan.map((box) => (
@@ -201,16 +200,21 @@ export function PackingGuide({ quote }) {
             className="rounded-control bg-subtle p-3"
           >
             <p className="font-medium">
-              {box.count} × Dus {box.id} · {box.dimensions.join(" × ")} cm
+              {box.count} × {t("orders.box")} {box.id} ·{" "}
+              {box.dimensions.join(" × ")} cm
             </p>
             <p>
-              Masukkan {box.covers} cover per dus. Tarif{" "}
-              {formatPrice(box.price)} per dus.
+              {t("orders.perBox", {
+                count: box.covers,
+                price: formatPrice(box.price),
+              })}
             </p>
           </li>
         ))}
       </ul>
-      <p className="font-semibold">Total ongkir {formatPrice(quote.cost)}</p>
+      <p className="font-semibold">
+        {t("orders.shippingTotal")} {formatPrice(quote.cost)}
+      </p>
     </section>
   );
 }

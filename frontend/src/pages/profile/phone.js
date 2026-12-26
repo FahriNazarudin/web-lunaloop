@@ -6,18 +6,20 @@ import {
 } from "libphonenumber-js/min";
 
 const regions = getCountries();
-const names = new Intl.DisplayNames(["id"], { type: "region" });
+export function getPhoneCountries(language) {
+  const names = new Intl.DisplayNames([language], { type: "region" });
 
-export const phoneCountries = regions
-  .map((code) => ({
-    code,
-    name: names.of(code),
-    prefix: "+" + getCountryCallingCode(code),
-    flag: String.fromCodePoint(
-      ...[...code].map((letter) => letter.charCodeAt(0) + 127397),
-    ),
-  }))
-  .sort((a, b) => a.name.localeCompare(b.name, "id"));
+  return regions
+    .map((code) => ({
+      code,
+      name: names.of(code),
+      prefix: "+" + getCountryCallingCode(code),
+      flag: String.fromCodePoint(
+        ...[...code].map((letter) => letter.charCodeAt(0) + 127397),
+      ),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, language));
+}
 
 export function splitPhone(value, defaultCountry) {
   const country = isSupportedCountry(defaultCountry) ? defaultCountry : "ID";

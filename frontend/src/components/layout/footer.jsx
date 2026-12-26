@@ -1,25 +1,28 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import SocialLinks from "./social-links";
 import { routes } from "../../utils/routes";
 
 function FooterNavigation({ className }) {
+  const { t } = useTranslation();
   return (
     <nav
       className={`flex flex-wrap items-center gap-6 text-sm font-semibold ${className ?? ""}`}
-      aria-label="Tautan footer"
+      aria-label={t("footer.links")}
     >
       <Link className="hover:underline" to={routes.about}>
-        Tentang Kami
+        {t("nav.about")}
       </Link>
       <Link className="hover:underline" to={routes.contact}>
-        Hubungi Kami
+        {t("nav.contact")}
       </Link>
     </nav>
   );
 }
 
 export default function Footer() {
-  const copyright = `© ${new Date().getFullYear()} LunaLoop. Semua hak dilindungi.`;
+  const { t } = useTranslation();
+  const copyright = t("footer.copyright", { year: new Date().getFullYear() });
 
   return (
     <footer className="border-t border-outline bg-tinted-surface py-6 tablet:py-9">

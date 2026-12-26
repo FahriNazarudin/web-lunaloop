@@ -1,3 +1,5 @@
+import { translateMessage, validation } from "@/config/messages";
+import { useTranslation } from "react-i18next";
 import { useEffect, useId, useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
 import Modal from "../../components/common/modal";
@@ -22,6 +24,7 @@ export default function ProductImagesField({
   setError,
   clearErrors,
 }) {
+  const { t } = useTranslation();
   const fieldId = useId();
   const nextId = useRef(0);
   const [preview, setPreview] = useState(null);
@@ -37,7 +40,7 @@ export default function ProductImagesField({
     if (!files.length) return;
     if (images.length + files.length > maxProductImages) {
       setError("images", {
-        message: `Maksimal ${maxProductImages} foto per produk.`,
+        message: validation.maxPhotos,
       });
       return;
     }
@@ -45,7 +48,9 @@ export default function ProductImagesField({
       const result = productImageSchema.safeParse(file);
       if (!result.success) {
         setError("images", {
-          message: `${file.name}. ${result.error.issues[0].message}`,
+          message: result.error.issues[0].message,
+          type: "file",
+          types: { fileName: file.name },
         });
         return;
       }
@@ -67,7 +72,7 @@ export default function ProductImagesField({
 
   return (
     <Field data-invalid={fieldState.invalid}>
-      <FieldLabel htmlFor={fieldId}>Tambah foto</FieldLabel>
+      <FieldLabel htmlFor={fieldId}>{t("products.addPhoto")}</FieldLabel>
       <Input
         ref={field.ref}
         id={fieldId}
@@ -87,10 +92,23 @@ export default function ProductImagesField({
         }
       />
       <FieldDescription id={`${fieldId}-rules`}>
-        Maksimal {maxProductImages} foto. JPG, PNG, atau WebP hingga 5 MB per
-        file.
+        {t("products.photoRules", { limit: maxProductImages })}
       </FieldDescription>
-      <FieldError id={`${fieldId}-error`} error={fieldState.error} />
+      <FieldError
+        id={`${fieldId}-error`}
+        error={
+          fieldState.error && {
+            message: [
+              fieldState.error.types?.fileName,
+              translateMessage(t, fieldState.error.message, {
+                limit: maxProductImages,
+              }),
+            ]
+              .filter(Boolean)
+              .join(". "),
+          }
+        }
+      />
       {images.length ? (
         <ul className="divide-y divide-border rounded-md border border-outline">
           {images.map((image) => {
@@ -116,7 +134,7 @@ export default function ProductImagesField({
                   variant="ghost"
                   size="icon"
                   className="size-11 shrink-0"
-                  aria-label={`Hapus ${name}`}
+                  aria-label={t("products.removePhoto", { name })}
                   onClick={() => {
                     field.onChange(images.filter(({ id }) => id !== image.id));
                     clearErrors("images");

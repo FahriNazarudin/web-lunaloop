@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { translateMessage } from "@/config/messages";
 import { ArrowRight, Minus, Plus, ShoppingCart, X } from "lucide-react";
 import { useEffect, useId } from "react";
 import toast from "react-hot-toast";
@@ -26,20 +28,24 @@ import { routes, productDetailPath } from "../../utils/routes";
 const subtotal = ({ price, quantity }) => BigInt(price) * BigInt(quantity);
 
 function QuantityControl({ item, saving, maxQuantity, onAdjust }) {
-  const label = `${item.name} variasi ${item.categoryName}`;
+  const { t } = useTranslation();
+  const label = t("cart.variant", {
+    name: item.name,
+    variant: item.categoryName,
+  });
 
   return (
     <div
       className="inline-flex max-w-full items-center rounded-full border border-outline text-center text-sm tabular-nums"
       role="group"
-      aria-label={`Jumlah ${label}`}
+      aria-label={t("cart.quantity", { label })}
     >
       <Button
         type="button"
         variant="ghost"
         size="icon"
         className="size-11 shrink-0 rounded-full hover:bg-transparent hover:text-control-line"
-        aria-label={`Kurangi jumlah ${label}`}
+        aria-label={t("cart.decrease", { label })}
         disabled={saving || item.quantity === 1}
         onClick={() => onAdjust(-1)}
       >
@@ -53,7 +59,7 @@ function QuantityControl({ item, saving, maxQuantity, onAdjust }) {
         variant="ghost"
         size="icon"
         className="size-11 shrink-0 rounded-full hover:bg-transparent hover:text-control-line"
-        aria-label={`Tambah jumlah ${label}`}
+        aria-label={t("cart.increase", { label })}
         disabled={saving || item.quantity >= maxQuantity}
         onClick={() => onAdjust(1)}
       >
@@ -67,6 +73,7 @@ const rowGrid =
   "grid items-center gap-2 tablet:grid-cols-[4.5rem_minmax(0,1fr)_6.5rem_7.5rem_7rem_2.75rem] tablet:gap-3";
 
 function CartItemCard({ item, busy, maxQuantity, onAdjust, onRemove }) {
+  const { t } = useTranslation();
   return (
     <article
       className={`${rowGrid} grid-cols-[3.5rem_minmax(0,1fr)_2.75rem] py-5`}
@@ -109,7 +116,10 @@ function CartItemCard({ item, busy, maxQuantity, onAdjust, onRemove }) {
         variant="ghost"
         size="icon"
         className="col-start-3 row-start-1 size-11 text-muted hover:bg-transparent hover:text-error-text tablet:col-start-6"
-        aria-label={`Hapus ${item.name} variasi ${item.categoryName}`}
+        aria-label={t("cart.remove", {
+          name: item.name,
+          variant: item.categoryName,
+        })}
         disabled={busy}
         onClick={onRemove}
       >
@@ -120,8 +130,9 @@ function CartItemCard({ item, busy, maxQuantity, onAdjust, onRemove }) {
 }
 
 export default function CartContent() {
+  const { t } = useTranslation();
   const { items, userId, isLoading, saving, loadError, error } = useSelector(
-    (state) => state.cart
+    (state) => state.cart,
   );
   const dispatch = useDispatch();
   const {
@@ -134,8 +145,9 @@ export default function CartContent() {
   const checkingOut = checkoutState.loading;
   const checkoutError = checkoutState.key === key ? checkoutState.error : null;
   useEffect(() => {
-    if (checkoutError) toast.error(checkoutError, { id: "checkout-error" });
-  }, [checkoutError]);
+    if (checkoutError)
+      toast.error(translateMessage(t, checkoutError), { id: "checkout-error" });
+  }, [checkoutError, t]);
 
   const { phone, address } = user;
   const busy = saving || checkingOut;
@@ -168,7 +180,7 @@ export default function CartContent() {
         },
         itemIds: items.map(({ id }) => id),
         onSuccess: pay,
-      })
+      }),
     );
   }
 
@@ -188,14 +200,18 @@ export default function CartContent() {
             <div
               className={`${rowGrid} border-b border-outline py-3 text-xs font-semibold uppercase tracking-wider text-muted`}
             >
-              <span className="col-span-2">Produk</span>
-              <span className="hidden tablet:block">Harga</span>
-              <span className="hidden text-center tablet:block">Jumlah</span>
-              <span className="hidden text-right tablet:block">Subtotal</span>
+              <span className="col-span-2">{t("cart.product")}</span>
+              <span className="hidden tablet:block">{t("common.price")}</span>
+              <span className="hidden text-center tablet:block">
+                {t("common.quantity")}
+              </span>
+              <span className="hidden text-right tablet:block">
+                {t("common.subtotal")}
+              </span>
             </div>
           )}
           <TableDetailLayout
-            caption="Produk di keranjang"
+            caption={t("cart.items")}
             rows={items}
             view="card"
             showViewToggle={false}
@@ -207,14 +223,14 @@ export default function CartContent() {
                 maxQuantity={maxQuantity}
                 onAdjust={(delta) =>
                   dispatch(
-                    updateCartItem({ item, quantity: item.quantity + delta })
+                    updateCartItem({ item, quantity: item.quantity + delta }),
                   )
                 }
                 onRemove={() => dispatch(deleteCartItem(item))}
               />
             )}
             loading={loading}
-            loadingText="Memuat keranjang…"
+            loadingText={t("cart.loading")}
             error={loadError}
             onRetry={() => dispatch(getCart())}
             emptyContent={
@@ -224,19 +240,19 @@ export default function CartContent() {
                     className="mx-auto mb-2 size-9 text-primary"
                     aria-hidden="true"
                   />
-                  <CardTitle>Keranjang masih kosong.</CardTitle>
+                  <CardTitle>{t("cart.empty")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="mx-auto grid max-w-xs gap-2 tablet:flex tablet:max-w-none tablet:justify-center">
                     <Button asChild className="min-h-12 rounded-full">
-                      <Link to={routes.product.index}>Jelajahi koleksi</Link>
+                      <Link to={routes.product.index}>{t("home.explore")}</Link>
                     </Button>
                     <Button
                       asChild
                       variant="outline"
                       className="min-h-12 rounded-full border-primary text-primary"
                     >
-                      <Link to={routes.home}>Kembali ke beranda</Link>
+                      <Link to={routes.home}>{t("common.home")}</Link>
                     </Button>
                   </div>
                 </CardContent>
@@ -247,9 +263,12 @@ export default function CartContent() {
 
         {hasItems && (
           <aside className="grid min-w-0 gap-5 rounded-panel border border-outline bg-subtle p-5 tablet:p-7">
-            <h2 className="text-xl font-semibold">Ringkasan belanja</h2>
+            <h2 className="text-xl font-semibold">{t("cart.summary")}</h2>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline pb-5 text-sm">
-              <span>Subtotal ({quantity} cover)</span>
+              <span>
+                {t("common.subtotal")} (
+                {t("orders.covers", { count: quantity })})
+              </span>
               <span className="font-medium tabular-nums">
                 {formatPrice(productTotal)}
               </span>
@@ -259,15 +278,13 @@ export default function CartContent() {
               aria-live="polite"
               className="flex flex-wrap items-center justify-between gap-2 border-t border-outline pt-5 font-semibold"
             >
-              <span>Total</span>
+              <span>{t("common.total")}</span>
               <span className="text-xl tabular-nums text-primary">
                 {total === null ? "—" : formatPrice(total)}
               </span>
             </div>
             {total > 2147483647n && (
-              <Status tone="error">
-                Total melebihi batas pembayaran. Kurangi jumlah cover.
-              </Status>
+              <Status tone="error">{t("cart.limit")}</Status>
             )}
             <Button
               type="button"
@@ -275,7 +292,7 @@ export default function CartContent() {
               disabled={!canCheckout}
               onClick={checkout}
             >
-              {checkingOut ? "Memproses…" : "Bayar sekarang"}{" "}
+              {checkingOut ? t("common.processing") : t("cart.pay")}{" "}
               <ArrowRight size={18} aria-hidden="true" />
             </Button>
           </aside>

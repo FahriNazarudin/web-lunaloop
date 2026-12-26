@@ -1,3 +1,6 @@
+import { useTranslation } from "react-i18next";
+import { formatEstimate } from "../../pages/orders/preorder";
+import { translateMessage } from "@/config/messages";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import orderAPI from "../../api-backend/order-backend";
@@ -41,20 +44,23 @@ export function useShipping(user, items, enabled) {
 }
 
 export function ShippingRates({ shipping, user, busy }) {
+  const { t } = useTranslation();
   const { error, rate, international, refresh } = shipping;
   return (
     <section className="min-w-0">
-      <h3 className="mb-2 font-medium">Pengiriman</h3>
+      <h3 className="mb-2 font-medium">{t("common.shipping")}</h3>
       {error ? (
         <div role="alert" className="grid gap-2 text-sm">
-          <p className="text-error-text">{error}</p>
+          <p className="text-error-text">{translateMessage(t, error)}</p>
         </div>
       ) : rate ? (
         <div className="flex items-center justify-between gap-2 text-sm">
           <div>
             {rate.service}
             {rate.estimate && (
-              <p className="text-xs text-muted">{rate.estimate}</p>
+              <p className="text-xs text-muted">
+                {formatEstimate(rate.estimate, t)}
+              </p>
             )}
           </div>
           <span className="font-medium tabular-nums">
@@ -63,12 +69,12 @@ export function ShippingRates({ shipping, user, busy }) {
         </div>
       ) : user.address ? (
         <p role="status" className="text-sm text-muted">
-          Menghitung ongkir…
+          {t("cart.calculating")}
         </p>
       ) : null}
       {international && (
         <p className="mt-2 text-xs leading-relaxed text-muted">
-          Belum termasuk pajak dan bea masuk negara tujuan.
+          {t("cart.tax")}
         </p>
       )}
       {(!user.address || !user.phone || error) && (
@@ -76,9 +82,7 @@ export function ShippingRates({ shipping, user, busy }) {
           className="mt-2 block text-sm font-medium text-primary underline underline-offset-4"
           to={routes.profile}
         >
-          {error
-            ? "Periksa data pengiriman di profil"
-            : "Lengkapi data pengiriman di profil"}
+          {error ? t("cart.checkProfile") : t("cart.completeProfile")}
         </Link>
       )}
     </section>

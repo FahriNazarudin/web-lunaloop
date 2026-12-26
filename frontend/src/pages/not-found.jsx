@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { translateMessage } from "@/config/messages";
 import { ArrowUpRight, House, Search } from "lucide-react";
 import { Form, Link, useRouteError } from "react-router";
 import Button from "../components/common/button";
@@ -7,10 +9,10 @@ import { routes } from "../utils/routes";
 import "./not-found.css";
 
 const shortcuts = [
-  ["Koleksi", routes.product.index],
-  ["Keranjang", routes.cart],
-  ["Pesanan saya", routes.order.index],
-  ["Tentang LunaLoop", routes.about],
+  ["nav.collection", routes.product.index],
+  ["nav.cart", routes.cart],
+  ["nav.account.orders", routes.order.index],
+  ["common.about", routes.about],
 ];
 
 export default function RouteError() {
@@ -30,12 +32,13 @@ export function NotFoundPage() {
 }
 
 function CatalogShortcuts() {
+  const { t } = useTranslation();
   return (
     <section className="bg-paper" aria-labelledby="shortcut-heading">
       <div className="shop-container home-section grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
         <div className="min-w-0">
           <h2 id="shortcut-heading" className="shop-heading text-balance">
-            Cari produk atau pilih halaman
+            {t("notFound.find")}
           </h2>
           <Form
             action={routes.product.index}
@@ -51,18 +54,18 @@ function CatalogShortcuts() {
             <input
               type="search"
               name="q"
-              aria-label="Cari produk"
-              placeholder="Cari motif cover…"
+              aria-label={t("common.findProducts")}
+              placeholder={t("products.search")}
               maxLength={120}
               className="min-w-0 flex-1 bg-transparent py-2 placeholder:text-muted placeholder:opacity-100"
             />
             <Button type="submit" className="shop-pill">
-              Cari
+              {t("common.search")}
             </Button>
           </Form>
         </div>
         <nav
-          aria-label="Tautan cepat"
+          aria-label={t("notFound.shortcuts")}
           className="grid sm:grid-cols-2 sm:gap-x-8"
         >
           {shortcuts.map(([label, to]) => (
@@ -71,7 +74,7 @@ function CatalogShortcuts() {
               to={to}
               className="flex items-center justify-between gap-3 border-b border-outline py-5 font-medium hover:text-primary hover:underline"
             >
-              {label}
+              {t(label)}
               <ArrowUpRight size={20} aria-hidden="true" />
             </Link>
           ))}
@@ -97,10 +100,11 @@ function moveLayers(event) {
 }
 
 export function PageError({ error }) {
+  const { t } = useTranslation();
   if (error?.status === 404) {
     return (
       <>
-        <title>Halaman tidak ditemukan | LunaLoop</title>
+        <title>{t("notFound.title")}</title>
         <section
           className="not-found-hero"
           onPointerMove={moveLayers}
@@ -122,24 +126,24 @@ export function PageError({ error }) {
               </svg>
             </div>
             <h1>
-              <span className="sr-only">404. </span>Halaman ini
-              <em className="block text-primary">tidak ditemukan.</em>
+              <span className="sr-only">404. </span>
+              {t("notFound.page")}
+              <em className="block text-primary">{t("notFound.missing")}</em>
             </h1>
             <p className="mx-auto mt-5 max-w-[46ch] break-anywhere text-pretty text-muted tablet:text-lg">
-              {error.message ||
-                "Periksa kembali tautannya. Halaman ini mungkin sudah pindah atau dihapus."}
+              {translateMessage(t, error.message) || t("notFound.hint")}
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Button className="shop-pill" to={routes.home}>
                 <House size={18} aria-hidden="true" />
-                Kembali ke beranda
+                {t("common.home")}
               </Button>
               <Button
                 className="shop-pill"
                 variant="outline"
                 to={routes.contact}
               >
-                Hubungi kami
+                {t("common.contact")}
               </Button>
             </div>
           </div>
@@ -153,13 +157,13 @@ export function PageError({ error }) {
     <section className="shop-container shop-page">
       <div className="max-w-3xl rounded-panel border border-outline bg-surface p-5 tablet:p-8">
         <h1 className="shop-heading break-anywhere">
-          Halaman belum bisa dimuat
+          {t("notFound.unavailable")}
         </h1>
         <p className="mb-6 mt-5 whitespace-pre-wrap break-anywhere leading-relaxed text-muted">
-          {error?.message || "Coba kembali ke beranda."}
+          {translateMessage(t, error?.message) || t("notFound.tryHome")}
         </p>
         <Button to={routes.home} className="shop-pill">
-          Kembali ke beranda
+          {t("common.home")}
         </Button>
       </div>
     </section>

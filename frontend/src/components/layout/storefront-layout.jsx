@@ -1,9 +1,11 @@
+import { useTranslation } from "react-i18next";
 import { matchPath, Outlet, useLocation, useNavigation } from "react-router";
 import { routes } from "../../utils/routes";
 import Footer from "./footer";
 import Navbar from "./navbar";
 
 export default function StorefrontLayout() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const { pathname } = useLocation();
   const thankYou = matchPath(routes.order.thankYou, pathname);
@@ -14,7 +16,7 @@ export default function StorefrontLayout() {
         className="skip-link fixed left-3 top-1 z-40 bg-paper p-3"
         href="#main-content"
       >
-        Langsung ke konten
+        {t("common.skip")}
       </a>
       <div className="shop-theme flex min-h-dvh flex-1 flex-col">
         <Navbar thankYou={Boolean(thankYou)} />

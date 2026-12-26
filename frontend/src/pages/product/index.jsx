@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getProduct } from "../../store/product/actions";
@@ -9,6 +10,7 @@ import { TableDetailPagination } from "../../components/common/table-detail-layo
 import Status from "../../components/common/status";
 
 export default function ProductListPage() {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const viewId = useId();
   const { productList } = useSelector((state) => state.product);
@@ -56,18 +58,16 @@ export default function ProductListPage() {
 
   return (
     <div className="shop-container shop-page">
-      <h1 className="shop-heading">Koleksi</h1>
+      <h1 className="shop-heading">{t("nav.collection")}</h1>
       <p className="mt-1 text-sm text-muted">
-        <span className="tablet:hidden">
-          Cover raket padel &amp; tenis bermotif ekspresif.
-        </span>
+        <span className="tablet:hidden">{t("products.shortDescription")}</span>
         <span className="hidden tablet:inline">
-          Temukan motif cover raket padel dan tenis yang sesuai gayamu.
+          {t("products.description")}
         </span>
       </p>
       <div className="mb-6 mt-6 tablet:mb-8 tablet:mt-8">
         <label className="mb-1 block text-sm font-semibold" htmlFor={viewId}>
-          Cari produk
+          {t("common.findProducts")}
         </label>
         <div className="catalog-search">
           <Search
@@ -81,13 +81,13 @@ export default function ProductListPage() {
             value={search}
             maxLength={120}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Cari motif cover..."
+            placeholder={t("products.search")}
             className="h-12 w-full rounded-full border border-control-line bg-paper pl-11 pr-4 text-sm placeholder:text-control-muted"
           />
         </div>
       </div>
       {loading ? (
-        <Status>Memuat produk…</Status>
+        <Status>{t("products.loading")}</Status>
       ) : products.length ? (
         <ProductGrid products={products} />
       ) : (
@@ -95,7 +95,7 @@ export default function ProductListPage() {
       )}
       {!loading && (page > 1 || hasMore) && (
         <TableDetailPagination
-          label="koleksi"
+          label={t("nav.collection")}
           page={page}
           hasMore={hasMore}
           disabled={searchPending}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 import { Button } from "../ui/button";
@@ -11,6 +12,7 @@ export default function Modal({
   busy = false,
   className = "",
 }) {
+  const { t } = useTranslation();
   const dialogRef = useRef(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -61,7 +63,7 @@ export default function Modal({
         variant="ghost"
         size="icon"
         className="absolute right-2 top-2 size-11 text-control-muted hover:text-control-text"
-        aria-label="Tutup modal"
+        aria-label={t("common.closeDialog")}
         onClick={onDismiss}
         disabled={busy}
       >

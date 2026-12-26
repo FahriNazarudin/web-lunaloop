@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
@@ -161,6 +162,7 @@ const Sidebar = React.forwardRef(
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
     const mobileOpener = React.useRef(null);
 
@@ -206,8 +208,8 @@ const Sidebar = React.forwardRef(
           side={side}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Navigasi admin</SheetTitle>
-            <SheetDescription>Menu halaman admin LunaLoop.</SheetDescription>
+            <SheetTitle>{t("admin.navigation")}</SheetTitle>
+            <SheetDescription>{t("admin.menuDescription")}</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>
@@ -275,6 +277,7 @@ Sidebar.displayName = "Sidebar";
 
 const SidebarTrigger = React.forwardRef(
   ({ className, onClick, ...props }, ref) => {
+    const { t } = useTranslation();
     const { isMobile, open, openMobile, toggleSidebar } = useSidebar();
     const expanded = isMobile ? openMobile : open;
     const Icon = expanded ? SquareChevronLeft : SquareChevronRight;
@@ -296,7 +299,7 @@ const SidebarTrigger = React.forwardRef(
       >
         <Icon aria-hidden="true" size={24} strokeWidth={1.6} />
         <span className="sr-only">
-          {expanded ? "Tutup navigasi admin" : "Buka navigasi admin"}
+          {expanded ? t("admin.closeMenu") : t("admin.openMenu")}
         </span>
       </Button>
     );
@@ -305,16 +308,17 @@ const SidebarTrigger = React.forwardRef(
 SidebarTrigger.displayName = "SidebarTrigger";
 
 const SidebarRail = React.forwardRef(({ className, ...props }, ref) => {
+  const { t } = useTranslation();
   const { toggleSidebar } = useSidebar();
 
   return (
     <button
       ref={ref}
       data-sidebar="rail"
-      aria-label="Toggle Sidebar"
+      aria-label={t("admin.toggle")}
       tabIndex={-1}
       onClick={toggleSidebar}
-      title="Toggle Sidebar"
+      title={t("admin.toggle")}
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex",
         "[[data-side=left]_&]:cursor-w-resize [[data-side=right]_&]:cursor-e-resize",

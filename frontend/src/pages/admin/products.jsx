@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { translateMessage } from "@/config/messages";
 import { statusClasses } from "../../components/common/status";
 import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
@@ -29,14 +31,15 @@ import { routes } from "../../utils/routes";
 const pageSize = 10;
 
 const statusOptions = [
-  { value: undefined, label: "Semua" },
-  { value: true, label: "Aktif" },
-  { value: false, label: "Nonaktif" },
+  { value: undefined, label: "products.all" },
+  { value: true, label: "products.active" },
+  { value: false, label: "products.inactive" },
 ];
 
 function ProductStatusFilter({ active, onChange }) {
+  const { t } = useTranslation();
   const selected = statusOptions.find((option) => option.value === active);
-  const label = `Filter status produk: ${selected.label}`;
+  const label = t("products.filter", { status: t(selected.label) });
 
   return (
     <DropdownMenu>
@@ -52,7 +55,7 @@ function ProductStatusFilter({ active, onChange }) {
           <Funnel size={18} aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" aria-label="Status produk">
+      <DropdownMenuContent align="end" aria-label={t("products.status")}>
         {statusOptions.map(({ value, label }) => (
           <DropdownMenuItem
             key={label}
@@ -61,7 +64,7 @@ function ProductStatusFilter({ active, onChange }) {
             className="justify-between"
             onSelect={() => onChange(value)}
           >
-            {label}
+            {t(label)}
             {active === value && <Check size={16} aria-hidden="true" />}
           </DropdownMenuItem>
         ))}
@@ -71,6 +74,7 @@ function ProductStatusFilter({ active, onChange }) {
 }
 
 function ProductRecord({ id, children }) {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const viewId = useId();
   const { productById } = useSelector((state) => state.product);
@@ -88,7 +92,7 @@ function ProductRecord({ id, children }) {
     return (
       <>
         <p className={statusClasses("error")} role="alert">
-          {error}
+          {translateMessage(t, error)}
         </p>
         <Button
           variant="outline"
@@ -98,15 +102,16 @@ function ProductRecord({ id, children }) {
             setAttempt((current) => current + 1);
           }}
         >
-          Coba lagi
+          {t("common.retry")}
         </Button>
       </>
     );
-  if (!product) return <p role="status">Memuat produk…</p>;
+  if (!product) return <p role="status">{t("products.loading")}</p>;
   return children(product);
 }
 
 function ProductStatus({ status }) {
+  const { t } = useTranslation();
   const active = status === "active";
 
   return (
@@ -114,7 +119,7 @@ function ProductStatus({ status }) {
       variant="secondary"
       className={active ? "bg-success-surface text-success-text" : "text-muted"}
     >
-      {active ? "Aktif" : "Nonaktif"}
+      {active ? t("products.active") : t("products.inactive")}
     </Badge>
   );
 }
@@ -123,54 +128,14 @@ function formatVariantPrice(product, name) {
   return formatPrice(product.variantPrices?.[name] ?? product.price);
 }
 
-const columns = [
-  {
-    key: "name",
-    header: "Nama produk",
-    rowHeader: true,
-    cellClassName: "min-w-32 break-anywhere",
-    render: (product) => (
-      <Link
-        to={encodeURIComponent(product.id)}
-        className="flex items-center gap-3 underline-offset-4 hover:text-primary hover:underline"
-      >
-        {product.imageUri ? (
-          <img
-            src={product.imageUri}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="size-10 shrink-0 rounded-lg bg-photo-surface object-contain"
-          />
-        ) : null}
-        <span>{product.name}</span>
-      </Link>
-    ),
-  },
-  {
-    key: "price",
-    header: "Harga",
-    columns: productVariants.map((name) => ({
-      key: name,
-      header: name,
-      cellClassName: "whitespace-nowrap text-center tabular-nums",
-      render: (product) => formatVariantPrice(product, name),
-    })),
-  },
-  {
-    key: "status",
-    header: "Status",
-    render: (product) => <ProductStatus status={product.status} />,
-  },
-];
-
-function productDeleteAction(product) {
+function productDeleteAction(product, t) {
   return product.status === "active"
-    ? { label: "Nonaktifkan" }
-    : { label: "Aktifkan kembali", icon: RotateCcw, destructive: false };
+    ? { label: t("products.disable") }
+    : { label: t("products.enable"), icon: RotateCcw, destructive: false };
 }
 
 function ProductDetails({ product, chooseAction }) {
+  const { t } = useTranslation();
   const [photo, setPhoto] = useState(0);
   const images = product.images ?? [];
   const image = images[photo]?.imageUri ?? product.imageUri;
@@ -187,13 +152,13 @@ function ProductDetails({ product, chooseAction }) {
             <div
               className="mt-3 flex flex-wrap gap-2"
               role="group"
-              aria-label="Foto produk"
+              aria-label={t("products.photos")}
             >
               {images.map((item, index) => (
                 <button
                   key={item.id}
                   type="button"
-                  aria-label={`Foto ${index + 1}`}
+                  aria-label={t("products.photo", { number: index + 1 })}
                   aria-pressed={index === photo}
                   className="size-14 rounded-lg border border-outline bg-photo-surface p-1 aria-pressed:border-control-line"
                   onClick={() => setPhoto(index)}
@@ -219,7 +184,7 @@ function ProductDetails({ product, chooseAction }) {
         <p className="mt-3 break-anywhere whitespace-pre-wrap leading-relaxed text-muted">
           {product.description}
         </p>
-        <h3 className="mt-6 font-semibold">Harga per varian</h3>
+        <h3 className="mt-6 font-semibold">{t("products.variantPrices")}</h3>
         <dl className="admin-panel mt-2 divide-y divide-outline">
           {productVariants.map((name) => (
             <div
@@ -238,7 +203,7 @@ function ProductDetails({ product, chooseAction }) {
             className="min-h-11"
             onClick={() => chooseAction(product, "edit")}
           >
-            Ubah produk
+            {t("products.edit")}
           </Button>
           <Button
             variant="outline"
@@ -250,7 +215,7 @@ function ProductDetails({ product, chooseAction }) {
               )
             }
           >
-            {productDeleteAction(product).label}
+            {productDeleteAction(product, t).label}
           </Button>
         </div>
       </section>
@@ -259,8 +224,50 @@ function ProductDetails({ product, chooseAction }) {
 }
 
 export default function AdminProductsPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
+  const columns = [
+    {
+      key: "name",
+      header: t("products.name"),
+      rowHeader: true,
+      cellClassName: "min-w-32 break-anywhere",
+      render: (product) => (
+        <Link
+          to={encodeURIComponent(product.id)}
+          className="flex items-center gap-3 underline-offset-4 hover:text-primary hover:underline"
+        >
+          {product.imageUri ? (
+            <img
+              src={product.imageUri}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="size-10 shrink-0 rounded-lg bg-photo-surface object-contain"
+            />
+          ) : null}
+          <span>{product.name}</span>
+        </Link>
+      ),
+    },
+    {
+      key: "price",
+      header: t("common.price"),
+      columns: productVariants.map((name) => ({
+        key: name,
+        header: name,
+        cellClassName: "whitespace-nowrap text-center tabular-nums",
+        render: (product) => formatVariantPrice(product, name),
+      })),
+    },
+    {
+      key: "status",
+      header: t("common.status"),
+      render: (product) => <ProductStatus status={product.status} />,
+    },
+  ];
+
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ page: 1, keyword: "" });
   const [revision, setRevision] = useState(0);
@@ -341,9 +348,7 @@ export default function AdminProductsPage() {
         id: product.id,
         onSuccess: () => {
           setBusy(false);
-          saved(
-            deleting ? "Produk dinonaktifkan." : "Produk diaktifkan kembali.",
-          );
+          saved(deleting ? t("products.disabled") : t("products.enabled"));
         },
         onError: (failure) => {
           setBusy(false);
@@ -369,7 +374,7 @@ export default function AdminProductsPage() {
       <ProductForm
         initialProduct={product}
         onPending={setBusy}
-        onSaved={() => saved("Perubahan produk disimpan.", id ? page : 1)}
+        onSaved={() => saved(t("products.saved"), id ? page : 1)}
         onCancel={dismissAction}
       />
     );
@@ -381,8 +386,8 @@ export default function AdminProductsPage() {
         <>
           <AdminHeading
             to={routes.admin.products}
-            parent="Produk"
-            title="Detail produk"
+            parent={t("admin.products")}
+            title={t("products.details")}
           />
           <ProductRecord key={JSON.stringify([id, revision])} id={id}>
             {(product) => (
@@ -392,10 +397,10 @@ export default function AdminProductsPage() {
         </>
       ) : (
         <>
-          <AdminHeading title="Produk" />
+          <AdminHeading title={t("admin.products")} />
           <TableDetailLayout
             mobileCards
-            caption="Daftar produk"
+            caption={t("products.list")}
             columns={columns}
             rows={products}
             propsLeft={
@@ -404,7 +409,7 @@ export default function AdminProductsPage() {
                 to={routes.admin.addProduct}
               >
                 <Plus size={18} aria-hidden="true" />
-                Tambah produk
+                {t("products.add")}
               </Link>
             }
             searchProps={{ value: search, onChange: setSearch }}
@@ -417,13 +422,11 @@ export default function AdminProductsPage() {
               />
             }
             loading={loading}
-            loadingText="Memuat produk…"
-            error={error}
+            loadingText={t("products.loading")}
+            error={translateMessage(t, error)}
             onRetry={() => refresh()}
             emptyText={
-              debouncedKeyword
-                ? "Produk yang kamu cari belum ditemukan."
-                : "Belum ada produk."
+              debouncedKeyword ? t("products.noResults") : t("products.empty")
             }
             pagination={{
               page,
@@ -441,14 +444,14 @@ export default function AdminProductsPage() {
                 product.status === "active" ? "delete" : "reactivate",
               )
             }
-            deleteAction={productDeleteAction}
+            deleteAction={(product) => productDeleteAction(product, t)}
           />
         </>
       )}
       {action?.type === "edit" ? (
         <Modal
           key="edit"
-          title="Ubah produk"
+          title={t("products.edit")}
           className="max-w-[47.5rem]"
           busy={busy}
           onDismiss={dismissAction}
@@ -462,18 +465,20 @@ export default function AdminProductsPage() {
       ) : action ? (
         <Modal
           key={action.type}
-          title={deleting ? "Nonaktifkan produk?" : "Aktifkan kembali produk?"}
+          title={
+            deleting ? t("products.disableTitle") : t("products.enableTitle")
+          }
           description={
             deleting
-              ? `“${action.product.name}” akan disembunyikan dari katalog.`
-              : `“${action.product.name}” akan tampil kembali di katalog.`
+              ? t("products.disableText", { name: action.product.name })
+              : t("products.enableText", { name: action.product.name })
           }
           busy={busy}
           onDismiss={dismissAction}
         >
           {actionError ? (
             <p className={statusClasses("error")} role="alert">
-              {actionError}
+              {translateMessage(t, actionError)}
             </p>
           ) : null}
           <div className="flex flex-wrap justify-end gap-2 border-t border-outline pt-4">
@@ -484,7 +489,7 @@ export default function AdminProductsPage() {
               disabled={busy}
               onClick={dismissAction}
             >
-              Batal
+              {t("common.cancel")}
             </Button>
             <Button
               variant={deleting ? "destructive" : "default"}
@@ -494,10 +499,10 @@ export default function AdminProductsPage() {
               onClick={changeStatus}
             >
               {busy
-                ? "Menyimpan…"
+                ? t("common.saving")
                 : deleting
-                  ? "Nonaktifkan"
-                  : "Aktifkan kembali"}
+                  ? t("products.disable")
+                  : t("products.enable")}
             </Button>
           </div>
         </Modal>

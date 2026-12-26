@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { translateMessage, validation } from "@/config/messages";
 import { z } from "zod";
 import { loginSchema } from "../../schemas/login-schema";
 import { registerSchema } from "../../schemas/register-schema";
@@ -15,7 +17,7 @@ import {
 } from "../../components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "../../components/ui/field";
 import { TextInput } from "../../components/ui/form-text-input";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { LockKeyhole } from "lucide-react";
@@ -27,13 +29,15 @@ import {
 import { routes } from "../../utils/routes";
 
 // ISO codes present in the international Pos tariff file.
-const regionNames = new Intl.DisplayNames(["id"], { type: "region" });
-const countries =
-  "AD AE AF AG AI AL AM AN AO AR AS AT AU AW AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU IC IE IL IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KV KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SY SZ TA TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WS XB XE XM XN XS XZ YE YT ZA ZM ZR ZW"
+function getCountries(language) {
+  const regionNames = new Intl.DisplayNames([language], { type: "region" });
+  return "AD AE AF AG AI AL AM AN AO AR AS AT AU AW AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU IC IE IL IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KV KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SY SZ TA TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WS XB XE XM XN XS XZ YE YT ZA ZM ZR ZW"
     .split(" ")
     .map((code) => ({ code, name: regionNames.of(code) }))
-    .sort((a, b) => a.name.localeCompare(b.name, "id"));
+    .sort((a, b) => a.name.localeCompare(b.name, language));
+}
 
+// Address labels are also wire-format markers used by shipping and saved profiles.
 const regionFields = [
   { name: "village", label: "Kelurahan", autoComplete: "address-level4" },
   { name: "district", label: "Kecamatan", autoComplete: "address-level3" },
@@ -54,7 +58,7 @@ function readAddress(address = "") {
   if (
     !street ||
     !addressFields.every(({ label }, index) =>
-      details[index]?.startsWith(`${label}: `)
+      details[index]?.startsWith(`${label}: `),
     )
   ) {
     return { street: lines.join("\n"), country };
@@ -67,7 +71,7 @@ function readAddress(address = "") {
       addressFields.map(({ name, label }, index) => [
         name,
         details[index].slice(label.length + 2),
-      ])
+      ]),
     ),
   };
 }
@@ -76,18 +80,20 @@ const passwordSchema = z
   .object({
     currentPassword: loginSchema.shape.password,
     newPassword: registerSchema.shape.password,
-    confirmPassword: z.string().min(1, "Ulangi kata sandi baru."),
+    confirmPassword: z.string().min(1, validation.repeatNew),
   })
   .refine(
     ({ newPassword, confirmPassword }) => newPassword === confirmPassword,
     {
       path: ["confirmPassword"],
-      message: "Konfirmasi kata sandi belum cocok.",
-    }
+      message: validation.mismatch,
+    },
   );
 
 function ProfileContent({ user }) {
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
+  const countries = useMemo(() => getCountries(i18n.language), [i18n.language]);
   const [firstName, ...lastName] = user.name.trim().split(/\s+/);
   const [fieldErrors, setFieldErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -105,9 +111,8 @@ function ProfileContent({ user }) {
     const name = [first, values.lastName.trim()].filter(Boolean).join(" ");
     const fields = { name };
     const errors = {};
-    if (!first) errors.firstName = "Masukkan nama depan.";
-    else if (name.length > 100)
-      errors.lastName = "Nama lengkap maksimal 100 karakter.";
+    if (!first) errors.firstName = validation.firstName;
+    else if (name.length > 100) errors.lastName = validation.fullName;
 
     if (shippingEdited) {
       values.phone = internationalPhone(values.phone, values.phoneCountry);
@@ -121,13 +126,12 @@ function ProfileContent({ user }) {
         fields.address = [
           street,
           ...addressFields.map(
-            ({ name, label }) => `${label}: ${result.data[name]}`
+            ({ name, label }) => `${label}: ${result.data[name]}`,
           ),
           `Negara: ${country}`,
         ].join("\n");
         if (fields.address.length > maxAddressLength)
-          errors.street =
-            "Ringkas alamat pengiriman hingga maksimal 1.000 karakter.";
+          errors.street = validation.addressLength;
       }
     }
 
@@ -154,10 +158,10 @@ function ProfileContent({ user }) {
       setHasCurrentPassword(false);
       for (const input of form.querySelectorAll('input[type="password"]'))
         input.value = "";
-      toast.success("Perubahan profil tersimpan.");
+      toast.success(t("profile.saved"));
     } catch (error) {
       if (error.field) setFieldErrors({ [error.field]: error.message });
-      toast.error(error.message);
+      toast.error(translateMessage(t, error.message));
     } finally {
       setSaving(false);
     }
@@ -166,13 +170,13 @@ function ProfileContent({ user }) {
   return (
     <section className="shop-container shop-page [&_.common-button]:!rounded-2xl">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3 tablet:mb-8">
-        <h1 className="shop-heading">Detail profil</h1>
+        <h1 className="shop-heading">{t("profile.details")}</h1>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" to={routes.order.index}>
-            Pesanan saya
+            {t("nav.account.orders")}
           </Button>
           <Button variant="outline" to={routes.product.index}>
-            Jelajahi koleksi
+            {t("home.explore")}
           </Button>
         </div>
       </header>
@@ -182,7 +186,8 @@ function ProfileContent({ user }) {
         onSubmit={saveProfile}
         onChange={(event) => {
           const { name, value, form } = event.target;
-          if (name === "phone" || name === "phoneCountry") setShippingEdited(true);
+          if (name === "phone" || name === "phoneCountry")
+            setShippingEdited(true);
           if (name === "currentPassword") {
             setHasCurrentPassword(Boolean(value));
             if (!value) {
@@ -192,10 +197,11 @@ function ProfileContent({ user }) {
           }
           setFieldErrors((errors) => ({
             ...errors,
-            ...(name === "currentPassword" && !value && {
-              newPassword: undefined,
-              confirmPassword: undefined,
-            }),
+            ...(name === "currentPassword" &&
+              !value && {
+                newPassword: undefined,
+                confirmPassword: undefined,
+              }),
             ...(name === "firstName" && { lastName: undefined }),
             ...(name === "newPassword" && { confirmPassword: undefined }),
             [name === "phoneCountry" ? "phone" : name]: undefined,
@@ -208,7 +214,7 @@ function ProfileContent({ user }) {
               <FieldGroup className="sm:grid-cols-2 lg:grid-cols-[0.8fr_0.85fr_1.1fr_1.25fr] xl:grid-cols-4">
                 <TextInput
                   name="firstName"
-                  label="Nama depan"
+                  label={t("auth.firstName")}
                   autoComplete="given-name"
                   defaultValue={firstName}
                   maxLength={100}
@@ -218,13 +224,13 @@ function ProfileContent({ user }) {
                 <TextInput
                   name="lastName"
                   error={fieldErrors.lastName}
-                  label="Nama belakang"
+                  label={t("auth.lastName")}
                   autoComplete="family-name"
                   defaultValue={lastName.join(" ")}
                   maxLength={100}
                 />
                 <TextInput
-                  label="Email"
+                  label={t("common.email")}
                   autoComplete="username"
                   type="email"
                   value={user.email}
@@ -243,8 +249,8 @@ function ProfileContent({ user }) {
               >
                 <div className="col-span-full">
                   <TextInput
-                    label="Nama jalan dan nomor rumah"
-                    placeholder="Contoh: Jl. Melati No. 12, RT 03/RW 05"
+                    label={t("address.street")}
+                    placeholder={t("address.placeholder")}
                     multiline
                     className="min-h-20"
                     name="street"
@@ -256,10 +262,10 @@ function ProfileContent({ user }) {
                     error={fieldErrors.street}
                   />
                 </div>
-                {regionFields.map(({ name, label, autoComplete }) => (
+                {regionFields.map(({ name, autoComplete }) => (
                   <TextInput
                     key={name}
-                    label={label}
+                    label={t(`address.${name}`)}
                     name={name}
                     autoComplete={autoComplete}
                     mandatory={country === "ID" || name === "city"}
@@ -270,20 +276,25 @@ function ProfileContent({ user }) {
                 ))}
                 <Field>
                   <FieldLabel htmlFor="profile-country">
-                    Negara <span className="text-destructive" aria-hidden="true">*</span>
+                    {t("address.country")}{" "}
+                    <span className="text-destructive" aria-hidden="true">
+                      *
+                    </span>
                   </FieldLabel>
                   <select
                     id="profile-country"
                     name="country"
                     aria-invalid={Boolean(fieldErrors.country)}
-                    aria-describedby={fieldErrors.country ? "country-error" : undefined}
+                    aria-describedby={
+                      fieldErrors.country ? "country-error" : undefined
+                    }
                     autoComplete="country"
                     required
                     value={country}
                     onChange={(event) => setCountry(event.target.value)}
                     className="h-11 w-full min-w-0 rounded-2xl border border-input bg-paper px-3 text-base font-normal"
                   >
-                    <option value="">Pilih negara</option>
+                    <option value="">{t("address.selectCountry")}</option>
                     <option value="ID">Indonesia</option>
                     {countries.map(({ code, name }) => (
                       <option key={code} value={code}>
@@ -292,14 +303,18 @@ function ProfileContent({ user }) {
                     ))}
                   </select>
                   {fieldErrors.country && (
-                    <span id="country-error" role="alert" className="text-error-text">
-                      {fieldErrors.country}
+                    <span
+                      id="country-error"
+                      role="alert"
+                      className="text-error-text"
+                    >
+                      {translateMessage(t, fieldErrors.country)}
                     </span>
                   )}
                 </Field>
                 <TextInput
                   name="postalCode"
-                  label="Kode pos"
+                  label={t("address.postalCode")}
                   inputMode={country === "ID" ? "numeric" : undefined}
                   autoComplete="postal-code"
                   mandatory={country === "ID"}
@@ -313,14 +328,14 @@ function ProfileContent({ user }) {
             <CardContent>
               <FieldGroup className="lg:grid-cols-3">
                 <TextInput
-                  label="Kata sandi saat ini"
+                  label={t("profile.currentPassword")}
                   name="currentPassword"
                   type="password"
                   autoComplete="current-password"
                   error={fieldErrors.currentPassword}
                 />
                 <TextInput
-                  label="Kata sandi baru"
+                  label={t("auth.newPassword")}
                   name="newPassword"
                   disabled={!hasCurrentPassword}
                   className="disabled:bg-subtle"
@@ -329,7 +344,7 @@ function ProfileContent({ user }) {
                   error={fieldErrors.newPassword}
                 />
                 <TextInput
-                  label="Ulangi kata sandi baru"
+                  label={t("profile.repeat")}
                   name="confirmPassword"
                   disabled={!hasCurrentPassword}
                   className="disabled:bg-subtle"
@@ -339,7 +354,7 @@ function ProfileContent({ user }) {
                 />
               </FieldGroup>
               <Button className="mt-6" type="submit" disabled={saving}>
-                {saving ? "Menyimpan…" : "Simpan perubahan"}
+                {saving ? t("common.saving") : t("common.saveChanges")}
               </Button>
             </CardContent>
           </Card>

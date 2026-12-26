@@ -26,3 +26,11 @@ export function arrivalEstimate(estimate, paidAt) {
     ? `${first}–${Number(range[2]) + elapsed} hari`
     : `${first} hari`;
 }
+
+// Courier estimates are returned in Indonesian regardless of the UI language.
+export function formatEstimate(estimate, t) {
+  if (estimate === "Hari yang sama") return t("orders.sameDay");
+  if (estimate === "1 hari") return t("orders.oneDay");
+  const match = estimate.match(/^(\d+(?:–\d+)?) hari$/);
+  return match ? t("orders.days", { range: match[1] }) : estimate;
+}

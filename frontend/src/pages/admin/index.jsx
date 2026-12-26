@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link, Outlet, useNavigation } from "react-router";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import AdminAccount from "../../components/layout/admin-account";
@@ -6,6 +7,7 @@ import RequireSession from "../../components/layout/require-session";
 import { routes } from "../../utils/routes";
 
 export default function AdminPage() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
 
   return (
@@ -18,7 +20,7 @@ export default function AdminPage() {
           className="skip-link absolute left-3 top-1 z-20 bg-paper p-3"
           href="#admin-content"
         >
-          Langsung ke konten
+          {t("common.skip")}
         </a>
         <AdminSidebar />
         <div className="min-w-0 flex-1">

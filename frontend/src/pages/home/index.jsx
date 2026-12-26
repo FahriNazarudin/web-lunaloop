@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
@@ -76,6 +77,7 @@ const collaborations = [
 ];
 
 export default function HomePage() {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const key = useId();
   const catalogRegion = useRef(null);
@@ -143,25 +145,25 @@ export default function HomePage() {
       <section className="home-hero">
         <div className="shop-container home-hero-copy">
           <h1 className="hero-title">
-            Gaya kamu <em>di setiap set.</em>
+            {t("home.title")} <em>{t("home.emphasis")}</em>
           </h1>
           <p className="mt-4 max-w-[23rem] text-sm leading-relaxed text-muted tablet:text-base">
-            Lindungi raket padel dan tenismu dengan cover berdesain ekspresif.
+            {t("home.description")}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Button className="shop-pill" to={routes.product.index}>
-              Jelajahi koleksi
+              {t("home.explore")}
               <ArrowRight size={17} aria-hidden="true" />
             </Button>
             <a className="shop-quiet-pill" href="#komunitas">
-              Galeri komunitas
+              {t("home.gallery")}
             </a>
           </div>
         </div>
         <img
           className="home-hero-photo"
           src="/images/lunaloop-hero.webp"
-          alt="Dua cover raket LunaLoop bergaris hijau dan pink di lapangan padel"
+          alt={t("home.heroAlt")}
           width={1672}
           height={941}
           fetchPriority="high"
@@ -171,21 +173,21 @@ export default function HomePage() {
         <div className="shop-container">
           <div className="home-section-heading">
             <h2 id="new-collection" className="shop-heading">
-              Baru di katalog
+              {t("home.new")}
             </h2>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Link
                 className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
                 to={routes.product.index}
               >
-                Lihat semua produk
+                {t("products.viewAll")}
               </Link>
               {productCount > 1 && (
                 <div className="flex gap-2">
                   <Button
                     variant="icon"
                     className="shop-round"
-                    aria-label="Geser ke produk sebelumnya"
+                    aria-label={t("home.previous")}
                     aria-controls="new-collection-products"
                     disabled={!canScrollBack}
                     onClick={() => scrollCatalog(-1)}
@@ -195,7 +197,7 @@ export default function HomePage() {
                   <Button
                     variant="icon"
                     className="shop-round"
-                    aria-label="Geser ke produk berikutnya"
+                    aria-label={t("home.next")}
                     aria-controls="new-collection-products"
                     disabled={!canScrollForward}
                     onClick={() => scrollCatalog(1)}
@@ -207,7 +209,7 @@ export default function HomePage() {
             </div>
           </div>
           {loading ? (
-            <Status>Memuat produk…</Status>
+            <Status>{t("products.loading")}</Status>
           ) : error ? (
             <Status tone="error">{error.message}</Status>
           ) : productCount > 0 ? (
@@ -236,11 +238,10 @@ export default function HomePage() {
           <div className="home-section-heading">
             <div>
               <h2 id="community-title" className="shop-heading">
-                Dipakai di lapangan oleh komunitas kami
+                {t("home.community")}
               </h2>
               <p className="mt-1 text-sm text-muted">
-                Momen kolaborasi bersama kreator dan pemain padel di Instagram
-                @lunaloop_id.
+                {t("home.communityIntro")}
               </p>
             </div>
           </div>
@@ -273,7 +274,7 @@ export default function HomePage() {
                       <div className="break-anywhere space-y-1 p-2 text-xs tablet:p-4 tablet:text-sm">
                         <p className="font-semibold group-hover:underline">
                           <span className="sr-only">
-                            Lihat unggahan Instagram dari{" "}
+                            {t("home.instagram")}{" "}
                           </span>
                           @{handle}
                         </p>

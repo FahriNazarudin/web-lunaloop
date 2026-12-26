@@ -1,18 +1,19 @@
+import { useTranslation } from "react-i18next";
+import { formatAddress } from "../../utils/format-address";
 import { Copy, FileDown, Mail, Phone, ReceiptText } from "lucide-react";
 import toast from "react-hot-toast";
 import "./orders.css";
-import { productionDays, productionEnd, arrivalEstimate } from "./preorder";
+import {
+  productionDays,
+  productionEnd,
+  arrivalEstimate,
+  formatEstimate,
+} from "./preorder";
 import { useEffect } from "react";
 import { useLocation } from "react-router";
 import { Card, CardTitle } from "../../components/ui/card";
 import { formatPrice } from "../../utils/format-idr";
-import {
-  orderDate,
-  OrderImage,
-  PackingGuide,
-  paymentLabels,
-  shippingLabels,
-} from "./order-summary";
+import { useOrderFormat, OrderImage, PackingGuide } from "./order-summary";
 
 export default function OrderReceipt({
   order,
@@ -21,12 +22,16 @@ export default function OrderReceipt({
   admin = false,
   children,
 }) {
+  const { t } = useTranslation();
+  const { shippingLabels } = useOrderFormat();
   return (
     <>
       <div className="mb-4 hidden items-baseline justify-between print:flex">
         <strong className="text-xl">LunaLoop</strong>
         {order.paymentStatus === "paid" && (
-          <span>Status pesanan: {shippingLabels[order.shippingStatus]}</span>
+          <span>
+            {t("orders.printStatus")} {shippingLabels[order.shippingStatus]}
+          </span>
         )}
       </div>
       <OrderHeader order={order} email={email} admin={admin} />
@@ -51,45 +56,47 @@ export default function OrderReceipt({
   );
 }
 
-async function copyNumber(id) {
+async function copyNumber(id, t) {
   try {
     await navigator.clipboard.writeText(id);
-    toast.success("Nomor pesanan disalin");
+    toast.success(t("orders.copied"));
   } catch {
-    toast.error("Nomor pesanan gagal disalin");
+    toast.error(t("orders.copyFailed"));
   }
 }
 
 function OrderHeader({ order, email, admin }) {
+  const { t } = useTranslation();
+  const { orderDate, paymentLabels, shippingLabels } = useOrderFormat();
   const fields = [
     [
-      "No. pesanan",
+      t("orders.orderNo"),
       <span className="flex items-center gap-2" title={order.id}>
         #{order.id.slice(0, 8)}
         <button
           type="button"
-          aria-label="Salin nomor pesanan"
-          onClick={() => copyNumber(order.id)}
+          aria-label={t("orders.copy")}
+          onClick={() => copyNumber(order.id, t)}
           className="-my-2 grid size-9 place-items-center text-muted hover:text-primary"
         >
           <Copy size={16} />
         </button>
       </span>,
     ],
-    ["Tanggal", orderDate.format(new Date(order.createdAt))],
-    ["Total", formatPrice(order.total)],
-    ["Pembayaran", paymentLabels[order.paymentStatus]],
+    [t("common.date"), orderDate.format(new Date(order.createdAt))],
+    [t("common.total"), formatPrice(order.total)],
+    [t("common.payment"), paymentLabels[order.paymentStatus]],
     admin
       ? [
-          "Pengiriman",
+          t("common.shipping"),
           <a
             className="underline decoration-control-line underline-offset-4 hover:text-primary"
             href="#pengiriman"
           >
-            {shippingLabels[order.shippingStatus] ?? "Belum diproses"}
+            {shippingLabels[order.shippingStatus] ?? t("orders.notProcessed")}
           </a>,
         ]
-      : ["Email", email],
+      : [t("common.email"), email],
   ];
   return (
     <dl
@@ -110,50 +117,50 @@ function OrderHeader({ order, email, admin }) {
   );
 }
 
-const methods = {
-  qris: "QRIS",
-  gopay: "GoPay",
-  shopeepay: "ShopeePay",
-  credit_card: "Kartu kredit/debit",
-  bank_transfer: "Transfer bank",
-  echannel: "Mandiri Bill Payment",
-  cstore: "Gerai retail",
-  bca_klikpay: "BCA KlikPay",
-  bca_klikbca: "KlikBCA",
-  bri_epay: "BRImo",
-  akulaku: "Akulaku",
-  kredivo: "Kredivo",
-};
+function paymentMethod(order, loading, t) {
+  const methods = {
+    qris: "QRIS",
+    gopay: "GoPay",
+    shopeepay: "ShopeePay",
+    credit_card: t("orders.methods.credit_card"),
+    bank_transfer: t("orders.methods.bank_transfer"),
+    echannel: "Mandiri Bill Payment",
+    cstore: t("orders.methods.cstore"),
+    bca_klikpay: "BCA KlikPay",
+    bca_klikbca: "KlikBCA",
+    bri_epay: "BRImo",
+    akulaku: "Akulaku",
+    kredivo: "Kredivo",
+  };
 
-function paymentMethod(order, loading) {
-  if (loading) return "Memeriksa…";
+  if (loading) return t("orders.checking");
   const type = order.paymentMethod;
   if (type) return methods[type] ?? type.replaceAll("_", " ");
-  return order.paymentStatus === "pending" ? "Belum dipilih" : "Tidak tersedia";
+  return order.paymentStatus === "pending"
+    ? t("orders.notSelected")
+    : t("common.unavailable");
 }
 
-const regionNames = new Intl.DisplayNames(["id"], { type: "region" });
-
 function OrderSummary({ order, email, loading, admin }) {
+  const { t, i18n } = useTranslation();
   const quote = order.shippingQuote;
-  const address = order.shippingAddress.replace(
-    /^Negara: *([a-z]{2}) *$/gim,
-    (_, code) => `Negara: ${regionNames.of(code.toUpperCase())}`,
-  );
+  const address = formatAddress(order.shippingAddress, t, i18n.language);
   const lines = [order.recipientName, ...address.split(/\r?\n/)];
-  const city = lines.findIndex((line) => line.startsWith("Kota/Kabupaten:"));
+  const city = lines.findIndex((line) =>
+    line.startsWith(t("address.city") + ":"),
+  );
   const split = city > 0 ? city : Math.ceil(lines.length / 2);
   return (
     <section>
       {admin ? (
-        <h2 className="mb-3 text-base font-semibold">Rincian produk</h2>
+        <h2 className="mb-3 text-base font-semibold">{t("orders.items")}</h2>
       ) : (
         <h1 className="mb-3 text-2xl font-bold tracking-tight tablet:text-[1.7rem]">
-          Detail pesanan
+          {t("orders.details")}
         </h1>
       )}
       <ul
-        aria-label="Rincian produk"
+        aria-label={t("orders.items")}
         className="divide-y divide-outline border-b border-outline"
       >
         {order.items.map((item) => (
@@ -164,7 +171,7 @@ function OrderSummary({ order, email, loading, admin }) {
                 className="size-14 rounded-2xl sm:size-16"
               />
               <span className="absolute -right-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1 text-xs font-semibold text-on-primary ring-2 ring-paper">
-                <span className="sr-only">Jumlah </span>
+                <span className="sr-only">{t("common.quantity")} </span>
                 {item.quantity}
               </span>
             </div>
@@ -189,23 +196,23 @@ function OrderSummary({ order, email, loading, admin }) {
         {quote && (
           <>
             <div>
-              <dt>Subtotal</dt>
+              <dt>{t("common.subtotal")}</dt>
               <dd>{formatPrice(order.total - quote.cost)}</dd>
             </div>
             <div>
-              <dt>Ongkir</dt>
+              <dt>{t("orders.shippingFee")}</dt>
               <dd>{formatPrice(quote.cost)}</dd>
             </div>
           </>
         )}
         {(!admin || order.paymentMethod) && (
           <div>
-            <dt>{admin ? "Metode pembayaran" : "Payment method"}</dt>
-            <dd>{paymentMethod(order, loading)}</dd>
+            <dt>{t("orders.method")}</dt>
+            <dd>{paymentMethod(order, loading, t)}</dd>
           </div>
         )}
         <div>
-          <dt className="font-semibold text-ink">Total</dt>
+          <dt className="font-semibold text-ink">{t("common.total")}</dt>
           <dd className="text-2xl font-bold">{formatPrice(order.total)}</dd>
         </div>
       </dl>
@@ -217,7 +224,7 @@ function OrderSummary({ order, email, loading, admin }) {
             strokeWidth={1.75}
             aria-hidden="true"
           />
-          {admin ? "Alamat pengiriman" : "Shipping address"}
+          {t("common.address")}
         </CardTitle>
         <address className="text-base not-italic leading-relaxed text-muted">
           <div
@@ -261,13 +268,15 @@ function OrderSummary({ order, email, loading, admin }) {
   );
 }
 
-const stamp = new Intl.DateTimeFormat("id-ID", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Jakarta",
-});
-
 function Progress({ order, admin, children }) {
+  const { t, i18n } = useTranslation();
+  const { orderDate, paymentLabels } = useOrderFormat();
+  const stamp = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Jakarta",
+  });
+
   const { hash } = useLocation();
   useEffect(() => {
     if (hash === "#pengiriman") document.getElementById("pengiriman")?.focus();
@@ -283,33 +292,44 @@ function Progress({ order, admin, children }) {
   const pending = paymentStatus === "pending";
   const paymentNote = admin
     ? pending
-      ? "Menunggu pembayaran dari pembeli."
+      ? t("orders.waiting")
       : null
     : pending
-      ? "Selesaikan pembayaran agar pesanan bisa diproses."
-      : "Hubungi kami jika ada pertanyaan tentang pembayaran ini.";
+      ? t("orders.payFirst")
+      : t("orders.paymentHelp");
   const steps = [
     [
-      paid ? "Pembayaran diterima" : paymentLabels[paymentStatus],
-      paid ? "Pesanan sudah dikonfirmasi." : paymentNote,
+      paid ? t("orders.received") : paymentLabels[paymentStatus],
+      paid ? t("orders.confirmed") : paymentNote,
     ],
     [
-      "Produksi cover",
+      t("orders.production"),
       dispatched
-        ? "Cover selesai dibuat sesuai pesanan."
-        : `Cover dibuat sesuai pesanan (pre-order). Waktu produksi sekitar ${productionDays} hari kerja (Senin–Jumat) setelah pembayaran diterima.`,
+        ? t("orders.made")
+        : t("orders.making", { days: productionDays }),
     ],
+    [t("orders.packing"), t("orders.inspection")],
     [
-      "Pemeriksaan dan pengemasan",
-      "Cover diperiksa dan dikemas sebelum diserahkan ke kurir.",
-    ],
-    [
-      "Dalam pengiriman",
+      t("orders.transit"),
       shippingQuote?.service
-        ? `Pengiriman melalui ${shippingQuote.service}.${shippingQuote.estimate ? " Estimasi kurir " + shippingQuote.estimate.toLowerCase() + "." : ""}`
-        : "Paket diserahkan ke kurir.",
+        ? [
+            t("orders.courier", { service: shippingQuote.service }),
+            shippingQuote.estimate &&
+              t("orders.courierTime", {
+                estimate: formatEstimate(
+                  shippingQuote.estimate,
+                  t,
+                ).toLowerCase(),
+              }),
+          ]
+            .filter(Boolean)
+            .join(" ")
+        : t("orders.handover"),
     ],
-    ["Pesanan sampai", `Penerima: ${order.recipientName}`],
+    [
+      t("orders.arrived"),
+      t("orders.recipientName", { name: order.recipientName }),
+    ],
   ];
   const ongoing = paid || pending;
   return (
@@ -319,12 +339,14 @@ function Progress({ order, admin, children }) {
       className="print:hidden scroll-mt-24 rounded-3xl border border-outline bg-surface p-5 outline-none tablet:p-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold tracking-tight">Status pesanan</h2>
+        <h2 className="text-xl font-bold tracking-tight">
+          {t("orders.status")}
+        </h2>
         {ongoing && !dispatched && (
           <span className="order-badge order-estimate">
             {estimate
-              ? `Est. tiba ${estimate} sejak pembayaran`
-              : `Produksi ±${productionDays} hari kerja`}
+              ? t("orders.arrival", { estimate: formatEstimate(estimate, t) })
+              : t("orders.leadTime", { days: productionDays })}
           </span>
         )}
       </div>
@@ -347,7 +369,7 @@ function Progress({ order, admin, children }) {
               />
               {i === 0 && (
                 <p className="mb-1 text-sm font-semibold text-primary">
-                  {!paid && "Dipesan "}{" "}
+                  {!paid && t("orders.placed")}{" "}
                   {stamp.format(
                     new Date((paid && order.paidAt) || order.createdAt),
                   )}{" "}
@@ -356,7 +378,8 @@ function Progress({ order, admin, children }) {
               )}
               {i === 1 && paid && order.paidAt && !dispatched && (
                 <p className="mb-1 text-sm font-semibold text-primary">
-                  Est. selesai {orderDate.format(productionEnd(order.paidAt))}
+                  {t("orders.finish")}{" "}
+                  {orderDate.format(productionEnd(order.paidAt))}
                 </p>
               )}
               <p className={`font-semibold ${i > active ? "text-muted" : ""}`}>
@@ -373,7 +396,7 @@ function Progress({ order, admin, children }) {
       <div className="flex flex-wrap gap-2 border-t border-outline pt-5">
         {children}
         <button className="order-action" onClick={() => window.print()}>
-          <FileDown size={16} /> Cetak / PDF
+          <FileDown size={16} /> {t("orders.print")}
         </button>
       </div>
     </aside>

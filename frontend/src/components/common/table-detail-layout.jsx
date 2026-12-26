@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { translateMessage } from "@/config/messages";
 import { useRef } from "react";
 import { useIsMobile } from "../../hooks/use-mobile";
 import {
@@ -43,9 +45,11 @@ import { statusClasses } from "./status";
 function TableDetailSearch({
   value = "",
   onChange,
-  label = "Cari produk",
+  label: customLabel,
   disabled,
 }) {
+  const { t } = useTranslation();
+  const label = customLabel ?? t("common.findProducts");
   return (
     <Field className="catalog-search relative grid min-w-0 max-w-md flex-[1_1_14rem]">
       <Search
@@ -68,6 +72,7 @@ function TableDetailSearch({
 }
 
 function RowActions({ row, label, actions }) {
+  const { t } = useTranslation();
   const trigger = useRef(null);
   const selectedAction = useRef(null);
 
@@ -90,7 +95,7 @@ function RowActions({ row, label, actions }) {
           variant="ghost"
           size="icon"
           className="size-11"
-          aria-label={`Aksi untuk ${label}`}
+          aria-label={t("table.actionsFor", { label })}
         >
           <EllipsisVertical size={18} aria-hidden="true" />
         </Button>
@@ -123,6 +128,7 @@ export function TableDetailPagination({
   disabled,
   onPageChange,
 }) {
+  const { t } = useTranslation();
   const pages = [];
   if (page > 2) pages.push(1);
   if (page > 3) pages.push("ellipsis");
@@ -141,12 +147,12 @@ export function TableDetailPagination({
       className={
         className ?? "border-t border-outline px-4 py-2 sm:justify-end"
       }
-      aria-label={`Halaman ${label}`}
+      aria-label={t("table.pagination", { label })}
     >
       <PaginationContent>
         <PaginationItem>
           <PaginationPrevious
-            aria-label="Halaman sebelumnya"
+            aria-label={t("table.previous")}
             aria-disabled={disabled || page === 1}
             onClick={() => goToPage(page - 1)}
           />
@@ -168,7 +174,7 @@ export function TableDetailPagination({
               }
             >
               <PaginationLink
-                aria-label={`Halaman ${pageNumber}`}
+                aria-label={t("table.page", { page: pageNumber })}
                 aria-disabled={disabled && pageNumber !== page}
                 isActive={pageNumber === page}
                 onClick={() => goToPage(pageNumber)}
@@ -180,7 +186,7 @@ export function TableDetailPagination({
         )}
         <PaginationItem>
           <PaginationNext
-            aria-label="Halaman selanjutnya"
+            aria-label={t("table.next")}
             aria-disabled={disabled || !hasMore}
             onClick={() => goToPage(page + 1)}
           />
@@ -194,16 +200,16 @@ export default function TableDetailLayout({
   propsLeft,
   propsRight,
   searchProps,
-  caption = "Daftar data",
+  caption: customCaption,
   columns = [],
   columnDividers = true,
   rows = [],
   rowKey = "id",
   loading = false,
-  loadingText = "Memuat data…",
+  loadingText: customLoadingText,
   error,
   onRetry,
-  emptyText = "Belum ada data.",
+  emptyText: customEmptyText,
   emptyContent,
   pagination,
   view = "table",
@@ -217,6 +223,10 @@ export default function TableDetailLayout({
   handleDelete,
   deleteAction,
 }) {
+  const { t } = useTranslation();
+  const caption = customCaption ?? t("table.list");
+  const loadingText = customLoadingText ?? t("table.loading");
+  const emptyText = customEmptyText ?? t("table.empty");
   const mobile = useIsMobile();
   const showMobileCards = mobileCards && mobile;
   const hasActions = Boolean(handleView || handleEdit || handleDelete);
@@ -238,18 +248,18 @@ export default function TableDetailLayout({
     return [
       handleView && {
         key: "view",
-        label: "Lihat",
+        label: t("common.view"),
         icon: Eye,
         handler: handleView,
       },
       handleEdit && {
         key: "edit",
-        label: "Ubah",
+        label: t("common.edit"),
         icon: Pencil,
         handler: handleEdit,
       },
       handleDelete && {
-        label: "Hapus",
+        label: t("common.delete"),
         icon: Trash2,
         destructive: true,
         ...deleteAction?.(row),
@@ -273,7 +283,7 @@ export default function TableDetailLayout({
               {canToggleView && (
                 <div
                   role="group"
-                  aria-label="Tampilan"
+                  aria-label={t("table.view")}
                   className="flex shrink-0 overflow-hidden rounded-xl border-2 border-primary bg-paper text-primary"
                 >
                   <Button
@@ -281,9 +291,9 @@ export default function TableDetailLayout({
                     variant={showCards ? "ghost" : "default"}
                     size="icon"
                     className="size-11 rounded-none focus-visible:ring-2 focus-visible:ring-inset aria-pressed:focus-visible:ring-primary-foreground"
-                    aria-label="Tampilan tabel"
+                    aria-label={t("table.tableView")}
                     aria-pressed={!showCards}
-                    title="Tampilan tabel"
+                    title={t("table.tableView")}
                     onClick={() => {
                       if (showCards) onViewChange("table");
                     }}
@@ -295,9 +305,9 @@ export default function TableDetailLayout({
                     variant={showCards ? "default" : "ghost"}
                     size="icon"
                     className="size-11 rounded-none focus-visible:ring-2 focus-visible:ring-inset aria-pressed:focus-visible:ring-primary-foreground"
-                    aria-label="Tampilan kartu"
+                    aria-label={t("table.cardView")}
                     aria-pressed={showCards}
-                    title="Tampilan kartu"
+                    title={t("table.cardView")}
                     onClick={() => {
                       if (!showCards) onViewChange("card");
                     }}
@@ -325,7 +335,7 @@ export default function TableDetailLayout({
         ) : error ? (
           <div className="border-t border-outline p-4">
             <p className={statusClasses("error")} role="alert">
-              {error}
+              {translateMessage(t, error)}
             </p>
             {onRetry && (
               <Button
@@ -334,7 +344,7 @@ export default function TableDetailLayout({
                 type="button"
                 onClick={onRetry}
               >
-                Coba lagi
+                {t("common.retry")}
               </Button>
             )}
           </div>
@@ -418,7 +428,7 @@ export default function TableDetailLayout({
                     rowSpan={grouped ? 2 : undefined}
                     className="text-center"
                   >
-                    Aksi
+                    {t("table.actions")}
                   </TableHead>
                 )}
               </TableRow>

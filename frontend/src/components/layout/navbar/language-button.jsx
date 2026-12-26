@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Check, ChevronDown } from "lucide-react";
 import { useId } from "react";
 
@@ -6,12 +7,10 @@ const languages = [
   { code: "en", label: "English", shortLabel: "ENG" },
 ];
 
-export default function LanguageButton({
-  language,
-  label,
-  onSelect,
-  inline = false,
-}) {
+export default function LanguageButton({ inline = false }) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+  const label = t("nav.language");
   const id = useId();
   if (inline) {
     return (
@@ -24,10 +23,11 @@ export default function LanguageButton({
           <button
             key={code}
             type="button"
+            lang={code}
             aria-label={name}
             aria-pressed={language === code}
             className="inline-flex w-12 items-center justify-center rounded-full text-xs font-medium text-control-muted aria-pressed:bg-primary aria-pressed:text-on-primary"
-            onClick={() => onSelect(code)}
+            onClick={() => i18n.changeLanguage(code)}
           >
             {shortLabel}
           </button>
@@ -69,7 +69,7 @@ export default function LanguageButton({
             aria-pressed={language === code}
             className="store-nav-item"
             onClick={(event) => {
-              onSelect(code);
+              i18n.changeLanguage(code);
               event.currentTarget.parentElement.hidePopover();
             }}
           >

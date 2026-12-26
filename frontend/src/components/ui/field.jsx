@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { translateMessage } from "@/config/messages";
 import { cn } from "../../lib/utils";
 
 export function FieldGroup({ className, ...props }) {
@@ -42,6 +44,7 @@ export function FieldDescription({ className, ...props }) {
 }
 
 export function FieldError({ error, ...props }) {
+  const { t } = useTranslation();
   if (!error?.message) return null;
 
   return (
@@ -51,7 +54,7 @@ export function FieldError({ error, ...props }) {
       className="text-sm text-destructive"
       {...props}
     >
-      {error.message}
+      {translateMessage(t, error.message)}
     </p>
   );
 }

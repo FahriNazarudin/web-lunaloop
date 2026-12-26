@@ -1,3 +1,4 @@
+import { validation } from "../config/messages.js";
 import { z } from "zod";
 import { loginSchema } from "./login-schema.js";
 
@@ -9,7 +10,7 @@ const namePart = z
     (value) =>
       !value ||
       (/\p{L}/u.test(value) && /^[\p{L}\p{M} .'’ʼ‐‑-]+$/u.test(value)),
-    "Gunakan huruf, spasi, titik, apostrof, atau tanda hubung.",
+    validation.name,
   );
 
 function fullName({ firstName, lastName }) {
@@ -18,17 +19,17 @@ function fullName({ firstName, lastName }) {
 
 export const registerSchema = z
   .object({
-    firstName: namePart.min(1, "Masukkan nama depan."),
-    lastName: namePart.min(1, "Masukkan nama belakang.").prefault(""),
+    firstName: namePart.min(1, validation.firstName),
+    lastName: namePart.min(1, validation.lastName).prefault(""),
     email: loginSchema.shape.email,
     password: z
       .string()
-      .min(8, "Kata sandi minimal 8 karakter.")
+      .min(8, validation.shortPassword)
       .pipe(loginSchema.shape.password),
   })
   .refine((fields) => fullName(fields).length <= 100, {
     path: ["lastName"],
-    message: "Nama lengkap maksimal 100 karakter.",
+    message: validation.fullName,
   });
 
 export const registrationFormSchema = registerSchema.transform((fields) => ({

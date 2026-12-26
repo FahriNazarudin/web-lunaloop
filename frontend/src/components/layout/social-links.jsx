@@ -61,14 +61,14 @@ const socials = [
     url: "https://www.instagram.com/lunaloop_id/",
     Icon: InstagramIcon,
     handle: "@lunaloop_id",
-    description: "Lihat motif terbaru atau kirim DM untuk kolaborasi.",
+    description: "contact.instagram",
   },
   {
     label: "TikTok",
     url: "https://www.tiktok.com/@lunaloop_id",
     Icon: TiktokIcon,
     handle: "@lunaloop_id",
-    description: "Lihat cara pemain memakai cover di lapangan.",
+    description: "contact.tiktok",
   },
 ];
 
@@ -78,7 +78,7 @@ export const contactLinks = [
     url: "https://wa.me/62895338900990",
     Icon: WhatsAppIcon,
     handle: "+62 895 3389 00990",
-    description: "Tanya ukuran cover, stok, atau status pesanan.",
+    description: "contact.whatsapp",
   },
   ...socials,
 ];

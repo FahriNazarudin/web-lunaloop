@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { PackageOpen } from "lucide-react";
 import { formatProductPrice } from "../../utils/format-idr";
@@ -6,7 +7,8 @@ import Button from "../../components/common/button";
 import { coverType } from "./cover-type";
 
 export function ProductCardContent({ product, heading: Heading = "h2" }) {
-  const type = coverType(product.name) ?? product.category?.name;
+  const { t } = useTranslation();
+  const type = coverType(product.name, t) ?? product.category?.name;
 
   return (
     <div className="grid gap-1">
@@ -26,7 +28,7 @@ export function ProductCardContent({ product, heading: Heading = "h2" }) {
         {product.name}
       </Heading>
       <p className="text-sm font-semibold tabular-nums text-primary">
-        {formatProductPrice(product)}
+        {formatProductPrice(product, t)}
       </p>
     </div>
   );
@@ -46,6 +48,7 @@ export function ProductCard({ product, heading }) {
 }
 
 export function ProductGrid({ products, heading = "h2", carousel = false }) {
+  const { t } = useTranslation();
   return (
     <div
       className={
@@ -64,10 +67,10 @@ export function ProductGrid({ products, heading = "h2", carousel = false }) {
             <Button
               to={productDetailPath(product.id)}
               variant="outline"
-              aria-label={`Lihat produk ${product.name}`}
+              aria-label={t("products.viewName", { name: product.name })}
               className="shop-pill !w-full !border-primary !text-primary"
             >
-              Lihat produk
+              {t("products.view")}
             </Button>
           </article>
         ) : (
@@ -79,20 +82,17 @@ export function ProductGrid({ products, heading = "h2", carousel = false }) {
 }
 
 export function EmptyCatalog({ searching }) {
+  const { t } = useTranslation();
   return (
     <div className="grid justify-items-center gap-3 rounded-panel border border-outline bg-subtle px-5 py-10 text-center">
       <PackageOpen aria-hidden="true" size={31} strokeWidth={1.3} />
-      <p>
-        {searching
-          ? "Produk yang kamu cari belum ditemukan."
-          : "Belum ada produk di koleksi."}
-      </p>
+      <p>{searching ? t("products.noResults") : t("products.noCollection")}</p>
       {searching ? (
         <Link
           to={routes.product.index}
           className="font-semibold underline underline-offset-4"
         >
-          Lihat semua produk
+          {t("products.viewAll")}
         </Link>
       ) : null}
     </div>

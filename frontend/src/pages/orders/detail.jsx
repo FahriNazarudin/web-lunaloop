@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router";
@@ -9,6 +10,7 @@ import { getOrderDetail, leaveOrderDetail } from "../../store/order";
 import OrderReceipt from "./order-receipt";
 
 function OrderDetailView({ id }) {
+  const { t } = useTranslation();
   const [revision, setRevision] = useState(0);
   const pay = useSnapPayment();
   const viewId = useId();
@@ -40,7 +42,7 @@ function OrderDetailView({ id }) {
           className="my-3 min-h-11"
           onClick={checkStatus}
         >
-          Coba lagi
+          {t("common.retry")}
         </Button>
       )}
       {order ? (
@@ -50,12 +52,12 @@ function OrderDetailView({ id }) {
               className="order-action order-solid"
               onClick={() => pay(order)}
             >
-              Lanjutkan pembayaran
+              {t("orders.resume")}
             </button>
           )}
         </OrderReceipt>
       ) : (
-        loading && <Status>Memuat pesanan…</Status>
+        loading && <Status>{t("orders.loading")}</Status>
       )}
     </div>
   );

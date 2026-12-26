@@ -1,11 +1,12 @@
+import { useTranslation } from "react-i18next";
 import { ArrowLeft } from "lucide-react";
 import { Link, NavLink } from "react-router";
 import { AuthNavbar } from "./navbar";
 import { routes } from "../../utils/routes";
 
 const accountModes = [
-  { path: routes.auth.login, id: "Masuk", en: "Sign in" },
-  { path: routes.auth.register, id: "Daftar", en: "Sign up" },
+  { path: routes.auth.login, label: "auth.login.submit" },
+  { path: routes.auth.register, label: "auth.register.submit" },
 ];
 
 export default function AuthLayout({
@@ -13,23 +14,16 @@ export default function AuthLayout({
   description,
   mode,
   routeState,
-  language,
-  selectLanguage,
   children,
 }) {
+  const { t } = useTranslation();
   const accountFlow = mode === "login" || mode === "register";
   const reset = mode === "reset-password";
 
   return (
-    <div className="shop-theme flex min-h-dvh flex-col" lang={language}>
+    <div className="shop-theme flex min-h-dvh flex-col">
       <title>{`${title} | LunaLoop`}</title>
-      {!reset && (
-        <AuthNavbar
-          language={language}
-          selectLanguage={selectLanguage}
-          floating={accountFlow}
-        />
-      )}
+      {!reset && <AuthNavbar floating={accountFlow} />}
       <main className="grid flex-1 place-items-center px-[var(--gutter)] py-8 tablet:py-12">
         <div className="auth-form-panel w-full min-w-0 max-w-md">
           {(accountFlow || reset) && (
@@ -38,11 +32,7 @@ export default function AuthLayout({
                 <Link
                   className="shop-round absolute left-0 grid place-items-center tablet:hidden"
                   to={routes.auth.login}
-                  aria-label={
-                    language === "en"
-                      ? "Back to sign in"
-                      : "Kembali ke halaman masuk"
-                  }
+                  aria-label={t("auth.back")}
                 >
                   <ArrowLeft size={18} aria-hidden="true" />
                 </Link>
@@ -53,9 +43,7 @@ export default function AuthLayout({
                   className="h-auto w-[143px] tablet:w-[172px]"
                   width="143"
                   height="20"
-                  alt={
-                    language === "en" ? "LunaLoop, home" : "LunaLoop, beranda"
-                  }
+                  alt={`LunaLoop, ${t("nav.home")}`}
                 />
               </Link>
             </div>
@@ -63,9 +51,7 @@ export default function AuthLayout({
           {accountFlow && (
             <nav
               className="mb-6 grid grid-cols-2 rounded-full border border-outline bg-tinted-surface p-1 text-sm font-semibold"
-              aria-label={
-                language === "en" ? "LunaLoop account" : "Akun LunaLoop"
-              }
+              aria-label={t("auth.account")}
             >
               {accountModes.map((item) => (
                 <NavLink
@@ -75,7 +61,7 @@ export default function AuthLayout({
                   end
                   className="flex min-h-11 items-center justify-center rounded-full aria-[current=page]:bg-primary aria-[current=page]:text-on-primary"
                 >
-                  {item[language]}
+                  {t(item.label)}
                 </NavLink>
               ))}
             </nav>

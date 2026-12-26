@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useParams } from "react-router";
@@ -9,68 +10,10 @@ import TableDetailLayout from "../../components/common/table-detail-layout";
 import { Button } from "../../components/ui/button";
 import { changeShipping, getOrders } from "../../store/order";
 import { formatPrice } from "../../utils/format-idr";
-import {
-  orderDate,
-  paymentLabels,
-  shippingLabels,
-} from "../orders/order-summary";
-
-const orderColumns = [
-  {
-    key: "id",
-    header: "ID",
-    rowHeader: true,
-    render: ({ id }) => (
-      <Link
-        className="underline underline-offset-4 hover:text-primary"
-        to={encodeURIComponent(id)}
-      >
-        {id}
-      </Link>
-    ),
-    cellClassName: "min-w-36 break-anywhere font-mono text-xs",
-  },
-  {
-    key: "createdAt",
-    header: "Tanggal Pemesanan",
-    cellClassName: "whitespace-nowrap",
-    render: ({ createdAt }) => orderDate.format(new Date(createdAt)),
-  },
-  {
-    key: "recipientName",
-    header: "Penerima",
-    cellClassName: "min-w-28 break-anywhere",
-  },
-  {
-    key: "total",
-    header: "Total Harga",
-    cellClassName: "whitespace-nowrap text-right tabular-nums",
-    render: ({ total }) => formatPrice(total),
-  },
-  {
-    key: "totalQuantity",
-    header: "Total Barang",
-    cellClassName: "text-right tabular-nums",
-    render: ({ items }) =>
-      items.reduce((total, item) => total + item.quantity, 0),
-  },
-  {
-    key: "paymentStatus",
-    header: "Status Pembayaran",
-    cellClassName: "min-w-28",
-    render: ({ paymentStatus }) =>
-      paymentLabels[paymentStatus] ?? "Status belum tersedia",
-  },
-  {
-    key: "shippingStatus",
-    header: "Status Pengiriman",
-    cellClassName: "min-w-28",
-    render: ({ shippingStatus }) =>
-      shippingLabels[shippingStatus] ?? "Belum diproses",
-  },
-];
+import { useOrderFormat } from "../orders/order-summary";
 
 function ShippingAction({ order, requestKey, onSaved }) {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const shipping = useSelector((state) => state.order.shipping);
   const { id, paymentStatus, shippingStatus } = order;
@@ -104,34 +47,35 @@ function ShippingAction({ order, requestKey, onSaved }) {
         onClick={moveShipping}
       >
         {shipping.id === id
-          ? "Menyimpan…"
+          ? t("common.saving")
           : canShip
-            ? "Tandai dikirim"
-            : "Tandai sampai di lokasi"}
+            ? t("orders.markShipped")
+            : t("orders.markDelivered")}
       </button>
     </>
   );
 }
 
 function OrderDetailPage({ order, loading, error, reload, requestKey }) {
+  const { t } = useTranslation();
   return (
     <>
       <AdminHeading
         to={routes.admin.orders}
-        parent="Pesanan"
-        title="Detail pesanan"
+        parent={t("orders.title")}
+        title={t("orders.details")}
       />
       {loading ? (
-        <Status>Memuat detail pesanan…</Status>
+        <Status>{t("orders.loadingDetails")}</Status>
       ) : error ? (
         <>
           <Status tone="error">{error}</Status>
           <Button variant="outline" className="min-h-11" onClick={reload}>
-            Coba lagi
+            {t("common.retry")}
           </Button>
         </>
       ) : !order ? (
-        <Status tone="error">Pesanan tidak ditemukan.</Status>
+        <Status tone="error">{t("orders.notFound")}</Status>
       ) : (
         <div className="order-receipt [&_h2]:text-base [&_h2]:font-semibold">
           <OrderReceipt order={order} admin>
@@ -148,8 +92,65 @@ function OrderDetailPage({ order, loading, error, reload, requestKey }) {
 }
 
 export default function PaymentAdminPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
+  const { orderDate, paymentLabels, shippingLabels } = useOrderFormat();
+  const orderColumns = [
+    {
+      key: "id",
+      header: "ID",
+      rowHeader: true,
+      render: ({ id }) => (
+        <Link
+          className="underline underline-offset-4 hover:text-primary"
+          to={encodeURIComponent(id)}
+        >
+          {id}
+        </Link>
+      ),
+      cellClassName: "min-w-36 break-anywhere font-mono text-xs",
+    },
+    {
+      key: "createdAt",
+      header: t("orders.placedOn"),
+      cellClassName: "whitespace-nowrap",
+      render: ({ createdAt }) => orderDate.format(new Date(createdAt)),
+    },
+    {
+      key: "recipientName",
+      header: t("orders.recipient"),
+      cellClassName: "min-w-28 break-anywhere",
+    },
+    {
+      key: "total",
+      header: t("orders.totalPrice"),
+      cellClassName: "whitespace-nowrap text-right tabular-nums",
+      render: ({ total }) => formatPrice(total),
+    },
+    {
+      key: "totalQuantity",
+      header: t("orders.totalItems"),
+      cellClassName: "text-right tabular-nums",
+      render: ({ items }) =>
+        items.reduce((total, item) => total + item.quantity, 0),
+    },
+    {
+      key: "paymentStatus",
+      header: t("orders.paymentStatus"),
+      cellClassName: "min-w-28",
+      render: ({ paymentStatus }) =>
+        paymentLabels[paymentStatus] ?? t("orders.statusUnknown"),
+    },
+    {
+      key: "shippingStatus",
+      header: t("orders.shippingStatus"),
+      cellClassName: "min-w-28",
+      render: ({ shippingStatus }) =>
+        shippingLabels[shippingStatus] ?? t("orders.notProcessed"),
+    },
+  ];
+
   const [listPage, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
   const [search, setSearch] = useState("");
@@ -201,25 +202,21 @@ export default function PaymentAdminPage() {
 
   return (
     <>
-      <AdminHeading title="Pesanan" />
+      <AdminHeading title={t("orders.title")} />
       <TableDetailLayout
-        caption="Daftar pesanan"
+        caption={t("orders.list")}
         searchProps={{
           value: search,
           onChange: setSearch,
-          label: "Cari nama penerima atau ID lengkap pesanan",
+          label: t("orders.search"),
         }}
         columns={orderColumns}
         rows={data?.orders}
         loading={!data && !loadError}
-        loadingText="Memuat pesanan…"
+        loadingText={t("orders.loading")}
         error={loadError}
         onRetry={reload}
-        emptyText={
-          keyword
-            ? "Pesanan yang kamu cari belum ditemukan."
-            : "Belum ada pesanan."
-        }
+        emptyText={keyword ? t("orders.noResults") : t("orders.empty")}
         pagination={{
           page,
           hasMore: data?.hasMore ?? false,

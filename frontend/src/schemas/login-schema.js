@@ -1,3 +1,4 @@
+import { validation } from "../config/messages.js";
 import { z } from "zod";
 
 const emailPattern =
@@ -9,17 +10,14 @@ export const loginSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .max(254, "Email terlalu panjang.")
-    .regex(emailPattern, "Masukkan alamat email yang valid.")
-    .refine(
-      (value) => value.indexOf("@") <= 64,
-      "Nama pengguna email maksimal 64 karakter.",
-    ),
+    .max(254, validation.longEmail)
+    .regex(emailPattern, validation.email)
+    .refine((value) => value.indexOf("@") <= 64, validation.emailName),
   password: z
     .string()
-    .min(1, "Masukkan kata sandi.")
+    .min(1, validation.password)
     .refine(
       (value) => encoder.encode(value).length <= 72,
-      "Kata sandi maksimal 72 byte.",
+      validation.longPassword,
     ),
 });

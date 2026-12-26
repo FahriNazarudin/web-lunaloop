@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   ChevronRight,
   CircleCheck,
@@ -25,94 +26,100 @@ import { cn } from "../../lib/utils";
 import { getDashboard } from "../../store/admin";
 import { formatPrice } from "../../utils/format-idr";
 import { routes } from "../../utils/routes";
-import { orderDate, paymentLabels } from "../orders/order-summary";
+import { useOrderFormat } from "../orders/order-summary";
 
-const formatCount = new Intl.NumberFormat("id-ID");
 const metrics = [
   {
     key: "productCount",
-    title: "Total produk",
+    title: "dashboard.products",
     to: routes.admin.products,
     Icon: Package,
   },
   {
     key: "activeProductCount",
-    title: "Produk aktif",
+    title: "dashboard.active",
     to: routes.admin.products,
     Icon: CircleCheck,
   },
   {
     key: "orderCount",
-    title: "Total pesanan",
+    title: "dashboard.orders",
     to: routes.admin.orders,
     Icon: ReceiptText,
   },
   {
     key: "pendingOrderCount",
-    title: "Menunggu pembayaran",
+    title: "dashboard.unpaid",
     to: routes.admin.orders,
     Icon: Clock3,
   },
   {
     key: "customerCount",
-    title: "Total pelanggan",
+    title: "dashboard.customers",
     to: routes.admin.customer,
     Icon: UsersRound,
-  },
-];
-const activities = [
-  {
-    key: "recentOrders",
-    title: "Pesanan",
-    to: routes.admin.orders,
-    Icon: ReceiptText,
-    emptyText: "Belum ada pesanan.",
-    renderRow: (order) => (
-      <ActivityRow
-        key={order.id}
-        Icon={ReceiptText}
-        name={order.recipientName}
-        detail={formatPrice(order.total)}
-        status={paymentLabels[order.paymentStatus]}
-        positive={order.paymentStatus === "paid"}
-      />
-    ),
-  },
-  {
-    key: "recentProducts",
-    title: "Produk",
-    to: routes.admin.products,
-    Icon: Package,
-    emptyText: "Belum ada produk.",
-    renderRow: (product) => (
-      <ActivityRow
-        key={product.id}
-        Icon={Package}
-        name={product.name}
-        detail={orderDate.format(new Date(product.createdAt))}
-        status={product.status === "active" ? "Aktif" : "Nonaktif"}
-        positive={product.status === "active"}
-      />
-    ),
-  },
-  {
-    key: "recentCustomers",
-    title: "Pelanggan",
-    to: routes.admin.customer,
-    Icon: UsersRound,
-    emptyText: "Belum ada pelanggan.",
-    renderRow: (customer) => (
-      <ActivityRow
-        key={customer.id}
-        Icon={UserRound}
-        name={customer.name}
-        detail={orderDate.format(new Date(customer.createdAt))}
-      />
-    ),
   },
 ];
 
 export default function AdminDashboard() {
+  const { t } = useTranslation();
+  const { orderDate, paymentLabels } = useOrderFormat();
+  const activities = [
+    {
+      key: "recentOrders",
+      title: "orders.title",
+      to: routes.admin.orders,
+      Icon: ReceiptText,
+      emptyText: "orders.empty",
+      renderRow: (order) => (
+        <ActivityRow
+          key={order.id}
+          Icon={ReceiptText}
+          name={order.recipientName}
+          detail={formatPrice(order.total)}
+          status={paymentLabels[order.paymentStatus]}
+          positive={order.paymentStatus === "paid"}
+        />
+      ),
+    },
+    {
+      key: "recentProducts",
+      title: "admin.products",
+      to: routes.admin.products,
+      Icon: Package,
+      emptyText: "products.empty",
+      renderRow: (product) => (
+        <ActivityRow
+          key={product.id}
+          Icon={Package}
+          name={product.name}
+          detail={orderDate.format(new Date(product.createdAt))}
+          status={t(
+            product.status === "active"
+              ? "products.active"
+              : "products.inactive",
+          )}
+          positive={product.status === "active"}
+        />
+      ),
+    },
+    {
+      key: "recentCustomers",
+      title: "admin.customers",
+      to: routes.admin.customer,
+      Icon: UsersRound,
+      emptyText: "customers.empty",
+      renderRow: (customer) => (
+        <ActivityRow
+          key={customer.id}
+          Icon={UserRound}
+          name={customer.name}
+          detail={orderDate.format(new Date(customer.createdAt))}
+        />
+      ),
+    },
+  ];
+
   const key = useId();
   const dispatch = useDispatch();
   const dashboard = useSelector((state) => state.admin.dashboard);
@@ -125,7 +132,7 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <AdminHeading title="Dashboard" />
+      <AdminHeading title={t("admin.dashboard")} />
 
       {error ? (
         <div className="grid justify-items-start gap-2">
@@ -136,13 +143,13 @@ export default function AdminDashboard() {
             type="button"
             onClick={() => dispatch(getDashboard(key))}
           >
-            Coba lagi
+            {t("common.retry")}
           </Button>
         </div>
       ) : (
         <div className="grid gap-6 sm:gap-7">
           <section
-            aria-label="Ringkasan toko"
+            aria-label={t("dashboard.overview")}
             aria-busy={loading}
             className="grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-4 xl:grid-cols-5"
           >
@@ -162,7 +169,7 @@ export default function AdminDashboard() {
             className="grid gap-3"
           >
             <h2 id="dashboard-recent" className="text-base font-semibold">
-              Aktivitas terbaru
+              {t("dashboard.activity")}
             </h2>
             <div className="grid gap-3 xl:grid-cols-2 [&>*:first-child]:xl:col-span-2">
               {activities.map(({ key, ...activity }) => (
@@ -182,6 +189,7 @@ export default function AdminDashboard() {
 }
 
 function DashboardMetric({ title, value, to, Icon, loading }) {
+  const { t, i18n } = useTranslation();
   return (
     <Card className="admin-panel min-w-0">
       <Link
@@ -189,7 +197,7 @@ function DashboardMetric({ title, value, to, Icon, loading }) {
         className="flex h-full flex-col rounded-[inherit] hover:bg-surface focus-visible:!outline-offset-2"
       >
         <CardHeader className="flex-row items-start justify-between gap-2 p-4 pb-2">
-          <CardTitle className="text-sm font-medium">{title}</CardTitle>
+          <CardTitle className="text-sm font-medium">{t(title)}</CardTitle>
           <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
         </CardHeader>
         <CardContent className="mt-auto flex items-center gap-2 px-4 pb-4 pt-2">
@@ -203,7 +211,7 @@ function DashboardMetric({ title, value, to, Icon, loading }) {
             />
           ) : (
             <p className="break-anywhere text-xl font-semibold tabular-nums tracking-tight">
-              {value == null ? "—" : formatCount.format(value)}
+              {value == null ? "—" : value.toLocaleString(i18n.language)}
             </p>
           )}
         </CardContent>
@@ -221,6 +229,7 @@ function DashboardActivity({
   emptyText,
   renderRow,
 }) {
+  const { t } = useTranslation();
   return (
     <Card className="admin-panel min-w-0">
       <CardHeader className="p-0">
@@ -230,7 +239,7 @@ function DashboardActivity({
             className="flex min-h-12 items-center gap-2.5 rounded-t-2xl border-b border-outline px-4 hover:bg-surface focus-visible:!outline-offset-2"
           >
             <Icon className="size-5 shrink-0" aria-hidden="true" />
-            {title}
+            {t(title)}
             <ChevronRight
               className="ml-auto size-4 shrink-0"
               aria-hidden="true"
@@ -248,7 +257,7 @@ function DashboardActivity({
           <ul className="divide-y divide-outline">{items.map(renderRow)}</ul>
         ) : (
           <p className="py-4 text-sm text-muted">
-            {items ? emptyText : "Aktivitas belum tersedia."}
+            {items ? t(emptyText) : t("dashboard.unavailable")}
           </p>
         )}
       </CardContent>

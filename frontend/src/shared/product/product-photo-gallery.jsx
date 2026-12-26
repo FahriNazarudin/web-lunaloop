@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize } from "lucide-react";
 import Modal from "../../components/common/modal";
@@ -5,6 +6,7 @@ import { Button } from "../../components/ui/button";
 import { cn } from "../../lib/utils";
 
 function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
+  const { t } = useTranslation();
   const [active, setActive] = useState(initialIndex);
   const trackRef = useRef(null);
   const dragRef = useRef(null);
@@ -78,7 +80,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
   return (
     <div
       role="region"
-      aria-label={`Galeri foto ${name}`}
+      aria-label={t("gallery.label", { name })}
       onKeyDown={onKeyDown}
       className={cn(
         "relative grid min-h-0 min-w-0 gap-2",
@@ -116,7 +118,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
               <img
                 ref={index === active ? photoRef : undefined}
                 src={image.imageUri}
-                alt={`${name}, foto ${index + 1}`}
+                alt={t("gallery.alt", { name, number: index + 1 })}
                 draggable={false}
                 loading={index === initialIndex ? "eager" : "lazy"}
                 className={cn(
@@ -128,7 +130,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
               />
             ) : (
               <span className="grid size-full place-items-center bg-photo-surface px-4 text-center text-sm text-ink">
-                Foto belum tersedia
+                {t("gallery.empty")}
               </span>
             );
             return (
@@ -142,7 +144,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
                   <button
                     type="button"
                     className="group/photo size-full cursor-zoom-in overflow-hidden focus-visible:outline focus-visible:-outline-offset-4"
-                    aria-label={`Lihat foto ${index + 1} layar penuh`}
+                    aria-label={t("gallery.full", { number: index + 1 })}
                     tabIndex={index === active ? 0 : -1}
                     onPointerMove={(event) => {
                       if (event.pointerType !== "mouse") return;
@@ -169,7 +171,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
               variant="outline"
               size="icon"
               className="absolute left-2 top-1/2 hidden size-11 -translate-y-1/2 rounded-full aria-disabled:opacity-50 tablet:inline-flex"
-              aria-label="Foto sebelumnya"
+              aria-label={t("gallery.previous")}
               onClick={() => show(active - 1)}
               aria-disabled={active === 0}
             >
@@ -180,7 +182,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
               variant="outline"
               size="icon"
               className="absolute right-2 top-1/2 hidden size-11 -translate-y-1/2 rounded-full aria-disabled:opacity-50 tablet:inline-flex"
-              aria-label="Foto berikutnya"
+              aria-label={t("gallery.next")}
               onClick={() => show(active + 1)}
               aria-disabled={active === images.length - 1}
             >
@@ -198,7 +200,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
               variant="outline"
               size="icon"
               className="absolute bottom-4 right-4 size-11 rounded-full bg-paper"
-              aria-label="Buka foto layar penuh"
+              aria-label={t("gallery.open")}
               onClick={() => onOpen(active)}
             >
               <Maximize size={18} aria-hidden="true" />
@@ -216,7 +218,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
           )}
         >
           <ul
-            aria-label="Pilihan foto produk"
+            aria-label={t("gallery.choose")}
             className={cn(
               "flex gap-2",
               fullscreen
@@ -242,7 +244,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
                       : "aspect-square h-auto w-full",
                     index === active && "border-2 border-control-line",
                   )}
-                  aria-label={`Tampilkan foto ${index + 1}`}
+                  aria-label={t("gallery.show", { number: index + 1 })}
                   aria-current={index === active ? "true" : undefined}
                   onClick={() => show(index)}
                 >

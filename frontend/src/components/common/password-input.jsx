@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Field, FieldError, FieldLabel } from "../ui/field";
@@ -9,15 +10,12 @@ export default function PasswordInput({
   label,
   error,
   hint,
-  language = "id",
   ...props
 }) {
+  const { t } = useTranslation();
   const id = useId();
   const messageId = error || hint ? `${id}-message` : undefined;
   const [visible, setVisible] = useState(false);
-  const [show, hide] =
-    language === "en" ? ["Show", "Hide"] : ["Tampilkan", "Sembunyikan"];
-
   return (
     <Field>
       <FieldLabel htmlFor={id}>
@@ -43,7 +41,9 @@ export default function PasswordInput({
         <button
           className="absolute inset-y-0 right-px grid w-11 place-items-center rounded-lg text-control-muted hover:text-control-text focus-visible:!-outline-offset-4"
           type="button"
-          aria-label={`${visible ? hide : show} ${label.toLowerCase()}`}
+          aria-label={t(visible ? "auth.hide" : "auth.show", {
+            label: label.toLowerCase(),
+          })}
           aria-controls={id}
           onClick={() => setVisible((value) => !value)}
         >

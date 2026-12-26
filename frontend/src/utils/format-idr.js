@@ -5,10 +5,10 @@ const rupiah = new Intl.NumberFormat("id-ID", {
 });
 export const formatPrice = (value) => rupiah.format(value);
 
-export function formatProductPrice({ price, variantPrices }) {
+export function formatProductPrice({ price, variantPrices }, t) {
   const amount = formatPrice(price);
   return variantPrices &&
     Object.values(variantPrices).some((value) => value !== price)
-    ? `Mulai ${amount}`
+    ? t("products.from", { amount })
     : amount;
 }

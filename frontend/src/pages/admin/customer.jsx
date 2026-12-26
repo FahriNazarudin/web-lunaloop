@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { formatAddress } from "../../utils/format-address";
 import { Link, useNavigate, useParams } from "react-router";
 import AdminHeading from "./admin-heading";
 import { routes } from "../../utils/routes";
@@ -13,48 +15,31 @@ import { Field, FieldGroup, FieldLabel } from "../../components/ui/field";
 import { Input } from "../../components/ui/input";
 import { Textarea } from "../../components/ui/text-area";
 
-const columns = [
-  {
-    key: "name",
-    header: "Nama",
-    rowHeader: true,
-    cellClassName: "break-anywhere",
-    render: ({ id, name }) => (
-      <Link
-        to={encodeURIComponent(id)}
-        className="underline-offset-4 hover:text-primary hover:underline"
-      >
-        {name}
-      </Link>
-    ),
-  },
-  { key: "email", header: "Email", cellClassName: "break-anywhere" },
-];
-
 const titles = {
-  create: "Tambah pelanggan",
-  edit: "Ubah pelanggan",
-  delete: "Hapus pelanggan?",
+  create: "customers.add",
+  edit: "customers.edit",
+  delete: "customers.delete",
 };
 const feedback = {
-  create: "Pelanggan ditambahkan.",
-  edit: "Perubahan pelanggan disimpan.",
-  delete: "Pelanggan dihapus.",
+  create: "customers.added",
+  edit: "customers.saved",
+  delete: "customers.deleted",
 };
 const details = [
-  ["Nama", "name"],
-  ["Email", "email"],
-  ["Nomor telepon", "phone"],
-  ["Alamat pengiriman", "address"],
+  ["common.name", "name"],
+  ["common.email", "email"],
+  ["common.phone", "phone"],
+  ["common.address", "address"],
 ];
 
 function CustomerForm({ customer, busy, onSubmit, children }) {
+  const { t } = useTranslation();
   const id = useId();
   return (
     <form className="grid gap-5" onSubmit={onSubmit} aria-busy={busy}>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor={`${id}-name`}>Nama</FieldLabel>
+          <FieldLabel htmlFor={`${id}-name`}>{t("common.name")}</FieldLabel>
           <Input
             id={`${id}-name`}
             name="name"
@@ -65,7 +50,7 @@ function CustomerForm({ customer, busy, onSubmit, children }) {
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor={`${id}-email`}>Email</FieldLabel>
+          <FieldLabel htmlFor={`${id}-email`}>{t("common.email")}</FieldLabel>
           <Input
             id={`${id}-email`}
             name="email"
@@ -77,10 +62,10 @@ function CustomerForm({ customer, busy, onSubmit, children }) {
           />
         </Field>
         {!customer ? (
-          <PasswordInput label="Kata sandi" disabled={busy} />
+          <PasswordInput label={t("auth.password")} disabled={busy} />
         ) : null}
         <Field>
-          <FieldLabel htmlFor={`${id}-phone`}>Nomor telepon</FieldLabel>
+          <FieldLabel htmlFor={`${id}-phone`}>{t("common.phone")}</FieldLabel>
           <Input
             id={`${id}-phone`}
             name="phone"
@@ -91,7 +76,9 @@ function CustomerForm({ customer, busy, onSubmit, children }) {
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor={`${id}-address`}>Alamat pengiriman</FieldLabel>
+          <FieldLabel htmlFor={`${id}-address`}>
+            {t("common.address")}
+          </FieldLabel>
           <Textarea
             id={`${id}-address`}
             name="address"
@@ -107,6 +94,7 @@ function CustomerForm({ customer, busy, onSubmit, children }) {
 }
 
 function CustomerRecord({ id, children }) {
+  const { t } = useTranslation();
   const [result, setResult] = useState(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
 
@@ -137,21 +125,22 @@ function CustomerRecord({ id, children }) {
             setLoadAttempt((attempt) => attempt + 1);
           }}
         >
-          Coba lagi
+          {t("common.retry")}
         </Button>
       </>
     );
-  if (!result) return <Status>Memuat rincian pelanggan…</Status>;
+  if (!result) return <Status>{t("customers.loadingDetails")}</Status>;
   return children(result.customer);
 }
 
 function CustomerDetailPage({ id }) {
+  const { t, i18n } = useTranslation();
   return (
     <>
       <AdminHeading
         to={routes.admin.customer}
-        parent="Pelanggan"
-        title="Detail pelanggan"
+        parent={t("admin.customers")}
+        title={t("customers.details")}
       />
       <CustomerRecord key={id} id={id}>
         {(customer) => (
@@ -161,9 +150,11 @@ function CustomerDetailPage({ id }) {
                 key={key}
                 className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-3"
               >
-                <dt className="text-muted">{label}</dt>
+                <dt className="text-muted">{t(label)}</dt>
                 <dd className="break-anywhere whitespace-pre-wrap">
-                  {customer[key] || "Belum diisi"}
+                  {(key === "address" && customer.address
+                    ? formatAddress(customer.address, t, i18n.language)
+                    : customer[key]) || t("common.notProvided")}
                 </dd>
               </div>
             ))}
@@ -175,6 +166,7 @@ function CustomerDetailPage({ id }) {
 }
 
 function CustomerDialog({ action, onDismiss, onSaved }) {
+  const { t } = useTranslation();
   const { type, row } = action;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -222,7 +214,7 @@ function CustomerDialog({ action, onDismiss, onSaved }) {
           disabled={busy}
           onClick={onDismiss}
         >
-          Batal
+          {t("common.cancel")}
         </Button>
         <Button
           type={deleting ? "button" : "submit"}
@@ -233,11 +225,11 @@ function CustomerDialog({ action, onDismiss, onSaved }) {
         >
           {deleting
             ? busy
-              ? "Menghapus…"
-              : "Hapus"
+              ? t("common.deleting")
+              : t("common.delete")
             : busy
-              ? "Menyimpan…"
-              : "Simpan"}
+              ? t("common.saving")
+              : t("common.save")}
         </Button>
       </div>
     </>
@@ -245,9 +237,9 @@ function CustomerDialog({ action, onDismiss, onSaved }) {
 
   return (
     <Modal
-      title={titles[type]}
+      title={t(titles[type])}
       description={
-        deleting ? `Akun ${row.name} akan dihapus secara permanen.` : undefined
+        deleting ? t("customers.confirmDelete", { name: row.name }) : undefined
       }
       onDismiss={onDismiss}
       busy={busy}
@@ -276,8 +268,31 @@ function CustomerDialog({ action, onDismiss, onSaved }) {
 }
 
 export default function CustomerAdminPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
+  const columns = [
+    {
+      key: "name",
+      header: t("common.name"),
+      rowHeader: true,
+      cellClassName: "break-anywhere",
+      render: ({ id, name }) => (
+        <Link
+          to={encodeURIComponent(id)}
+          className="underline-offset-4 hover:text-primary hover:underline"
+        >
+          {name}
+        </Link>
+      ),
+    },
+    {
+      key: "email",
+      header: t("common.email"),
+      cellClassName: "break-anywhere",
+    },
+  ];
+
   const [query, setQuery] = useState({ page: 1, keyword: "" });
   const [search, setSearch] = useState("");
   const [result, setResult] = useState(null);
@@ -314,7 +329,7 @@ export default function CustomerAdminPage() {
   }, [query, id]);
 
   function onSaved() {
-    toast.success(feedback[action.type]);
+    toast.success(t(feedback[action.type]));
     setAction(null);
     if (action.type === "create") setQuery({ page: 1, keyword });
     else if (action.type === "delete" && rows?.length === 1 && page > 1) {
@@ -326,24 +341,22 @@ export default function CustomerAdminPage() {
 
   return (
     <>
-      <AdminHeading title="Pelanggan" />
+      <AdminHeading title={t("admin.customers")} />
       <TableDetailLayout
         mobileCards
-        caption="Daftar pelanggan"
+        caption={t("customers.list")}
         columns={columns}
         rows={rows}
         searchProps={{
           value: search,
           onChange: setSearch,
-          label: "Cari nama atau email pelanggan",
+          label: t("customers.search"),
         }}
         loading={!current || searchPending}
-        loadingText="Memuat pelanggan…"
+        loadingText={t("customers.loading")}
         error={current?.error}
         onRetry={() => setQuery({ page, keyword })}
-        emptyText={
-          keyword ? "Pelanggan tidak ditemukan." : "Belum ada pelanggan."
-        }
+        emptyText={keyword ? t("customers.notFound") : t("customers.empty")}
         pagination={{
           page,
           hasMore: current?.data?.hasMore ?? false,

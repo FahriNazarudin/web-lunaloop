@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { translateMessage } from "@/config/messages";
 import { useEffect, useId, useRef, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
@@ -89,6 +91,7 @@ function AddToCartForm({
   setCategoryId,
   photoRef,
 }) {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const {
@@ -155,7 +158,7 @@ function AddToCartForm({
             }
             setQuantity("1");
             setResult(null);
-            toast.success("Produk ditambahkan");
+            toast.success(t("products.added"));
             animateProductToCart(photoRef.current, submitButton);
           },
         })
@@ -186,7 +189,7 @@ function AddToCartForm({
 
   if (loginOpen && admin) return <Navigate to={routes.admin.index} replace />;
   if (!categories.length) {
-    return <Status tone="error">Variasi belum tersedia.</Status>;
+    return <Status tone="error">{t("products.noVariant")}</Status>;
   }
 
   return (
@@ -199,7 +202,9 @@ function AddToCartForm({
         aria-busy={loading || isLoading || saving}
       >
         <fieldset className="min-w-0" disabled={disabled}>
-          <legend className="mb-2 text-sm font-medium">Pilih variasi</legend>
+          <legend className="mb-2 text-sm font-medium">
+            {t("products.choose")}
+          </legend>
           <div className="flex flex-wrap gap-2">
             {categories.map(({ id, name }) => (
               <label key={id} className="relative">
@@ -220,13 +225,15 @@ function AddToCartForm({
           </div>
         </fieldset>
         <Field>
-          <FieldLabel htmlFor={`${fieldId}-quantity`}>Jumlah</FieldLabel>
+          <FieldLabel htmlFor={`${fieldId}-quantity`}>
+            {t("common.quantity")}
+          </FieldLabel>
           <div className="flex min-h-[54px] w-fit items-center rounded-full border border-outline px-1">
             <Button
               type="button"
               size="icon"
               className={quantityButton}
-              aria-label="Kurangi jumlah"
+              aria-label={t("products.decrease")}
               disabled={disabled || Number(quantity) <= 1}
               onClick={() => adjustQuantity(-1)}
             >
@@ -249,7 +256,7 @@ function AddToCartForm({
               type="button"
               size="icon"
               className={quantityButton}
-              aria-label="Tambah jumlah"
+              aria-label={t("products.increase")}
               disabled={disabled || Number(quantity) >= maxQuantity}
               onClick={() => adjustQuantity(1)}
             >
@@ -264,7 +271,9 @@ function AddToCartForm({
             value="buy"
             disabled={disabled}
           >
-            {result === "buy" && saving ? "Memproses…" : "Beli sekarang"}
+            {result === "buy" && saving
+              ? t("common.processing")
+              : t("products.buy")}
           </Button>
           <Button
             className="min-h-12 whitespace-normal rounded-full border-primary font-semibold text-primary"
@@ -274,27 +283,25 @@ function AddToCartForm({
             disabled={disabled}
           >
             {result === "add" && saving
-              ? "Menambahkan…"
-              : "Tambah ke keranjang"}
+              ? t("products.adding")
+              : t("products.toCart")}
           </Button>
         </div>
         {!admin && (result === "add" || result === "buy") && error ? (
           <Status tone="error">{error}</Status>
         ) : !admin && loadError ? (
           <Status tone="error">
-            {loadError}{" "}
+            {translateMessage(t, loadError)}{" "}
             <Link
               className="font-semibold underline underline-offset-4"
               to={routes.cart}
             >
-              Buka keranjang
+              {t("products.openCart")}
             </Link>
           </Status>
         ) : null}
         {result === "error" ? (
-          <Status tone="error">
-            Pilih variasi dan masukkan jumlah yang valid.
-          </Status>
+          <Status tone="error">{t("products.invalid")}</Status>
         ) : null}
       </form>
       {loginOpen && !accountId ? (
@@ -305,6 +312,7 @@ function AddToCartForm({
 }
 
 export default function ProductDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const viewId = useId();
   const key = JSON.stringify([viewId, id]);
@@ -318,7 +326,7 @@ export default function ProductDetailPage() {
   if (productById.key !== key || productById.isLoading)
     return (
       <div className="px-6  pb-12 pt-8 tablet:pb-16 tablet:pt-12 lg:pb-20 lg:pt-16">
-        <Status>Memuat produk…</Status>
+        <Status>{t("products.loading")}</Status>
       </div>
     );
   if (productById.error) return <PageError error={productById.error} />;
@@ -332,27 +340,28 @@ export default function ProductDetailPage() {
 }
 
 function ProductDetails({ product, categories }) {
+  const { t } = useTranslation();
   const photoRef = useRef(null);
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
   const selected = categories.find(({ id }) => id === categoryId);
   const price = selected
     ? formatPrice(product.variantPrices?.[selected.name] ?? product.price)
-    : formatProductPrice(product);
-  const type = coverType(product.name);
+    : formatProductPrice(product, t);
+  const type = coverType(product.name, t);
   return (
     <section
       className="shop-container shop-page !pt-4 tablet:!pt-8"
       aria-labelledby="product-title"
     >
       <nav
-        aria-label="Jejak navigasi"
+        aria-label={t("common.breadcrumb")}
         className="mb-6 flex flex-wrap items-center gap-x-1 gap-y-1 break-anywhere text-sm text-muted"
       >
         <Link
           to={routes.product.index}
           className="inline-flex min-h-6 items-center font-medium underline underline-offset-2"
         >
-          Koleksi
+          {t("nav.collection")}
         </Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{product.name}</span>

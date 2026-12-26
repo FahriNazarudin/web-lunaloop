@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Check, Package } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router";
@@ -8,6 +9,7 @@ import { Button } from "../../components/ui/button";
 import { orderDetailPath, routes } from "../../utils/routes";
 
 function Confirmation({ id }) {
+  const { t } = useTranslation();
   const { state } = useLocation();
   const [order, setOrder] = useState(null);
   const [error, setError] = useState(false);
@@ -40,16 +42,16 @@ function Confirmation({ id }) {
   if (error)
     return (
       <div className="shop-container shop-page text-center">
-        <Status tone="error">Status pembayaran belum bisa diperiksa.</Status>
+        <Status tone="error">{t("orders.checkFailed")}</Status>
         <Link className="text-primary underline" to={detail}>
-          Periksa detail pesanan
+          {t("orders.check")}
         </Link>
       </div>
     );
   if (!order)
     return (
       <div className="shop-container shop-page">
-        <Status>Memeriksa pembayaran…</Status>
+        <Status>{t("orders.verifying")}</Status>
       </div>
     );
   if (order.paymentStatus !== "paid") return <Navigate replace to={detail} />;
@@ -67,12 +69,13 @@ function Confirmation({ id }) {
         id="thanks"
         className="max-w-full break-anywhere text-3xl font-bold tracking-tight text-ink tablet:text-5xl"
       >
-        Terima kasih{name && `, ${name}`}!
+        {t("orders.thanks")}
+        {name && `, ${name}`}!
       </h1>
       <p className="mt-5 max-w-lg text-base leading-relaxed text-muted tablet:text-lg">
-        Pembayaran untuk pesanan{" "}
-        <strong className="text-ink">#{id.slice(0, 8)}</strong> berhasil.{" "}
-        Kamu bisa melihat status pengiriman di detail pesanan.
+        {t("orders.paidFor")}{" "}
+        <strong className="text-ink">#{id.slice(0, 8)}</strong>{" "}
+        {t("orders.success")} {t("orders.checkShipping")}
       </p>
       <div className="mt-9 flex w-full max-w-xs flex-col gap-3 tablet:w-auto tablet:max-w-none tablet:flex-row">
         <Button
@@ -80,7 +83,7 @@ function Confirmation({ id }) {
           className="h-14 rounded-full bg-primary px-8 text-base font-semibold text-on-primary hover:bg-primary-hover"
         >
           <Link to={detail}>
-            <Package size={18} aria-hidden="true" /> Lacak pesanan
+            <Package size={18} aria-hidden="true" /> {t("orders.trackOrder")}
           </Link>
         </Button>
         <Button
@@ -88,7 +91,7 @@ function Confirmation({ id }) {
           variant="outline"
           className="h-14 rounded-full border-2 border-primary px-8 text-base font-semibold text-primary hover:bg-tinted-surface hover:text-control-text"
         >
-          <Link to={routes.product.index}>Lanjut belanja</Link>
+          <Link to={routes.product.index}>{t("orders.continue")}</Link>
         </Button>
       </div>
     </section>

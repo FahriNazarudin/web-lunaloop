@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import "./orders.css";
 import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -7,14 +8,11 @@ import RequireSession from "../../components/layout/require-session";
 import { getOrders } from "../../store/order";
 import { formatPrice } from "../../utils/format-idr";
 import { orderDetailPath, productDetailPath } from "../../utils/routes";
-import {
-  OrderImage,
-  orderDate,
-  paymentLabels,
-  shippingLabels,
-} from "./order-summary";
+import { OrderImage, useOrderFormat } from "./order-summary";
 
 function OrderListEntry({ order }) {
+  const { t } = useTranslation();
+  const { orderDate, paymentLabels, shippingLabels } = useOrderFormat();
   const detail = orderDetailPath(order.id);
   const quantity = order.items.reduce((sum, item) => sum + item.quantity, 0);
   const shipping = order.paymentStatus === "paid" && order.shippingStatus;
@@ -26,7 +24,7 @@ function OrderListEntry({ order }) {
       <Link
         to={detail}
         className="flex flex-wrap items-center gap-3 font-semibold text-primary hover:underline"
-        aria-label={`Pesanan #${number}`}
+        aria-label={t("orders.number", { number })}
       >
         <span className="flex -space-x-3">
           {order.items.slice(0, 3).map((item) => (
@@ -53,7 +51,9 @@ function OrderListEntry({ order }) {
       </span>
       <div className="flex flex-wrap items-baseline gap-x-2">
         <strong className="font-semibold">{formatPrice(order.total)}</strong>
-        <span className="text-sm text-muted">untuk {quantity} item</span>
+        <span className="text-sm text-muted">
+          {t("orders.forItems", { count: quantity })}
+        </span>
       </div>
       <div className="col-start-2 row-span-2 row-start-2 flex flex-wrap justify-end gap-2 lg:col-auto lg:row-auto">
         {shipping === "shipped" && (
@@ -61,7 +61,7 @@ function OrderListEntry({ order }) {
             className="order-action order-solid"
             to={detail + "#pengiriman"}
           >
-            Lacak
+            {t("orders.track")}
           </Link>
         )}
         {shipping === "delivered" &&
@@ -71,15 +71,15 @@ function OrderListEntry({ order }) {
               className="order-action"
               to={productDetailPath(order.items[0].productId)}
             >
-              Beli lagi
+              {t("orders.buyAgain")}
             </Link>
           )}
         <Link
           className="order-action"
-          aria-label={`Lihat pesanan #${number}`}
+          aria-label={t("orders.view", { number })}
           to={detail}
         >
-          Lihat
+          {t("common.view")}
         </Link>
       </div>
     </div>
@@ -87,6 +87,7 @@ function OrderListEntry({ order }) {
 }
 
 function OrderList() {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
   const viewId = useId();
@@ -103,31 +104,31 @@ function OrderList() {
   return (
     <div className="shop-container shop-page">
       <h1 className="mb-6 text-2xl font-bold tracking-tight tablet:mb-10 tablet:text-3xl">
-        Pesanan saya
+        {t("nav.account.orders")}
       </h1>
       {data?.orders.length > 0 && (
         <div
           aria-hidden="true"
           className="order-row order-label hidden gap-x-3 pb-4 lg:grid"
         >
-          <span>Pesanan</span>
-          <span>Tanggal</span>
-          <span>Status</span>
-          <span>Total</span>
+          <span>{t("orders.title")}</span>
+          <span>{t("common.date")}</span>
+          <span>{t("common.status")}</span>
+          <span>{t("common.total")}</span>
         </div>
       )}
       <TableDetailLayout
-        caption="Daftar pesanan"
+        caption={t("orders.list")}
         rows={data?.orders}
         view="card"
         showViewToggle={false}
         cardGridClassName="gap-0 divide-y divide-outline border-y border-outline lg:grid-cols-1"
         renderCard={(order) => <OrderListEntry order={order} />}
         loading={!data && !error}
-        loadingText="Memuat pesanan…"
+        loadingText={t("orders.loading")}
         error={error}
         onRetry={() => setRevision((current) => current + 1)}
-        emptyText="Belum ada pesanan."
+        emptyText={t("orders.empty")}
         pagination={
           (page > 1 || data?.hasMore) && {
             page,
