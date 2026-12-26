@@ -12,3 +12,10 @@ export const appUrl = new URL(
   process.env.APP_URL ||
     (vercelHost ? `https://${vercelHost}` : "http://localhost:5173"),
 );
+export const appOrigins = [appUrl.origin];
+if (process.env.APP_ALIAS_URL) {
+  const alias = new URL(process.env.APP_ALIAS_URL);
+  if (alias.protocol !== "https:")
+    throw new Error("APP_ALIAS_URL harus menggunakan HTTPS.");
+  appOrigins.push(alias.origin);
+}

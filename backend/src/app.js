@@ -12,7 +12,7 @@ import { contactRouter } from "../routes/contact.js";
 import { carts } from "../routes/carts.js";
 import { orderPayments, orders } from "../routes/orders.js";
 import { products } from "../routes/products.js";
-import { appUrl } from "./config.js";
+import { appOrigins, appUrl } from "./config.js";
 
 const frontend = fileURLToPath(
   new URL("../../frontend/dist/", import.meta.url),
@@ -30,16 +30,18 @@ export function createApp(sendResetEmail, sendContactEmail) {
     next();
   });
 
-  api.use(cors({ origin: appUrl.origin, credentials: true }));
+  api.use(cors({ origin: appOrigins, credentials: true }));
   api.use((req, _res, next) => {
     const origin = req.get("Origin");
+    const trusted = appOrigins.includes(origin);
     if (
       !["GET", "HEAD", "OPTIONS"].includes(req.method) &&
       origin &&
-      origin !== appUrl.origin
+      !trusted
     ) {
       throw { name: "RequestOriginForbidden" };
     }
+    req.appOrigin = trusted ? origin : appUrl.origin;
     next();
   });
   api.use(express.json({ limit: "16kb" }), cookieParser());

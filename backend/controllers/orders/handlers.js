@@ -115,6 +115,7 @@ export async function checkout(req, res, next) {
       req.user,
       selectedIds(req.body),
       req.body?.shipping,
+      req.appOrigin,
     );
     if (result.message) {
       throw { name: "CheckoutConflict", message: result.message };

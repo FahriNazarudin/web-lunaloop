@@ -6,6 +6,8 @@ import { after, before, test } from "node:test";
 import Midtrans from "midtrans-client";
 
 process.env.JWT_SECRET = "lunaloop-http-test-secret-not-for-production";
+process.env.APP_URL = "https://shop.example.test";
+process.env.APP_ALIAS_URL = "https://alias.example.test";
 process.env.MIDTRANS_CLIENT_KEY = "SB-Mid-client-test";
 process.env.MIDTRANS_SERVER_KEY = "lunaloop-test-key";
 process.env.MIDTRANS_IS_PRODUCTION = "false";
@@ -31,6 +33,23 @@ before(async () => {
 after(async () => {
   if (server?.listening) await new Promise((resolve) => server.close(resolve));
   await prisma?.$disconnect();
+});
+
+test("storefront and alias accept form requests only from trusted origins", async () => {
+  for (const origin of [process.env.APP_URL, process.env.APP_ALIAS_URL]) {
+    const response = await request("/auth/login", {
+      method: "POST",
+      headers: { Origin: origin },
+    });
+    assert.equal(response.status, 400);
+    assert.equal(response.headers.get("access-control-allow-origin"), origin);
+  }
+  const blocked = await request("/auth/login", {
+    method: "POST",
+    headers: { Origin: "https://unrelated.example.test" },
+  });
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.headers.get("access-control-allow-origin"), null);
 });
 
 test("API errors use JSON for invalid input and unknown routes", async () => {

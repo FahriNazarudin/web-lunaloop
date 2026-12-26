@@ -22,7 +22,7 @@ export async function getShippingOptions(user, itemIds) {
   return shippingOptions(user.address, coverCount(rows));
 }
 
-export async function createOrder(user, itemIds, requested) {
+export async function createOrder(user, itemIds, requested, appOrigin) {
   const {
     name: recipientName,
     phone: recipientPhone,
@@ -123,7 +123,7 @@ export async function createOrder(user, itemIds, requested) {
         recipientPhone,
         shippingAddress,
       };
-      const { url, payment } = await createPayment(order, user);
+      const { url, payment } = await createPayment(order, user, appOrigin);
       await tx.order.create({
         data: {
           ...order,

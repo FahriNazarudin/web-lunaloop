@@ -22,8 +22,8 @@ export function createServerApp() {
   jwtSecret();
   const mailer = SMTP_URL ? nodemailer.createTransport(SMTP_URL) : null;
   return createApp(
-    async (email, value) => {
-      const link = new URL("/reset-password", appUrl);
+    async (email, value, appOrigin) => {
+      const link = new URL("/reset-password", appOrigin);
       link.searchParams.set("token", value);
       if (!mailer) {
         console.info(`[dev] Tautan reset untuk ${email}: ${link}`);

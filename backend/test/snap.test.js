@@ -27,11 +27,15 @@ test("Snap checkout and resuming an order use the same public credentials", asyn
       redirect_url: url,
     }),
   );
-  const result = await createPayment({ id: "order-1", total: 12000 }, {});
+  const result = await createPayment(
+    { id: "order-1", total: 12000 },
+    {},
+    "https://alias.example.test",
+  );
   assert.deepEqual(result, { url, payment });
   assert.equal(
-    new URL(create.mock.calls[0].arguments[0].callbacks.finish).pathname,
-    "/orders/order-1/thank-you",
+    create.mock.calls[0].arguments[0].callbacks.finish,
+    "https://alias.example.test/orders/order-1/thank-you",
   );
   assert.deepEqual(snapOptions(origin + "/snap/v2/vtweb/test-token"), payment);
   assert.equal(

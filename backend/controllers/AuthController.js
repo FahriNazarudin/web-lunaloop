@@ -156,7 +156,7 @@ export function forgotPassword(sendResetEmail) {
         return value;
       });
       if (value) {
-        sendResetEmail(email, value).catch((err) =>
+        sendResetEmail(email, value, req.appOrigin).catch((err) =>
           console.error("Pengiriman email reset gagal:", err.message),
         );
       }

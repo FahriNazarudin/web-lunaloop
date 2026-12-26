@@ -25,7 +25,7 @@ export function snapOptions(redirectUrl) {
   return token ? { token, clientKey, isProduction } : null;
 }
 
-export async function createPayment(order, customer) {
+export async function createPayment(order, customer, appOrigin = appUrl.origin) {
   if (!serverKey || !clientKey) throw new MidtransUnavailable();
 
   try {
@@ -38,7 +38,7 @@ export async function createPayment(order, customer) {
       },
       credit_card: { secure: true },
       callbacks: {
-        finish: new URL(`/orders/${order.id}/thank-you`, appUrl).href,
+        finish: new URL(`/orders/${order.id}/thank-you`, appOrigin).href,
       },
     });
     const payment = snapOptions(url);
