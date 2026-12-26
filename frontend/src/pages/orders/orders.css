@@ -85,11 +85,41 @@
   }
 }
 @media print {
+  #root:has(.order-receipt),
+  .shop-theme:has(.order-receipt) {
+    display: block;
+    min-height: 0;
+  }
   .shop-theme:has(.order-receipt) > :is(.store-nav, footer),
-  .order-receipt :is(button, a) {
+  .order-receipt button {
     display: none;
   }
-  .order-receipt li {
+  .order-receipt {
+    padding: 0;
+    color: black;
+    --muted: #333;
+    --line: #bbb;
+    --surface: white;
+  }
+  .order-receipt > dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-radius: 0;
+    background: white;
+  }
+  .order-receipt > dl > :last-child {
+    display: none; /* Email is included in the shipping address. */
+  }
+  .order-receipt > .grid:has(section) {
+    display: block;
+    margin-top: 1rem;
+  }
+  .order-receipt :is(li, dl) {
     break-inside: avoid;
+  }
+  .order-receipt :is(li, dl > div) {
+    padding-block: 0.4rem;
+  }
+  .order-receipt :is(dd, li, address) {
+    font-size: 10pt;
   }
 }

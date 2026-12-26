@@ -110,7 +110,7 @@ export function AuthNavbar() {
   );
 }
 
-export default function Navbar({ orderDetail = false }) {
+export default function Navbar({ thankYou = false }) {
   const [language, selectLanguage] = useNavLanguage();
   const copy = navCopy[language];
   const user = useSelector((state) => state.auth.session.user);
@@ -120,7 +120,7 @@ export default function Navbar({ orderDetail = false }) {
     event.currentTarget.closest("[popover]").hidePopover();
   }
 
-  if (orderDetail) {
+  if (thankYou) {
     return (
       <header className="store-nav sticky top-0 z-30" lang={language}>
         <div className="shop-container store-nav-content relative flex items-center justify-center tablet:justify-between">

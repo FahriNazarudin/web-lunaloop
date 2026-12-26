@@ -7,7 +7,6 @@ export default function StorefrontLayout() {
   const navigation = useNavigation();
   const { pathname } = useLocation();
   const thankYou = matchPath(routes.order.thankYou, pathname);
-  const orderDetail = Boolean(matchPath(routes.order.detail, pathname) || thankYou);
   const showFooter = !matchPath(routes.product.detail, pathname) && !thankYou;
   return (
     <>
@@ -18,7 +17,7 @@ export default function StorefrontLayout() {
         Langsung ke konten
       </a>
       <div className="shop-theme flex min-h-dvh flex-1 flex-col">
-        <Navbar orderDetail={orderDetail} />
+        <Navbar thankYou={Boolean(thankYou)} />
         <main
           id="main-content"
           tabIndex={-1}

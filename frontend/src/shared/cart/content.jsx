@@ -38,7 +38,7 @@ function QuantityControl({ item, saving, maxQuantity, onAdjust }) {
         type="button"
         variant="ghost"
         size="icon"
-        className="size-11 shrink-0"
+        className="size-11 shrink-0 rounded-full hover:bg-transparent hover:text-control-line"
         aria-label={`Kurangi jumlah ${label}`}
         disabled={saving || item.quantity === 1}
         onClick={() => onAdjust(-1)}
@@ -52,7 +52,7 @@ function QuantityControl({ item, saving, maxQuantity, onAdjust }) {
         type="button"
         variant="ghost"
         size="icon"
-        className="size-11 shrink-0"
+        className="size-11 shrink-0 rounded-full hover:bg-transparent hover:text-control-line"
         aria-label={`Tambah jumlah ${label}`}
         disabled={saving || item.quantity >= maxQuantity}
         onClick={() => onAdjust(1)}
@@ -108,7 +108,7 @@ function CartItemCard({ item, busy, maxQuantity, onAdjust, onRemove }) {
         type="button"
         variant="ghost"
         size="icon"
-        className="col-start-3 row-start-1 size-11 text-muted hover:text-error-text tablet:col-start-6"
+        className="col-start-3 row-start-1 size-11 text-muted hover:bg-transparent hover:text-error-text tablet:col-start-6"
         aria-label={`Hapus ${item.name} variasi ${item.categoryName}`}
         disabled={busy}
         onClick={onRemove}

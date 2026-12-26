@@ -1,17 +1,10 @@
-import {
-  Copy,
-  FileDown,
-  Mail,
-  Phone,
-  ReceiptText,
-  UserRound,
-} from "lucide-react";
+import { Copy, FileDown, Mail, Phone, ReceiptText } from "lucide-react";
 import toast from "react-hot-toast";
 import "./orders.css";
 import { productionDays, productionEnd, arrivalEstimate } from "./preorder";
 import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useLocation, useParams } from "react-router";
+import { useLocation, useParams } from "react-router";
 import { useSnapPayment } from "../../shared/use-snap-payment";
 import Status from "../../components/common/status";
 import RequireSession from "../../components/layout/require-session";
@@ -19,8 +12,7 @@ import { Card, CardTitle } from "../../components/ui/card";
 import { Button } from "../../components/ui/button";
 import { getOrderDetail, leaveOrderDetail } from "../../store/order";
 import { formatPrice } from "../../utils/format-idr";
-import { routes } from "../../utils/routes";
-import { orderDate, OrderImage, paymentLabels } from "./order-summary";
+import { orderDate, OrderImage, paymentLabels, shippingLabels } from "./order-summary";
 
 function OrderDetailView({ id }) {
   const [revision, setRevision] = useState(0);
@@ -59,6 +51,12 @@ function OrderDetailView({ id }) {
       )}
       {order ? (
         <>
+          <div className="mb-4 hidden items-baseline justify-between print:flex">
+            <strong className="text-xl">LunaLoop</strong>
+            {order.paymentStatus === "paid" && (
+              <span>Status pesanan: {shippingLabels[order.shippingStatus]}</span>
+            )}
+          </div>
           <OrderHeader order={order} email={email} />
           <div className="mt-8 grid items-start gap-8 lg:mt-12 lg:grid-cols-[minmax(0,1.44fr)_minmax(0,1fr)] xl:gap-14">
             <OrderSummary order={order} email={email} loading={loading} />
@@ -172,7 +170,7 @@ function OrderSummary({ order, email, loading }) {
       >
         {order.items.map((item) => (
           <li key={item.id} className="flex items-center gap-4 py-4">
-            <div className="relative shrink-0">
+            <div className="relative shrink-0 print:hidden">
               <OrderImage
                 item={item}
                 className="size-14 rounded-2xl sm:size-16"
@@ -185,6 +183,9 @@ function OrderSummary({ order, email, loading }) {
             <div className="min-w-0 flex-1 break-anywhere text-sm sm:text-base">
               <p className="font-semibold">{item.productName}</p>
               <p className="mt-1 text-sm text-muted">{item.categoryName}</p>
+              <p className="hidden print:block">
+                {item.quantity} × {formatPrice(item.unitPrice)}
+              </p>
             </div>
             <span className="text-right text-sm font-semibold tabular-nums sm:text-base">
               {formatPrice(item.quantity * item.unitPrice)}
@@ -314,7 +315,7 @@ function Progress({ order, children }) {
     <aside
       id="pengiriman"
       tabIndex={-1}
-      className="scroll-mt-24 rounded-3xl border border-outline bg-surface p-5 outline-none tablet:p-7"
+      className="print:hidden scroll-mt-24 rounded-3xl border border-outline bg-surface p-5 outline-none tablet:p-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold tracking-tight">Status pesanan</h2>
@@ -373,9 +374,6 @@ function Progress({ order, children }) {
         <button className="order-action" onClick={() => window.print()}>
           <FileDown size={16} /> Cetak / PDF
         </button>
-        <Link className="order-action" to={routes.profile}>
-          <UserRound size={16} /> Akun saya
-        </Link>
       </div>
     </aside>
   );
