@@ -21,7 +21,7 @@ export default function Contact() {
   const { t } = useTranslation();
   return (
     <>
-      <header className="shop-container pb-[clamp(2rem,3vw,3rem)] pt-3 tablet:pt-5">
+      <header className="container pb-[clamp(2rem,3vw,3rem)] pt-3 tablet:pt-5">
         <div className="mt-[clamp(2rem,4vw,3.5rem)]">
           <p className={labelStyle}>{t("common.contact")}</p>
           <h1 className="mt-4 text-balance text-[clamp(2.75rem,1.6rem+3vw,4.5rem)] font-light leading-[1.04] tracking-[-0.035em]">
@@ -33,7 +33,7 @@ export default function Contact() {
         </div>
       </header>
 
-      <div className="shop-container grid items-start gap-[clamp(2.5rem,5vw,6rem)] pb-[clamp(3rem,6vw,6rem)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="container grid items-start gap-[clamp(2.5rem,5vw,6rem)] pb-[clamp(3rem,6vw,6rem)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <ContactForm />
         <ContactChannels />
       </div>
@@ -96,7 +96,7 @@ function ContactForm() {
       aria-labelledby="contact-title"
       onSubmit={submit}
       onChange={clearFeedback}
-      className="min-w-0 scroll-mt-[var(--store-header-height)] rounded-panel bg-surface p-[clamp(1.25rem,3vw,2.75rem)]"
+      className="min-w-0 scroll-mt-header rounded-panel bg-surface p-[clamp(1.25rem,3vw,2.75rem)]"
     >
       <h2
         id="contact-title"
@@ -242,7 +242,7 @@ function Collection() {
       className={`bg-surface ${sectionSpace}`}
       aria-labelledby="collection-title"
     >
-      <div className="shop-container grid gap-[clamp(2rem,4vw,4rem)] lg:grid-cols-[0.9fr_1.4fr]">
+      <div className="container grid gap-[clamp(2rem,4vw,4rem)] lg:grid-cols-[0.9fr_1.4fr]">
         <div>
           <img
             className="aspect-[4/3] w-full rounded-panel object-cover object-[50%_40%]"
@@ -303,7 +303,7 @@ function Questions() {
     <section
       id="pertanyaan"
       aria-labelledby="questions-title"
-      className={`shop-container grid scroll-mt-[var(--store-header-height)] items-start gap-[clamp(2.5rem,6vw,7rem)] lg:grid-cols-[0.7fr_1.3fr] ${sectionSpace}`}
+      className={`container grid scroll-mt-header items-start gap-[clamp(2.5rem,6vw,7rem)] lg:grid-cols-[0.7fr_1.3fr] ${sectionSpace}`}
     >
       <div className="lg:sticky lg:top-[calc(var(--store-header-height)+2rem)]">
         <p className={labelStyle}>{t("contact.faqLabel")}</p>

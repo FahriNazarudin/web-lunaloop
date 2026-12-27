@@ -89,8 +89,8 @@ export default function AuthForm({ mode, inDialog = false }) {
           key={reset ? token : mode}
           className={
             !inDialog && (login || registering)
-              ? "grid min-h-[19.25rem] content-between gap-5"
-              : "grid gap-5"
+              ? "group/fields grid min-h-[19.25rem] content-between gap-5"
+              : "group/fields grid gap-5"
           }
           onSubmit={submit}
           useFormProps={{
@@ -163,7 +163,7 @@ export default function AuthForm({ mode, inDialog = false }) {
               </FieldGroup>
               {error && Object.keys(errors).length === 0 ? (
                 <p
-                  className="break-anywhere text-sm text-error-text"
+                  className="[overflow-wrap:anywhere] text-sm text-error-text"
                   role="alert"
                 >
                   {translateMessage(t, error)}
@@ -173,8 +173,8 @@ export default function AuthForm({ mode, inDialog = false }) {
                 <Link
                   className={
                     inDialog
-                      ? "-my-3 inline-flex min-h-11 items-center justify-self-end text-sm font-medium underline underline-offset-4"
-                      : "-my-2 inline-flex min-h-11 items-center justify-self-end text-sm font-semibold underline underline-offset-4"
+                      ? "-my-3 inline-flex min-h-11 items-center justify-self-end text-control-text text-sm font-medium underline underline-offset-4"
+                      : "-my-2 inline-flex min-h-11 items-center justify-self-end text-control-text text-sm font-semibold underline underline-offset-4"
                   }
                   to={routes.auth.forgotPassword}
                   state={state}
@@ -183,7 +183,7 @@ export default function AuthForm({ mode, inDialog = false }) {
                 </Link>
               ) : null}
               <Button
-                className="min-h-11 w-full"
+                className="min-h-12 w-full rounded-full"
                 type="submit"
                 disabled={request.pending}
               >
@@ -194,10 +194,10 @@ export default function AuthForm({ mode, inDialog = false }) {
         </Form>
       )}
       {message || invalidLink ? null : (
-        <p className="mt-5 text-center text-sm text-muted auth-links">
+        <p className="mt-5 text-center text-sm text-muted">
           {screen.prompt && `${screen.prompt} `}
           <Link
-            className="font-semibold underline underline-offset-4"
+            className="inline-flex min-h-11 items-center text-control-text font-semibold underline underline-offset-4"
             to={login ? routes.auth.register : routes.auth.login}
             state={state}
           >

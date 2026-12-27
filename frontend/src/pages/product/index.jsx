@@ -5,6 +5,7 @@ import { selectProductList } from "@/store/product/selector";
 import { getProductList } from "@/store/actions";
 import { PageError } from "../not-found";
 import { useSearchParams } from "react-router";
+import { searchFocus } from "@/components/ui/field";
 import { Search } from "lucide-react";
 import { EmptyCatalog, ProductGrid } from "../../shared/product/product-grid";
 import { TableDetailPagination } from "../../components/common/table-detail-layout";
@@ -60,8 +61,8 @@ export default function ProductListPage() {
   }
 
   return (
-    <div className="shop-container shop-page">
-      <h1 className="shop-heading">{t("nav.collection")}</h1>
+    <div className="container pt-6 pb-10 tablet:py-12">
+      <h1 className="text-heading text-primary">{t("nav.collection")}</h1>
       <p className="mt-1 text-sm text-muted">
         <span className="tablet:hidden">{t("products.shortDescription")}</span>
         <span className="hidden tablet:inline">
@@ -72,7 +73,7 @@ export default function ProductListPage() {
         <label className="mb-1 block text-sm font-semibold" htmlFor={viewId}>
           {t("common.findProducts")}
         </label>
-        <div className="catalog-search">
+        <div className="relative max-w-lg">
           <Search
             className="pointer-events-none absolute left-4 top-3.5 text-muted"
             size={20}
@@ -85,7 +86,7 @@ export default function ProductListPage() {
             maxLength={120}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t("products.search")}
-            className="h-12 w-full rounded-full border border-control-line bg-paper pl-11 pr-4 text-sm placeholder:text-control-muted"
+            className={`${searchFocus} h-12 w-full rounded-full border border-control-line bg-paper pl-11 pr-4 text-sm placeholder:text-control-muted`}
           />
         </div>
       </div>
@@ -103,7 +104,7 @@ export default function ProductListPage() {
           hasMore={hasMore}
           disabled={searchPending}
           onPageChange={goToPage}
-          className="catalog-pagination mt-10 tablet:mt-12"
+          className="mt-10 tablet:mt-12 [&_[data-slot=pagination-link]]:size-11 [&_[data-slot=pagination-link]]:rounded-full [&_[data-slot=pagination-link]]:border [&_[data-slot=pagination-link]]:border-outline [&_[aria-current=page]]:!border-[var(--primary-text)] [&_[aria-current=page]]:bg-primary [&_[aria-current=page]]:text-on-primary"
         />
       )}
     </div>

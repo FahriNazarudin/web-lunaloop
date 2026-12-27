@@ -54,7 +54,10 @@ function QuantityControl({ item, saving, maxQuantity, onAdjust }) {
       >
         <Minus size={16} aria-hidden="true" />
       </Button>
-      <span className="min-w-6 break-anywhere px-1" aria-live="polite">
+      <span
+        className="min-w-6 [overflow-wrap:anywhere] px-1"
+        aria-live="polite"
+      >
         {item.quantity}
       </span>
       <Button
@@ -86,7 +89,7 @@ function CartItemCard({ item, busy, maxQuantity, onAdjust, onRemove }) {
           <img className="size-full object-cover" src={item.imageUri} alt="" />
         )}
       </div>
-      <div className="min-w-0 break-anywhere">
+      <div className="min-w-0 [overflow-wrap:anywhere]">
         <h2 className="font-semibold">
           <Link
             className="hover:underline"
@@ -100,7 +103,7 @@ function CartItemCard({ item, busy, maxQuantity, onAdjust, onRemove }) {
           {formatPrice(item.price)}
         </p>
       </div>
-      <span className="hidden break-anywhere text-sm tabular-nums tablet:block">
+      <span className="hidden [overflow-wrap:anywhere] text-sm tabular-nums tablet:block">
         {formatPrice(item.price)}
       </span>
       <div className="col-span-3 row-start-2 flex flex-wrap items-center justify-between gap-3 tablet:contents">
@@ -110,7 +113,7 @@ function CartItemCard({ item, busy, maxQuantity, onAdjust, onRemove }) {
           maxQuantity={maxQuantity}
           onAdjust={onAdjust}
         />
-        <span className="break-anywhere text-right text-sm font-semibold tabular-nums">
+        <span className="[overflow-wrap:anywhere] text-right text-sm font-semibold tabular-nums">
           {formatPrice(subtotal(item))}
         </span>
       </div>
@@ -185,7 +188,7 @@ export default function CartContent() {
   }
 
   return (
-    <section className="shop-container shop-page" aria-busy={busy}>
+    <section className="container pt-6 pb-10 tablet:py-12" aria-busy={busy}>
       {error && <Status tone="error">{error}</Status>}
 
       <div

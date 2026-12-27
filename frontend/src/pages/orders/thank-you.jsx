@@ -27,7 +27,7 @@ function Confirmation({ id }) {
 
   if (error)
     return (
-      <div className="shop-container shop-page text-center">
+      <div className="container pt-6 pb-10 tablet:py-12 text-center">
         <Status tone="error">{t("orders.checkFailed")}</Status>
         <Link className="text-primary underline" to={detail}>
           {t("orders.check")}
@@ -36,7 +36,7 @@ function Confirmation({ id }) {
     );
   if (!order)
     return (
-      <div className="shop-container shop-page">
+      <div className="container pt-6 pb-10 tablet:py-12">
         <Status>{t("orders.verifying")}</Status>
       </div>
     );
@@ -45,7 +45,7 @@ function Confirmation({ id }) {
   const name = order.recipientName.trim().split(/\s+/)[0];
   return (
     <section
-      className="shop-container flex min-h-[70dvh] flex-col items-center justify-center py-16 text-center"
+      className="container flex min-h-[70dvh] flex-col items-center justify-center py-16 text-center"
       aria-labelledby="thanks"
     >
       <div className="mb-8 grid size-20 place-items-center rounded-full border-[3px] border-success-text bg-success-surface text-success-text tablet:size-24">
@@ -53,7 +53,7 @@ function Confirmation({ id }) {
       </div>
       <h1
         id="thanks"
-        className="max-w-full break-anywhere text-3xl font-bold tracking-tight text-ink tablet:text-5xl"
+        className="max-w-full [overflow-wrap:anywhere] text-3xl font-bold tracking-tight text-ink tablet:text-5xl"
       >
         {t("orders.thanks")}
         {name && `, ${name}`}!

@@ -168,20 +168,28 @@ function ProfileContent({ user }) {
   }
 
   return (
-    <section className="shop-container shop-page [&_.common-button]:!rounded-2xl">
+    <section className="container pt-6 pb-10 tablet:py-12">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3 tablet:mb-8">
-        <h1 className="shop-heading">{t("profile.details")}</h1>
+        <h1 className="text-heading text-primary">{t("profile.details")}</h1>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" to={routes.order.index}>
+          <Button
+            className="rounded-2xl"
+            variant="outline"
+            to={routes.order.index}
+          >
             {t("nav.account.orders")}
           </Button>
-          <Button variant="outline" to={routes.product.index}>
+          <Button
+            className="rounded-2xl"
+            variant="outline"
+            to={routes.product.index}
+          >
             {t("home.explore")}
           </Button>
         </div>
       </header>
       <form
-        className="profile-form"
+        className="group/fields"
         noValidate
         onSubmit={saveProfile}
         onChange={(event) => {
@@ -292,7 +300,7 @@ function ProfileContent({ user }) {
                     required
                     value={country}
                     onChange={(event) => setCountry(event.target.value)}
-                    className="h-11 w-full min-w-0 rounded-2xl border border-input bg-paper px-3 text-base font-normal"
+                    className="aria-[invalid=true]:!border-error-text focus:border-control-text focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-outline h-11 w-full min-w-0 rounded-2xl border border-input bg-paper px-3 text-base font-normal"
                   >
                     <option value="">{t("address.selectCountry")}</option>
                     <option value="ID">Indonesia</option>
@@ -353,7 +361,11 @@ function ProfileContent({ user }) {
                   error={fieldErrors.confirmPassword}
                 />
               </FieldGroup>
-              <Button className="mt-6" type="submit" disabled={saving}>
+              <Button
+                className="mt-6 rounded-2xl"
+                type="submit"
+                disabled={saving}
+              >
                 {saving ? t("common.saving") : t("common.saveChanges")}
               </Button>
             </CardContent>

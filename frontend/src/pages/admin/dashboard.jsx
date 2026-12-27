@@ -192,7 +192,7 @@ export default function AdminDashboard() {
 function DashboardMetric({ title, value, to, Icon, loading }) {
   const { t, i18n } = useTranslation();
   return (
-    <Card className="admin-panel min-w-0">
+    <Card className="rounded-panel border border-outline bg-paper min-w-0">
       <Link
         to={to}
         className="flex h-full flex-col rounded-[inherit] hover:bg-surface focus-visible:!outline-offset-2"
@@ -211,7 +211,7 @@ function DashboardMetric({ title, value, to, Icon, loading }) {
               aria-hidden="true"
             />
           ) : (
-            <p className="break-anywhere text-xl font-semibold tabular-nums tracking-tight">
+            <p className="[overflow-wrap:anywhere] text-xl font-semibold tabular-nums tracking-tight">
               {value == null ? "—" : value.toLocaleString(i18n.language)}
             </p>
           )}
@@ -232,7 +232,7 @@ function DashboardActivity({
 }) {
   const { t } = useTranslation();
   return (
-    <Card className="admin-panel min-w-0">
+    <Card className="rounded-panel border border-outline bg-paper min-w-0">
       <CardHeader className="p-0">
         <CardTitle className="text-base" role="heading" aria-level={3}>
           <Link
@@ -273,7 +273,7 @@ function ActivityRow({ Icon, name, detail, status, positive }) {
         <Icon className="size-4" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="break-anywhere text-sm font-medium leading-tight">
+        <p className="[overflow-wrap:anywhere] text-sm font-medium leading-tight">
           {name}
         </p>
         <p className="mt-0.5 text-xs text-muted">{detail}</p>

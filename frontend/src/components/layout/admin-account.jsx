@@ -9,7 +9,7 @@ export default function AdminAccount() {
 
   return (
     <nav
-      className="admin-header-controls store-nav flex shrink-0 items-center gap-2 [--store-nav-panel-right:0.75rem] sm:[--store-nav-panel-right:1.25rem]"
+      className="flex shrink-0 items-center gap-2 [--panel-right:0.75rem] sm:[--panel-right:1.25rem]"
       aria-label={menu}
     >
       <LanguageButton />

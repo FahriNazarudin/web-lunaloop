@@ -9,7 +9,8 @@ import Status from "../../components/common/status";
 import RequireSession from "../../components/layout/require-session";
 import { Button } from "../../components/ui/button";
 import { getOrderById, resetOrderById } from "@/store/actions";
-import OrderReceipt from "./order-receipt";
+import { primaryOrderAction } from "./order-summary";
+import OrderReceipt, { receiptPrint } from "./order-receipt";
 
 function OrderDetailView({ id }) {
   const { t } = useTranslation();
@@ -36,7 +37,10 @@ function OrderDetailView({ id }) {
   }
 
   return (
-    <div className="shop-container shop-page order-receipt">
+    <div
+      id="receipt"
+      className={`container pt-6 pb-10 tablet:py-12 ${receiptPrint}`}
+    >
       {error && <Status tone="error">{error}</Status>}
       {error && (
         <Button
@@ -50,10 +54,7 @@ function OrderDetailView({ id }) {
       {order ? (
         <OrderReceipt order={order} email={email} loading={loading}>
           {order.payment && !loading && (
-            <button
-              className="order-action order-solid"
-              onClick={() => pay(order)}
-            >
+            <button className={primaryOrderAction} onClick={() => pay(order)}>
               {t("orders.resume")}
             </button>
           )}

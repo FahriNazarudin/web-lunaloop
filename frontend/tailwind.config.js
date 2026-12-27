@@ -2,6 +2,11 @@
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
+    container: {
+      center: true,
+      padding: "var(--gutter)",
+      screens: { "2xl": "90rem" },
+    },
     screens: {
       compact: "400px",
       mobile: "480px",
@@ -14,6 +19,26 @@ export default {
       "2xl": "1536px",
     },
     extend: {
+      fontSize: {
+        heading: "clamp(1.85rem, 4vw, 3rem)",
+      },
+      spacing: {
+        gutter: "var(--gutter)",
+        header: "var(--store-header-height)",
+        section: "clamp(2.5rem, 5.5vw, 5rem)",
+      },
+      transitionDuration: {
+        control: "var(--control-duration)",
+        panel: "var(--panel-duration)",
+      },
+      transitionTimingFunction: { motion: "var(--motion-ease)" },
+      keyframes: {
+        reveal: {
+          from: { clipPath: "inset(0 var(--gutter))" },
+          to: { clipPath: "inset(0)" },
+        },
+      },
+      animation: { reveal: "reveal linear both" },
       borderRadius: {
         control: "var(--radius)",
         panel: "var(--radius-panel)",

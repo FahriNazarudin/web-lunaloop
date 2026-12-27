@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import { formatAddress } from "../../utils/format-address";
 import { Copy, FileDown, Mail, Phone, ReceiptText } from "lucide-react";
 import toast from "react-hot-toast";
-import "./orders.css";
 import {
   productionDays,
   productionEnd,
@@ -13,7 +12,17 @@ import { useEffect } from "react";
 import { useLocation } from "react-router";
 import { Card, CardTitle } from "../../components/ui/card";
 import { formatPrice } from "../../utils/format-idr";
-import { useOrderFormat, OrderImage, PackingGuide } from "./order-summary";
+import {
+  useOrderFormat,
+  OrderImage,
+  PackingGuide,
+  orderLabel,
+  orderAction,
+  orderBadge,
+} from "./order-summary";
+
+export const receiptPrint =
+  "print:!p-0 print:text-black print:[--muted:#333] print:[--line:#bbb] print:[--surface:white] print:[&_button]:hidden print:[&_li]:break-inside-avoid print:[&_dl]:break-inside-avoid print:[&_li]:py-[0.4rem] print:[&_dl>div]:py-[0.4rem] print:[&_dd]:text-[10pt] print:[&_li]:text-[10pt] print:[&_address]:text-[10pt]";
 
 export default function OrderReceipt({
   order,
@@ -38,8 +47,8 @@ export default function OrderReceipt({
       <div
         className={
           admin
-            ? "mt-8 grid items-start gap-8 xl:grid-cols-[minmax(0,1.44fr)_minmax(0,1fr)] 2xl:gap-14"
-            : "mt-8 grid items-start gap-8 lg:mt-12 lg:grid-cols-[minmax(0,1.44fr)_minmax(0,1fr)] xl:gap-14"
+            ? "mt-8 grid items-start gap-8 print:!mt-4 print:block xl:grid-cols-[minmax(0,1.44fr)_minmax(0,1fr)] 2xl:gap-14"
+            : "mt-8 grid items-start gap-8 print:!mt-4 print:block lg:mt-12 lg:grid-cols-[minmax(0,1.44fr)_minmax(0,1fr)] xl:gap-14"
         }
       >
         <OrderSummary
@@ -100,15 +109,15 @@ function OrderHeader({ order, email, admin }) {
   ];
   return (
     <dl
-      className={`grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-outline bg-outline ${admin ? "xl:grid-cols-5" : "lg:grid-cols-[1fr_1fr_1fr_1fr_1.25fr]"}`}
+      className={`grid grid-cols-2 print:!grid-cols-4 print:rounded-none print:bg-white print:[&>:last-child]:hidden gap-px overflow-hidden rounded-3xl border border-outline bg-outline ${admin ? "xl:grid-cols-5" : "lg:grid-cols-[1fr_1fr_1fr_1fr_1.25fr]"}`}
     >
       {fields.map(([label, value]) => (
         <div
           key={label}
           className={`min-w-0 bg-paper p-4 last:col-span-2 xl:p-5 ${admin ? "xl:last:col-span-1" : "lg:last:col-span-1"}`}
         >
-          <dt className="order-label">{label}</dt>
-          <dd className="mt-2 break-anywhere text-sm font-semibold sm:text-base">
+          <dt className={orderLabel}>{label}</dt>
+          <dd className="mt-2 [overflow-wrap:anywhere] text-sm font-semibold sm:text-base">
             {value}
           </dd>
         </div>
@@ -175,7 +184,7 @@ function OrderSummary({ order, email, loading, admin }) {
                 {item.quantity}
               </span>
             </div>
-            <div className="min-w-0 flex-1 break-anywhere text-sm sm:text-base">
+            <div className="min-w-0 flex-1 [overflow-wrap:anywhere] text-sm sm:text-base">
               <p className="font-semibold">{item.productName}</p>
               <p className="mt-1 text-sm text-muted">{item.categoryName}</p>
               <p
@@ -216,7 +225,7 @@ function OrderSummary({ order, email, loading, admin }) {
           <dd className="text-2xl font-bold">{formatPrice(order.total)}</dd>
         </div>
       </dl>
-      <Card className="mt-4 break-inside-avoid break-anywhere rounded-3xl border-outline bg-surface p-5 shadow-none ">
+      <Card className="mt-4 break-inside-avoid [overflow-wrap:anywhere] rounded-3xl border-outline bg-surface p-5 shadow-none ">
         <CardTitle className="mb-4 flex items-center gap-2.5 text-lg tracking-tight">
           <ReceiptText
             className="text-primary"
@@ -343,7 +352,7 @@ function Progress({ order, admin, children }) {
           {t("orders.status")}
         </h2>
         {ongoing && !dispatched && (
-          <span className="order-badge order-estimate">
+          <span className={orderBadge("shipped")}>
             {estimate
               ? t("orders.arrival", { estimate: formatEstimate(estimate, t) })
               : t("orders.leadTime", { days: productionDays })}
@@ -386,7 +395,7 @@ function Progress({ order, admin, children }) {
                 {label}
               </p>
               {description && (
-                <p className="mt-1 break-anywhere text-sm leading-relaxed text-muted">
+                <p className="mt-1 [overflow-wrap:anywhere] text-sm leading-relaxed text-muted">
                   {description}
                 </p>
               )}
@@ -395,7 +404,7 @@ function Progress({ order, admin, children }) {
       </ol>
       <div className="flex flex-wrap gap-2 border-t border-outline pt-5">
         {children}
-        <button className="order-action" onClick={() => window.print()}>
+        <button className={orderAction} onClick={() => window.print()}>
           <FileDown size={16} /> {t("orders.print")}
         </button>
       </div>

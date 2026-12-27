@@ -143,26 +143,32 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="home-hero">
-        <div className="shop-container home-hero-copy">
-          <h1 className="hero-title">
-            {t("home.title")} <em>{t("home.emphasis")}</em>
+      <section className="grid bg-tinted-surface before:pointer-events-none before:z-[1] before:[grid-area:1/1] before:bg-[linear-gradient(var(--tinted-surface),transparent_6rem)] tablet:before:bg-[linear-gradient(to_right,var(--tinted-surface),transparent_58%)]">
+        <div className="container self-center py-[clamp(1.5rem,4vw,4.5rem)] tablet:z-[2] tablet:[grid-area:1/1]">
+          <h1 className="text-[clamp(2.65rem,7.5vw,6rem)] font-normal leading-[0.98] tracking-[-0.055em] text-ink tablet:text-[clamp(2.9rem,6.1vw,6rem)]">
+            {t("home.title")}{" "}
+            <em className="mt-[0.07em] block text-primary">
+              {t("home.emphasis")}
+            </em>
           </h1>
           <p className="mt-4 max-w-[23rem] text-sm leading-relaxed text-muted tablet:text-base">
             {t("home.description")}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Button className="shop-pill" to={routes.product.index}>
+            <Button pill to={routes.product.index}>
               {t("home.explore")}
               <ArrowRight size={17} aria-hidden="true" />
             </Button>
-            <a className="shop-quiet-pill" href="#komunitas">
+            <a
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-outline bg-paper px-4 py-2 text-sm font-semibold leading-normal text-control-text hover:bg-tinted-surface"
+              href="#komunitas"
+            >
               {t("home.gallery")}
             </a>
           </div>
         </div>
         <img
-          className="home-hero-photo"
+          className="block h-[clamp(17rem,72vw,25rem)] w-full object-cover object-[80%_center] [grid-area:1/1] tablet:h-[clamp(28rem,56.25vw,48rem)] tablet:object-right"
           src="/images/lunaloop-hero.webp"
           alt={t("home.heroAlt")}
           width={1672}
@@ -170,10 +176,10 @@ export default function HomePage() {
           fetchPriority="high"
         />
       </section>
-      <section className="home-section" aria-labelledby="new-collection">
-        <div className="shop-container">
-          <div className="home-section-heading">
-            <h2 id="new-collection" className="shop-heading">
+      <section className="py-section" aria-labelledby="new-collection">
+        <div className="container">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 tablet:mb-8">
+            <h2 id="new-collection" className="text-heading text-primary">
               {t("home.new")}
             </h2>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -187,7 +193,6 @@ export default function HomePage() {
                 <div className="flex gap-2">
                   <Button
                     variant="icon"
-                    className="shop-round"
                     aria-label={t("home.previous")}
                     aria-controls="new-collection-products"
                     disabled={!canScrollBack}
@@ -197,7 +202,6 @@ export default function HomePage() {
                   </Button>
                   <Button
                     variant="icon"
-                    className="shop-round"
                     aria-label={t("home.next")}
                     aria-controls="new-collection-products"
                     disabled={!canScrollForward}
@@ -215,7 +219,7 @@ export default function HomePage() {
             <Status tone="error">{error.message}</Status>
           ) : productCount > 0 ? (
             <div
-              className="collection-scroll catalog-scroll snap-x snap-mandatory overflow-x-auto scroll-smooth motion-reduce:scroll-auto"
+              className="[scrollbar-width:none] [container-type:inline-size] snap-x snap-mandatory overflow-x-auto scroll-smooth motion-reduce:scroll-auto"
               id="new-collection-products"
               ref={catalogRegion}
               onScroll={updateCatalogControls}
@@ -232,13 +236,13 @@ export default function HomePage() {
       </section>
       <section
         id="komunitas"
-        className="home-section scroll-mt-20 "
+        className="py-section scroll-mt-20"
         aria-labelledby="community-title"
       >
-        <div className="shop-container">
-          <div className="home-section-heading">
+        <div className="container">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 tablet:mb-8">
             <div>
-              <h2 id="community-title" className="shop-heading">
+              <h2 id="community-title" className="text-heading text-primary">
                 {t("home.community")}
               </h2>
               <p className="mt-1 text-sm text-muted">
@@ -247,14 +251,19 @@ export default function HomePage() {
             </div>
           </div>
           <div
-            className="collection-scroll"
+            className="[scrollbar-width:none]"
             id="community-marquee"
             ref={communityRegion}
             tabIndex={0}
             role="region"
             aria-labelledby="community-title"
           >
-            <Marquee className="home-marquee" autoFill pauseOnHover speed={34}>
+            <Marquee
+              className="[container-type:inline-size] [&_.rfm-child]:pe-2 tablet:[&_.rfm-child]:pe-6"
+              autoFill
+              pauseOnHover
+              speed={34}
+            >
               <div className="grid grid-flow-col auto-cols-[calc((100cqw_-_0.5rem)/2)] gap-2 tablet:auto-cols-[calc((100cqw_-_4.5rem)/4)] tablet:gap-6">
                 {collaborations.map(
                   ({ image, handle, post, caption }, index) => (
@@ -272,7 +281,7 @@ export default function HomePage() {
                           decoding="async"
                         />
                       </div>
-                      <div className="break-anywhere space-y-1 p-2 text-xs tablet:p-4 tablet:text-sm">
+                      <div className="[overflow-wrap:anywhere] space-y-1 p-2 text-xs tablet:p-4 tablet:text-sm">
                         <p className="font-semibold group-hover:underline">
                           <span className="sr-only">
                             {t("home.instagram")}{" "}

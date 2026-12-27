@@ -283,7 +283,7 @@ export default function ProductPhotoGallery({ product, photoRef }) {
       {zoomIndex !== null ? (
         <Modal
           title={product.name}
-          className="photo-dialog fixed inset-0 flex h-dvh max-h-none w-full max-w-none flex-col overflow-hidden rounded-none border-0 bg-paper p-0 sm:p-0 [&>header]:sr-only"
+          className="[&>button:last-child]:rounded-full [&>button:last-child]:bg-paper [&>button:last-child]:text-control-text fixed inset-0 flex h-dvh max-h-none w-full max-w-none flex-col overflow-hidden rounded-none border-0 bg-paper p-0 sm:p-0 [&>header]:sr-only"
           onDismiss={() => setZoomIndex(null)}
         >
           <PhotoCarousel

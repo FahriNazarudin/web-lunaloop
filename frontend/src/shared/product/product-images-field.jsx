@@ -110,7 +110,7 @@ export default function ProductImagesField({
         }
       />
       {images.length ? (
-        <ul className="divide-y divide-border rounded-md border border-outline">
+        <ul className="divide-y rounded-md border border-outline">
           {images.map((image) => {
             const name = image.file?.name ?? image.name;
             return (
@@ -150,7 +150,10 @@ export default function ProductImagesField({
       ) : null}
       {preview ? (
         <Modal
-          title={<span className="break-anywhere">{preview.name}</span>}
+          admin
+          title={
+            <span className="[overflow-wrap:anywhere]">{preview.name}</span>
+          }
           className="max-w-3xl"
           onDismiss={() => setPreview(null)}
         >

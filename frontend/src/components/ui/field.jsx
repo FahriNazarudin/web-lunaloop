@@ -2,6 +2,11 @@ import { useTranslation } from "react-i18next";
 import { translateMessage } from "@/config/messages";
 import { cn } from "../../lib/utils";
 
+export const inputStates =
+  "aria-[invalid=true]:!border-error-text aria-[invalid=true]:![box-shadow:none] group-[]/fields:focus:border-control-text group-[]/fields:focus:outline group-[]/fields:focus:outline-2 group-[]/fields:focus:outline-outline group-[]/fields:focus:outline-offset-2 group-[]/fields:focus:[box-shadow:none]";
+export const searchFocus =
+  "focus:border-outline focus:!outline focus:!outline-1 focus:!outline-offset-0 focus:!outline-[var(--primary-text)] focus:![box-shadow:none]";
+
 export function FieldGroup({ className, ...props }) {
   return (
     <div

@@ -1,3 +1,4 @@
+import { adminControl, dropdown, menuItem, navControl } from "./styles";
 import { useTranslation } from "react-i18next";
 import { translateMessage } from "@/config/messages";
 import {
@@ -43,7 +44,11 @@ export default function AccountButton({
       <button
         type="button"
         className={
-          name ? "store-nav-control gap-2" : "store-nav-control store-nav-icon"
+          !name
+            ? `${adminControl} w-11`
+            : showLinks
+              ? `${navControl} gap-2 px-2 tablet:px-3`
+              : `${navControl} w-full !justify-start gap-2 px-3`
         }
         data-active={showLinks && !admin && Boolean(ordersPage)}
         aria-label={labels.menu}
@@ -59,7 +64,7 @@ export default function AccountButton({
       </button>
       <div
         id={id}
-        className="store-nav-panel store-nav-account-panel shop-theme min-w-40"
+        className={`${dropdown} min-w-40 [position-area:bottom_span-left]`}
         popover="auto"
         aria-label={labels.menu}
       >
@@ -67,7 +72,7 @@ export default function AccountButton({
           <>
             <NavLink
               to={admin ? routes.admin.index : routes.profile}
-              className="store-nav-item"
+              className={`${menuItem} aria-[current=page]:bg-primary aria-[current=page]:text-on-primary`}
               onClick={closeMenu}
             >
               {({ isActive }) => (
@@ -83,7 +88,7 @@ export default function AccountButton({
             {!admin && (
               <NavLink
                 to={routes.order.index}
-                className="store-nav-item"
+                className={`${menuItem} aria-[current=page]:bg-primary aria-[current=page]:text-on-primary`}
                 onClick={closeMenu}
               >
                 {({ isActive }) => (
@@ -101,7 +106,7 @@ export default function AccountButton({
         ) : null}
         <button
           type="button"
-          className="store-nav-item disabled:opacity-50"
+          className={`${menuItem} disabled:opacity-50`}
           disabled={request.pending}
           onClick={() => dispatch(authRequested({ id, mode: "logout" }))}
         >

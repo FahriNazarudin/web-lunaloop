@@ -1,3 +1,4 @@
+import { chevron, dropdown, menuItem, navControl } from "./styles";
 import { ChevronDown, UserRound } from "lucide-react";
 import { Link } from "react-router";
 import { routes } from "../../../utils/routes";
@@ -15,33 +16,29 @@ export default function LoginButton({
     <>
       <button
         type="button"
-        className="store-nav-control gap-2"
+        className={`${navControl} gap-2 px-2 tablet:px-3`}
         popoverTarget="nav-account"
       >
         <UserRound size={18} aria-hidden="true" />
         {label}
-        <ChevronDown
-          aria-hidden="true"
-          size={16}
-          className="store-nav-chevron"
-        />
+        <ChevronDown aria-hidden="true" size={16} className={chevron} />
       </button>
       <div
         id="nav-account"
-        className="store-nav-panel shop-theme min-w-36"
+        className={`${dropdown} min-w-36 [position-area:bottom_span-left]`}
         popover="auto"
         aria-label={label}
       >
         <Link
           to={routes.auth.login}
-          className="store-nav-item"
+          className={menuItem}
           onClick={closeLoginMenu}
         >
           {signIn}
         </Link>
         <Link
           to={routes.auth.register}
-          className="store-nav-item"
+          className={menuItem}
           onClick={closeLoginMenu}
         >
           {register}

@@ -1,3 +1,4 @@
+import { floatingBackground, mobileLink, navControl, panel } from "./styles";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, Menu, X } from "lucide-react";
 import { useState } from "react";
@@ -10,11 +11,11 @@ import CartButton from "./cart-button";
 import LanguageButton from "./language-button";
 import LoginButton from "./login-button";
 
-function Brand({ label }) {
+function Brand({ label, floating = false }) {
   return (
     <Link
       to={routes.home}
-      className="store-nav-brand inline-flex min-h-11 w-fit items-center"
+      className={`inline-flex min-h-11 w-fit items-center ${floating ? `${floatingBackground} -mx-3 px-3` : ""}`}
     >
       <picture>
         <source media="(min-width: 721px)" srcSet="/images/wordmark.svg" />
@@ -54,14 +55,12 @@ export function AuthNavbar({ floating = false }) {
   return (
     <header
       className={
-        floating
-          ? "store-nav store-nav-floating sticky top-0 z-30"
-          : "store-nav store-nav-main border-b border-outline bg-paper"
+        floating ? "sticky top-0 z-30" : "border-b border-outline bg-paper"
       }
     >
-      <div className="shop-container store-nav-content flex items-center justify-between gap-2">
-        <Brand label={copy.home} />
-        <LanguageButton inline />
+      <div className="container min-h-header flex items-center justify-between gap-2">
+        <Brand label={copy.home} floating={floating} />
+        <LanguageButton inline floating={floating} />
       </div>
     </header>
   );
@@ -79,23 +78,25 @@ export default function Navbar({ thankYou = false }) {
 
   if (thankYou) {
     return (
-      <header className="store-nav store-nav-floating sticky top-0 z-30">
-        <div className="shop-container store-nav-content relative flex items-center justify-center tablet:justify-between">
+      <header className="sticky top-0 z-30">
+        <div className="container min-h-header relative flex items-center justify-center tablet:justify-between">
           <Link
-            className="shop-round absolute left-[var(--gutter)] grid place-items-center tablet:hidden"
+            className={`${floatingBackground} min-h-11 w-11 border border-outline text-control-text absolute left-gutter grid place-items-center tablet:hidden`}
             to={routes.order.index}
             aria-label={copy.account.orders}
           >
             <ArrowLeft size={18} aria-hidden="true" />
           </Link>
-          <span className="py-2 font-semibold tablet:hidden">
+          <span
+            className={`${floatingBackground} -mx-3 px-3 py-2 font-semibold tablet:hidden`}
+          >
             {t("orders.details")}
           </span>
           <div className="hidden tablet:block">
-            <Brand label={copy.home} />
+            <Brand label={copy.home} floating />
           </div>
           <Link
-            className="hidden py-2 text-sm font-semibold text-primary underline underline-offset-2 tablet:inline"
+            className={`${floatingBackground} -mx-3 px-3 hidden py-2 text-sm font-semibold text-primary underline underline-offset-2 tablet:inline`}
             to={routes.order.index}
           >
             {t("nav.viewOrders")}
@@ -106,13 +107,13 @@ export default function Navbar({ thankYou = false }) {
   }
 
   return (
-    <header className="store-nav store-nav-main sticky top-0 z-30 bg-paper text-ink">
-      <div className="shop-container store-nav-content relative flex items-center gap-2 bg-paper tablet:gap-8">
+    <header className="sticky top-0 z-30 bg-paper text-ink transition-[padding-bottom] duration-panel ease-motion max-tablet:has-[[role=search]:not([inert])]:pb-12">
+      <div className="container min-h-header relative flex items-center gap-2 bg-paper tablet:gap-8">
         <Brand label={copy.home} />
         <nav aria-label={copy.navigation} className="hidden gap-6 tablet:flex">
           <NavigationLinks
             copy={copy}
-            className="store-nav-link inline-flex min-h-11 items-center whitespace-nowrap text-sm font-semibold underline-offset-8"
+            className="hover:underline aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:decoration-2 inline-flex min-h-11 items-center whitespace-nowrap text-sm font-semibold underline-offset-8"
           />
         </nav>
         <div className="ml-auto flex items-center gap-2">
@@ -137,7 +138,7 @@ export default function Navbar({ thankYou = false }) {
           </div>
           <button
             type="button"
-            className="store-nav-control store-nav-icon tablet:hidden"
+            className={`${navControl} w-11 tablet:hidden`}
             popoverTarget="nav-menu"
             aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
           >
@@ -150,25 +151,25 @@ export default function Navbar({ thankYou = false }) {
           <nav
             id="nav-menu"
             aria-label={copy.navigation}
-            className="store-nav-panel mobile-store-menu shop-theme tablet:hidden"
+            className={`${panel} inset-x-gutter bottom-auto top-[calc(var(--store-header-height)+0.5rem)] max-h-[calc(100dvh-var(--store-header-height)-var(--gutter)-0.5rem)] w-auto max-w-full overflow-y-auto p-gutter tablet:hidden`}
             popover="auto"
             onToggle={(event) => setMenuOpen(event.newState === "open")}
           >
             <NavigationLinks
               copy={copy}
-              className="store-nav-item"
+              className={mobileLink}
               onClick={closePanel}
             />
             <NavLink
               to={routes.about}
-              className="store-nav-item"
+              className={mobileLink}
               onClick={closePanel}
             >
               {copy.about}
             </NavLink>
             <NavLink
               to={routes.contact}
-              className="store-nav-item"
+              className={mobileLink}
               onClick={closePanel}
             >
               {copy.contact}
@@ -183,7 +184,7 @@ export default function Navbar({ thankYou = false }) {
                   to={
                     user.role === "admin" ? routes.admin.index : routes.profile
                   }
-                  className="store-nav-item"
+                  className={mobileLink}
                   onClick={closePanel}
                 >
                   {user.role === "admin"
@@ -193,7 +194,7 @@ export default function Navbar({ thankYou = false }) {
                 {user.role !== "admin" && (
                   <NavLink
                     to={routes.order.index}
-                    className="store-nav-item"
+                    className={mobileLink}
                     onClick={closePanel}
                   >
                     {copy.account.orders}
@@ -210,14 +211,14 @@ export default function Navbar({ thankYou = false }) {
               <>
                 <Link
                   to={routes.auth.login}
-                  className="store-nav-item"
+                  className={mobileLink}
                   onClick={closePanel}
                 >
                   {copy.signIn}
                 </Link>
                 <Link
                   to={routes.auth.register}
-                  className="store-nav-item"
+                  className={mobileLink}
                   onClick={closePanel}
                 >
                   {copy.register}

@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { selectShipping, selectOrderList } from "@/store/order/selector";
 import { selectCurrentUser } from "@/store/auth/selector";
 import { Link, useNavigate, useParams } from "react-router";
-import OrderReceipt from "../orders/order-receipt";
+import OrderReceipt, { receiptPrint } from "../orders/order-receipt";
 import AdminHeading from "./admin-heading";
 import { routes } from "../../utils/routes";
 import Status from "../../components/common/status";
@@ -12,7 +12,7 @@ import TableDetailLayout from "../../components/common/table-detail-layout";
 import { Button } from "../../components/ui/button";
 import { updateShipping, getOrderList } from "@/store/actions";
 import { formatPrice } from "../../utils/format-idr";
-import { useOrderFormat } from "../orders/order-summary";
+import { primaryOrderAction, useOrderFormat } from "../orders/order-summary";
 
 function ShippingAction({ order, requestKey, onSaved }) {
   const { t } = useTranslation();
@@ -44,7 +44,7 @@ function ShippingAction({ order, requestKey, onSaved }) {
       )}
       <button
         type="button"
-        className="order-action order-solid disabled:cursor-wait disabled:opacity-60"
+        className={`${primaryOrderAction} disabled:cursor-wait disabled:opacity-60`}
         disabled={Boolean(shipping.id)}
         onClick={moveShipping}
       >
@@ -79,7 +79,10 @@ function OrderDetailPage({ order, loading, error, reload, requestKey }) {
       ) : !order ? (
         <Status tone="error">{t("orders.notFound")}</Status>
       ) : (
-        <div className="order-receipt [&_h2]:text-base [&_h2]:font-semibold">
+        <div
+          id="receipt"
+          className={`${receiptPrint} [&_h2]:text-base [&_h2]:font-semibold`}
+        >
           <OrderReceipt order={order} admin>
             <ShippingAction
               order={order}
@@ -111,7 +114,7 @@ export default function PaymentAdminPage() {
           {id}
         </Link>
       ),
-      cellClassName: "min-w-36 break-anywhere font-mono text-xs",
+      cellClassName: "min-w-36 [overflow-wrap:anywhere] font-mono text-xs",
     },
     {
       key: "createdAt",
@@ -122,7 +125,7 @@ export default function PaymentAdminPage() {
     {
       key: "recipientName",
       header: t("orders.recipient"),
-      cellClassName: "min-w-28 break-anywhere",
+      cellClassName: "min-w-28 [overflow-wrap:anywhere]",
     },
     {
       key: "total",
@@ -204,6 +207,7 @@ export default function PaymentAdminPage() {
     <>
       <AdminHeading title={t("orders.title")} />
       <TableDetailLayout
+        framed
         caption={t("orders.list")}
         searchProps={{
           value: search,

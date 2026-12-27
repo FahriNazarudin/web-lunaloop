@@ -26,6 +26,19 @@ const shippingTones = {
   shipped: "moving",
   delivered: "complete",
 };
+
+export function orderBadge(status) {
+  const tone = shippingTones[status] ?? paymentTones[status] ?? "neutral";
+  return `rounded-full px-[0.65rem] py-[0.2rem] text-[0.8125rem] font-semibold ${statusColors[tone]}`;
+}
+
+export const orderLabel =
+  "text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-muted";
+const action =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] px-[1.125rem] py-2 text-[0.9375rem] font-semibold transition-colors duration-[180ms] ease-[ease]";
+export const orderAction = `${action} border-current text-primary hover:bg-tinted-surface`;
+export const primaryOrderAction = `${action} border-primary bg-primary text-on-primary hover:bg-primary-hover`;
+
 export function useOrderFormat() {
   const { t, i18n } = useTranslation();
   const options = { dateStyle: "medium", timeZone: "Asia/Jakarta" };
@@ -53,7 +66,7 @@ function OrderStatusField({ label, value, tone, highlighted }) {
               aria-hidden="true"
               className="size-1.5 shrink-0 rounded-full bg-current"
             />
-            <span className="min-w-0 break-anywhere">{value}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{value}</span>
           </Badge>
         ) : (
           value
@@ -111,7 +124,7 @@ export function OrderProduct({ item, children }) {
       {item.imageUri !== undefined && (
         <OrderImage item={item} className="size-12 rounded-md sm:size-14" />
       )}
-      <div className="min-w-0 break-anywhere">
+      <div className="min-w-0 [overflow-wrap:anywhere]">
         <p className="font-medium">{item.productName}</p>
         <p className="text-sm text-muted">{item.categoryName}</p>
         {children}
@@ -183,7 +196,7 @@ export function PackingGuide({ quote }) {
     quote.country,
   );
   return (
-    <section className="mt-6 grid gap-2 break-anywhere border-t border-outline pt-4 text-sm">
+    <section className="mt-6 grid gap-2 [overflow-wrap:anywhere] border-t border-outline pt-4 text-sm">
       <h2 className="text-base font-semibold">{t("orders.packingGuide")}</h2>
       <p>
         {country}

@@ -10,6 +10,7 @@ export default function Modal({
   children,
   onDismiss,
   busy = false,
+  admin = false,
   className = "",
 }) {
   const { t } = useTranslation();
@@ -33,7 +34,8 @@ export default function Modal({
     <dialog
       ref={dialogRef}
       className={cn(
-        "app-dialog m-auto max-w-md overflow-auto overscroll-contain rounded-xl border border-outline bg-background p-5 text-ink shadow-lg backdrop:bg-black/50 sm:p-6",
+        "w-[calc(100%-2rem)] max-h-[calc(100%-2rem)] m-auto max-w-md overflow-auto overscroll-contain rounded-xl border border-outline bg-background p-5 text-ink shadow-lg backdrop:bg-black/50 sm:p-6",
+        admin && "rounded-2xl shadow-xl",
         className,
       )}
       aria-labelledby={titleId}
@@ -44,14 +46,26 @@ export default function Modal({
         if (!busy) onDismiss();
       }}
     >
-      <header className="grid gap-1.5 pe-10">
-        <h2 id={titleId} className="text-lg font-semibold leading-snug">
+      <header
+        className={cn(
+          "grid gap-1.5 pe-10",
+          admin && "border-b border-outline pb-4",
+        )}
+      >
+        <h2
+          id={titleId}
+          className={
+            admin
+              ? "[overflow-wrap:anywhere] text-2xl font-semibold tracking-tight"
+              : "text-lg font-semibold leading-snug"
+          }
+        >
           {title}
         </h2>
         {description ? (
           <p
             id={descriptionId}
-            className="break-anywhere text-sm leading-relaxed text-muted"
+            className="[overflow-wrap:anywhere] text-sm leading-relaxed text-muted"
           >
             {description}
           </p>

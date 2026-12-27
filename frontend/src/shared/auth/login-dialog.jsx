@@ -9,7 +9,7 @@ export default function LoginDialog({ onDismiss }) {
   const { t } = useTranslation();
   return (
     <Modal
-      className="auth-login-dialog"
+      className="max-tablet:inset-x-0 max-tablet:bottom-0 max-tablet:top-auto max-tablet:m-0 max-tablet:w-full max-tablet:max-w-none max-tablet:rounded-b-none max-tablet:rounded-t-3xl max-tablet:!px-5 max-tablet:!py-8"
       title={t("auth.dialog")}
       description={t("auth.dialogHint")}
       onDismiss={onDismiss}

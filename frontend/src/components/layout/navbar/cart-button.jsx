@@ -1,3 +1,4 @@
+import { navControl } from "./styles";
 import { useTranslation } from "react-i18next";
 import { ShoppingCart } from "lucide-react";
 import { useSelector } from "react-redux";
@@ -13,7 +14,7 @@ export default function CartButton() {
     <NavLink
       to={routes.cart}
       end
-      className="store-nav-control min-w-11 gap-1"
+      className={`${navControl} min-w-11 gap-1 px-2 tablet:px-3`}
       aria-label={count ? t("nav.itemCount", { count }) : t("nav.cart")}
     >
       <ShoppingCart

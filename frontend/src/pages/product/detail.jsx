@@ -349,12 +349,12 @@ function ProductDetails({ product, categories }) {
   const type = coverType(product.name, t);
   return (
     <section
-      className="shop-container shop-page !pt-4 tablet:!pt-8"
+      className="container pt-4 pb-10 tablet:pt-8 tablet:pb-12"
       aria-labelledby="product-title"
     >
       <nav
         aria-label={t("common.breadcrumb")}
-        className="mb-6 flex flex-wrap items-center gap-x-1 gap-y-1 break-anywhere text-sm text-muted"
+        className="mb-6 flex flex-wrap items-center gap-x-1 gap-y-1 [overflow-wrap:anywhere] text-sm text-muted"
       >
         <Link
           to={routes.product.index}
@@ -374,17 +374,20 @@ function ProductDetails({ product, categories }) {
                 {[type, selected?.name].filter(Boolean).join(" · ")}
               </p>
             ) : null}
-            <h1 id="product-title" className="shop-heading break-anywhere">
+            <h1
+              id="product-title"
+              className="text-heading text-primary [overflow-wrap:anywhere]"
+            >
               {product.name}
             </h1>
             <p
-              className="break-anywhere text-xl font-semibold tabular-nums text-primary"
+              className="[overflow-wrap:anywhere] text-xl font-semibold tabular-nums text-primary"
               aria-live="polite"
             >
               {price}
             </p>
           </div>
-          <p className="break-anywhere whitespace-pre-wrap text-sm leading-relaxed text-muted">
+          <p className="[overflow-wrap:anywhere] whitespace-pre-wrap text-sm leading-relaxed text-muted">
             {product.description}
           </p>
           <AddToCartForm

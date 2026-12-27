@@ -13,12 +13,12 @@ export default function StorefrontLayout() {
   return (
     <>
       <a
-        className="skip-link fixed left-3 top-1 z-40 bg-paper p-3"
+        className="[&:not(:focus)]:-translate-y-[150%] fixed left-3 top-1 z-40 bg-paper p-3"
         href="#main-content"
       >
         {t("common.skip")}
       </a>
-      <div className="shop-theme flex min-h-dvh flex-1 flex-col">
+      <div className="flex bg-paper min-h-dvh flex-1 flex-col print:has-[#receipt]:block print:has-[#receipt]:min-h-0 print:[&:has(#receipt)>:is(header,footer)]:hidden">
         <Navbar thankYou={Boolean(thankYou)} />
         <main
           id="main-content"

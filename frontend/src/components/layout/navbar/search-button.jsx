@@ -1,3 +1,4 @@
+import { navControl } from "./styles";
 import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { Form } from "react-router";
@@ -29,13 +30,13 @@ export default function SearchButton({ label }) {
   return (
     <div
       ref={searchArea}
-      className="store-nav-search shrink-0"
+      className="w-11 shrink-0 tablet:relative tablet:flex tablet:justify-end tablet:transition-[width] tablet:duration-panel tablet:ease-motion tablet:data-[open=true]:w-[clamp(8rem,26vw-3.7rem,13rem)]"
       data-open={open}
     >
       <button
         ref={searchButton}
         type="button"
-        className="store-nav-search-trigger store-nav-control store-nav-icon"
+        className={`${navControl} w-11 max-tablet:after:pointer-events-none max-tablet:after:absolute max-tablet:after:inset-x-2 max-tablet:after:bottom-0 max-tablet:after:scale-x-0 max-tablet:after:border-b max-tablet:after:border-ink max-tablet:after:transition-transform max-tablet:after:duration-panel max-tablet:after:ease-motion max-tablet:aria-expanded:after:scale-x-100 tablet:aria-expanded:invisible`}
         aria-label={label}
         aria-expanded={open}
         aria-controls={searchFormId}
@@ -44,7 +45,11 @@ export default function SearchButton({ label }) {
           setOpen(!open);
         }}
       >
-        <Search aria-hidden="true" size={19} />
+        <Search
+          aria-hidden="true"
+          size={19}
+          className={`tablet:transition-opacity tablet:duration-[calc(var(--control-duration)/2)] tablet:ease-motion ${open ? "tablet:opacity-0" : "tablet:delay-[var(--control-duration)]"}`}
+        />
       </button>
       <Form
         id={searchFormId}
@@ -52,7 +57,7 @@ export default function SearchButton({ label }) {
         action={routes.product.index}
         role="search"
         inert={!open}
-        className="store-nav-search-form absolute inset-x-0 top-full"
+        className="absolute inset-x-0 top-full transition-opacity duration-control ease-motion [&[inert]]:opacity-0 tablet:inset-0"
         onSubmit={() => setOpen(false)}
         onKeyDown={(event) => {
           if (event.key !== "Escape") return;

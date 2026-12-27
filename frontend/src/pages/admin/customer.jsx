@@ -148,14 +148,14 @@ function CustomerDetailPage({ id }) {
       />
       <CustomerRecord key={id} id={id}>
         {(customer) => (
-          <dl className="admin-panel grid max-w-2xl divide-y divide-outline text-sm">
+          <dl className="rounded-panel border border-outline bg-paper grid max-w-2xl divide-y divide-outline text-sm">
             {details.map(([label, key]) => (
               <div
                 key={key}
                 className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-3"
               >
                 <dt className="text-muted">{t(label)}</dt>
-                <dd className="break-anywhere whitespace-pre-wrap">
+                <dd className="[overflow-wrap:anywhere] whitespace-pre-wrap">
                   {(key === "address" && customer.address
                     ? formatAddress(customer.address, t, i18n.language)
                     : customer[key]) || t("common.notProvided")}
@@ -245,6 +245,7 @@ function CustomerDialog({ action, onDismiss, onSaved }) {
 
   return (
     <Modal
+      admin
       title={t(titles[type])}
       description={
         deleting ? t("customers.confirmDelete", { name: row.name }) : undefined
@@ -284,7 +285,7 @@ export default function CustomerAdminPage() {
       key: "name",
       header: t("common.name"),
       rowHeader: true,
-      cellClassName: "break-anywhere",
+      cellClassName: "[overflow-wrap:anywhere]",
       render: ({ id, name }) => (
         <Link
           to={encodeURIComponent(id)}
@@ -297,7 +298,7 @@ export default function CustomerAdminPage() {
     {
       key: "email",
       header: t("common.email"),
-      cellClassName: "break-anywhere",
+      cellClassName: "[overflow-wrap:anywhere]",
     },
   ];
 
@@ -344,6 +345,7 @@ export default function CustomerAdminPage() {
     <>
       <AdminHeading title={t("admin.customers")} />
       <TableDetailLayout
+        framed
         mobileCards
         caption={t("customers.list")}
         columns={columns}

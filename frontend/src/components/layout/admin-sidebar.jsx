@@ -34,7 +34,7 @@ export default function AdminSidebar() {
   return (
     <Sidebar
       collapsible="icon"
-      className="admin-sidebar border-r border-outline [&[data-mobile=true]>button]:hidden"
+      className="border-r border-outline [&[data-mobile=true]>button]:hidden"
     >
       <SidebarHeader className="flex-row items-center justify-between px-6 pt-6 pb-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
         <Link

@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import "./orders.css";
 import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { selectCurrentUser } from "@/store/auth/selector";
@@ -10,7 +9,17 @@ import RequireSession from "../../components/layout/require-session";
 import { getOrderList } from "@/store/actions";
 import { formatPrice } from "../../utils/format-idr";
 import { orderDetailPath, productDetailPath } from "../../utils/routes";
-import { OrderImage, useOrderFormat } from "./order-summary";
+import {
+  OrderImage,
+  useOrderFormat,
+  orderLabel,
+  orderAction,
+  primaryOrderAction,
+  orderBadge,
+} from "./order-summary";
+
+const rowColumns =
+  "grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[24fr_15fr_17fr_23fr_minmax(12rem,21fr)]";
 
 function OrderListEntry({ order }) {
   const { t } = useTranslation();
@@ -22,7 +31,9 @@ function OrderListEntry({ order }) {
   const label = shippingLabels[shipping] ?? paymentLabels[order.paymentStatus];
   const number = order.id.slice(0, 8);
   return (
-    <div className="order-row grid items-center gap-x-3 gap-y-2 py-5 lg:py-6">
+    <div
+      className={`${rowColumns} grid items-center gap-x-3 gap-y-2 py-5 lg:py-6`}
+    >
       <Link
         to={detail}
         className="flex flex-wrap items-center gap-3 font-semibold text-primary hover:underline"
@@ -47,22 +58,19 @@ function OrderListEntry({ order }) {
       </time>
       <span
         data-status={status}
-        className="order-badge col-start-2 row-start-1 justify-self-end lg:col-auto lg:row-auto lg:justify-self-start"
+        className={`${orderBadge(status)} col-start-2 row-start-1 justify-self-end max-[521px]:max-w-32 max-[521px]:text-center lg:col-auto lg:row-auto lg:justify-self-start`}
       >
         {label}
       </span>
-      <div className="flex flex-wrap items-baseline gap-x-2">
+      <div className="flex flex-wrap items-baseline gap-x-2 max-[521px]:col-span-full">
         <strong className="font-semibold">{formatPrice(order.total)}</strong>
         <span className="text-sm text-muted">
           {t("orders.forItems", { count: quantity })}
         </span>
       </div>
-      <div className="col-start-2 row-span-2 row-start-2 flex flex-wrap justify-end gap-2 lg:col-auto lg:row-auto">
+      <div className="min-[521px]:col-start-2 min-[521px]:row-span-2 min-[521px]:row-start-2 max-[521px]:col-span-full max-[521px]:row-start-4 flex flex-wrap justify-end gap-2 lg:col-auto lg:row-auto">
         {shipping === "shipped" && (
-          <Link
-            className="order-action order-solid"
-            to={detail + "#pengiriman"}
-          >
+          <Link className={primaryOrderAction} to={detail + "#pengiriman"}>
             {t("orders.track")}
           </Link>
         )}
@@ -70,14 +78,14 @@ function OrderListEntry({ order }) {
           order.items.length === 1 &&
           order.items[0].productId && (
             <Link
-              className="order-action"
+              className={orderAction}
               to={productDetailPath(order.items[0].productId)}
             >
               {t("orders.buyAgain")}
             </Link>
           )}
         <Link
-          className="order-action"
+          className={orderAction}
           aria-label={t("orders.view", { number })}
           to={detail}
         >
@@ -104,14 +112,14 @@ function OrderList() {
   }, [dispatch, key, page, userId]);
 
   return (
-    <div className="shop-container shop-page">
+    <div className="container pt-6 pb-10 tablet:py-12">
       <h1 className="mb-6 text-2xl font-bold tracking-tight tablet:mb-10 tablet:text-3xl">
         {t("nav.account.orders")}
       </h1>
       {data?.orders.length > 0 && (
         <div
           aria-hidden="true"
-          className="order-row order-label hidden gap-x-3 pb-4 lg:grid"
+          className={`${rowColumns} ${orderLabel} hidden gap-x-3 pb-4 lg:grid`}
         >
           <span>{t("orders.title")}</span>
           <span>{t("common.date")}</span>

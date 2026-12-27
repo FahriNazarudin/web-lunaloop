@@ -178,16 +178,16 @@ function ProductDetails({ product, chooseAction }) {
       )}
       <section className="min-w-0">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="break-anywhere text-base font-semibold">
+          <h2 className="[overflow-wrap:anywhere] text-base font-semibold">
             {product.name}
           </h2>
           <ProductStatus status={product.status} />
         </div>
-        <p className="mt-3 break-anywhere whitespace-pre-wrap leading-relaxed text-muted">
+        <p className="mt-3 [overflow-wrap:anywhere] whitespace-pre-wrap leading-relaxed text-muted">
           {product.description}
         </p>
         <h3 className="mt-6 font-semibold">{t("products.variantPrices")}</h3>
-        <dl className="admin-panel mt-2 divide-y divide-outline">
+        <dl className="rounded-panel border border-outline bg-paper mt-2 divide-y divide-outline">
           {productVariants.map((name) => (
             <div
               key={name}
@@ -234,7 +234,7 @@ export default function AdminProductsPage() {
       key: "name",
       header: t("products.name"),
       rowHeader: true,
-      cellClassName: "min-w-32 break-anywhere",
+      cellClassName: "min-w-32 [overflow-wrap:anywhere]",
       render: (product) => (
         <Link
           to={encodeURIComponent(product.id)}
@@ -397,6 +397,7 @@ export default function AdminProductsPage() {
         <>
           <AdminHeading title={t("admin.products")} />
           <TableDetailLayout
+            framed
             mobileCards
             caption={t("products.list")}
             columns={columns}
@@ -448,6 +449,7 @@ export default function AdminProductsPage() {
       )}
       {action?.type === "edit" ? (
         <Modal
+          admin
           key="edit"
           title={t("products.edit")}
           className="max-w-[47.5rem]"
@@ -462,6 +464,7 @@ export default function AdminProductsPage() {
         </Modal>
       ) : action ? (
         <Modal
+          admin
           key={action.type}
           title={
             deleting ? t("products.disableTitle") : t("products.enableTitle")

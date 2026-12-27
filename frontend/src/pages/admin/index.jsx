@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { floatingBackground } from "@/components/layout/navbar/styles";
 import { Link, Outlet, useNavigation } from "react-router";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import AdminAccount from "../../components/layout/admin-account";
@@ -13,21 +14,21 @@ export default function AdminPage() {
   return (
     <RequireSession admin>
       <SidebarProvider
-        className="shop-theme admin-theme text-ink"
+        className="bg-paper text-ink print:has-[#receipt]:block print:has-[#receipt]:min-h-0 print:[&:has(#receipt)>:not(:has(main))]:hidden print:[&:has(#receipt)_header]:hidden"
         style={{ "--sidebar-width": "16rem", "--sidebar-width-icon": "3.5rem" }}
       >
         <a
-          className="skip-link absolute left-3 top-1 z-20 bg-paper p-3"
+          className="[&:not(:focus)]:-translate-y-[150%] absolute left-3 top-1 z-20 bg-paper p-3"
           href="#admin-content"
         >
           {t("common.skip")}
         </a>
         <AdminSidebar />
         <div className="min-w-0 flex-1">
-          <header className="admin-header sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b-2 border-sidebar-border bg-transparent px-3 text-sidebar-foreground sm:px-5 md:justify-end">
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b-2 border-sidebar-border bg-transparent px-3 text-sidebar-foreground sm:px-5 md:justify-end">
             <Link
               to={routes.admin.index}
-              className="inline-flex min-h-11 min-w-0 items-center gap-3 px-2 md:hidden"
+              className={`${floatingBackground} inline-flex min-h-11 min-w-0 items-center gap-3 px-2 md:hidden`}
             >
               <img
                 src="/images/wordmark-small.svg"
@@ -44,7 +45,7 @@ export default function AdminPage() {
           </header>
           <main
             id="admin-content"
-            className="mx-auto w-full max-w-screen-2xl px-5 py-6 md:px-[var(--gutter)] md:py-8"
+            className="print:has-[#receipt]:!p-0 mx-auto w-full max-w-screen-2xl px-5 py-6 md:px-gutter md:py-8"
             aria-busy={navigation.state === "loading"}
           >
             <Outlet />

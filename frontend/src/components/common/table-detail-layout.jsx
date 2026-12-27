@@ -20,7 +20,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { Field } from "../ui/field";
+import { Field, searchFocus } from "../ui/field";
 import { Input } from "../ui/input";
 import {
   Pagination,
@@ -51,7 +51,7 @@ function TableDetailSearch({
   const { t } = useTranslation();
   const label = customLabel ?? t("common.findProducts");
   return (
-    <Field className="catalog-search relative grid min-w-0 max-w-md flex-[1_1_14rem]">
+    <Field className="relative grid min-w-0 max-w-lg flex-[1_1_14rem]">
       <Search
         className="pointer-events-none absolute left-4 top-4 text-muted"
         size={16}
@@ -60,7 +60,7 @@ function TableDetailSearch({
       <Input
         aria-label={label}
         placeholder={label}
-        className="h-12 w-full rounded-full border-control-line bg-paper pl-10 text-sm shadow-none"
+        className={`${searchFocus} h-12 w-full rounded-full border-control-line bg-paper pl-10 text-sm shadow-none`}
         type="search"
         maxLength={120}
         value={value}
@@ -203,6 +203,7 @@ export default function TableDetailLayout({
   caption: customCaption,
   columns = [],
   columnDividers = true,
+  framed = false,
   rows = [],
   rowKey = "id",
   loading = false,
@@ -325,7 +326,11 @@ export default function TableDetailLayout({
 
       <Container
         className={
-          showStandaloneContent ? "flex flex-col gap-4" : "table-panel"
+          showStandaloneContent
+            ? "flex flex-col gap-4"
+            : framed
+              ? "overflow-hidden rounded-panel border border-outline bg-paper [&>:first-child]:border-t-0"
+              : undefined
         }
       >
         {loading ? (
@@ -360,8 +365,8 @@ export default function TableDetailLayout({
             {rows.map((row) => (
               <li key={row[rowKey]} className="min-w-0">
                 {showMobileCards ? (
-                  <Card className="table-panel grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-panel p-4 shadow-none">
-                    <dl className="grid min-w-0 gap-2 break-anywhere text-sm">
+                  <Card className="overflow-hidden border border-outline bg-paper grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-panel p-4 shadow-none">
+                    <dl className="grid min-w-0 gap-2 [overflow-wrap:anywhere] text-sm">
                       {bodyColumns.map(({ key, header, render, rowHeader }) => (
                         <div key={key}>
                           <dt className="sr-only">{header}</dt>
@@ -392,7 +397,9 @@ export default function TableDetailLayout({
         ) : (
           <Table
             className={
-              columnDividers ? "table-column-dividers bg-paper" : undefined
+              columnDividers
+                ? "bg-paper [&_tr>*+*]:border-s [&_thead_tr+tr>th]:border-s [&_tr>*]:border-[color-mix(in_srgb,var(--line)_80%,var(--muted))]"
+                : undefined
             }
           >
             <TableCaption className="sr-only">{caption}</TableCaption>
