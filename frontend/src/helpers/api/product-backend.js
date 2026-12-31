@@ -38,3 +38,18 @@ export const apiReactivateProduct = ({ id }) =>
   api.patch(`${productPath(id)}/reactivate`, undefined, authenticated);
 export const apiDeleteProduct = ({ id }) =>
   api.delete(productPath(id), authenticated);
+
+export async function apiGetProductCatalog() {
+  const catalog = [];
+  for (let page = 1; ; page++) {
+    const { products, hasMore } = await apiGetProductList({
+      page,
+      pageSize: 100,
+    });
+    catalog.push(...products.map(({ imageUri, ...product }) => product));
+    if (!hasMore) return catalog;
+  }
+}
+
+export const apiImportProducts = (data) =>
+  api.post(`${url.URL_PRODUCT}/bulk`, data, authenticated);

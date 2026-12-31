@@ -134,6 +134,92 @@ export default class ProductController {
     }
   }
 
+  static async importProducts(req, res, next) {
+    try {
+      const rows = jsonField(req.body?.products);
+      const files = req.files ?? [];
+      if (!Array.isArray(rows) || !rows.length)
+        throw { name: "InvalidProductDetails" };
+      const ids = new Set();
+      const used = new Set();
+      const records = rows.map((row) => {
+        const { id, name, description, variantPrices, photoIndex } = row ?? {};
+        if (id !== undefined) {
+          if (
+            typeof id !== "string" ||
+            !uuidPattern.test(id) ||
+            ids.has(id.toLowerCase())
+          )
+            throw { name: "ProductNotFound" };
+          ids.add(id.toLowerCase());
+        }
+        if (photoIndex !== undefined) {
+          if (id || !Number.isInteger(photoIndex) || !files[photoIndex])
+            throw { name: "InvalidProductImage" };
+          used.add(photoIndex);
+        }
+        const prices = parseVariantPrices(variantPrices);
+        if (!prices) throw { name: "InvalidVariantPrices" };
+        if (
+          typeof name !== "string" ||
+          !name.trim() ||
+          name.trim().length > 120 ||
+          typeof description !== "string" ||
+          !description.trim() ||
+          description.trim().length > 2000
+        )
+          throw { name: "InvalidProductDetails" };
+        return {
+          id,
+          photoIndex,
+          data: {
+            name: name.trim(),
+            description: description.trim(),
+            variantPrices: prices,
+            price: Math.min(...Object.values(prices)),
+          },
+        };
+      });
+      if (used.size !== files.length) throw { name: "InvalidProductImage" };
+      const images = [];
+      try {
+        for (const file of files)
+          images.push({
+            name: imageName(file),
+            data: await ProductController.convertImage(file),
+            position: 0,
+          });
+      } catch {
+        throw { name: "InvalidProductImage" };
+      }
+      const plain = [];
+      const writes = [];
+      for (const { id, photoIndex, data } of records) {
+        if (id)
+          writes.push(
+            prisma.product.update({
+              where: { id },
+              data,
+              select: { id: true },
+            }),
+          );
+        else if (photoIndex !== undefined)
+          writes.push(
+            prisma.product.create({
+              data: { ...data, images: { create: images[photoIndex] } },
+              select: { id: true },
+            }),
+          );
+        else plain.push(data);
+      }
+      if (plain.length) writes.push(prisma.product.createMany({ data: plain }));
+      await prisma.$transaction(writes);
+      res.json({ count: records.length });
+    } catch (error) {
+      next(error.code === "P2025" ? { name: "ProductNotFound" } : error);
+    }
+  }
+
   static postProduct(req, res, next) {
     return ProductController.save(req, res).catch(next);
   }

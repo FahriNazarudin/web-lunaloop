@@ -45,7 +45,7 @@ export default function AdminPage() {
           </header>
           <main
             id="admin-content"
-            className="print:has-[#receipt]:!p-0 mx-auto w-full max-w-screen-2xl px-5 py-6 md:px-gutter md:py-8"
+            className="print:has-[#receipt]:!p-0 mx-auto w-full max-w-screen-2xl px-5 py-6 md:px-gutter md:py-8 [&_tr:hover]:bg-transparent"
             aria-busy={navigation.state === "loading"}
           >
             <Outlet />

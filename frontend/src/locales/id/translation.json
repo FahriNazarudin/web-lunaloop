@@ -327,6 +327,26 @@
     "activity": "Aktivitas terbaru",
     "unavailable": "Aktivitas belum tersedia."
   },
+  "bulk": {
+    "open": "Kelola massal",
+    "title": "Kelola produk massal",
+    "help": "Unduh templat Excel untuk menambah atau memperbarui produk.",
+    "template": "Unduh templat",
+    "upload": "Unggah templat",
+    "photo": "Nama file foto",
+    "description": "Deskripsi",
+    "duplicate": "Ada foto dengan nama yang sama. Ganti namanya lalu pilih lagi.",
+    "photoMismatch": "Pilih maksimal 8 foto. Setiap nama file harus cocok dengan produk baru di Excel. Kosongkan kolom foto untuk produk lama.",
+    "missing": "Pilih foto yang sesuai bersama Excel atau kosongkan nama file foto.",
+    "invalid": "Gunakan file .xlsx dari menu ini (maks. 10 MB). Pertahankan judul dan urutan kolom, lalu isi dengan nilai tanpa rumus.",
+    "empty": "Tidak ada baris produk.",
+    "badId": "ID produk tidak ditemukan atau berulang. Periksa file Excel.",
+    "failed": "Baris {{line}} — {{reason}}",
+    "saved": "{{count}} produk berhasil disimpan.",
+    "processing": "Sedang memproses…",
+    "uploadHelp": "Produk langsung disimpan saat templat diunggah. Kosongkan ID untuk produk baru. Foto boleh kosong. Jika mencantumkan nama foto, pilih file foto bersama Excel (maksimal 8 foto).",
+    "unchanged": "Tidak ada perubahan pada produk."
+  },
   "products": {
     "empty": "Belum ada produk.",
     "active": "Aktif",

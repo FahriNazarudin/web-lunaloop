@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { formatAddress } from "../../utils/format-address";
-import { Link, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import AdminHeading from "./admin-heading";
 import { routes } from "../../utils/routes";
 import { useEffect, useId, useState } from "react";
@@ -286,14 +286,6 @@ export default function CustomerAdminPage() {
       header: t("common.name"),
       rowHeader: true,
       cellClassName: "[overflow-wrap:anywhere]",
-      render: ({ id, name }) => (
-        <Link
-          to={encodeURIComponent(id)}
-          className="underline-offset-4 hover:text-primary hover:underline"
-        >
-          {name}
-        </Link>
-      ),
     },
     {
       key: "email",

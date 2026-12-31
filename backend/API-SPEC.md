@@ -503,6 +503,10 @@ Response (404 - Not Found)
 
 Respons daftar dan detail produk memuat `imageUri` untuk foto pertama. Respons detail juga memuat `images` dalam urutan galeri. Setiap foto berisi `id`, `name`, dan `imageUri` berupa data URI WebP.
 
+### POST /api/products/bulk
+
+Admin mengirim multipart dengan field teks `products` berisi array JSON. Setiap baris wajib memiliki `name`, `description`, dan `variantPrices` sesuai aturan produk tunggal. Sertakan `id` untuk memperbarui produk tanpa mengubah status atau foto. Tanpa `id`, produk baru dibuat aktif dan foto opsional. Jika ada foto, `photoIndex` menunjuk indeks berbasis nol dalam daftar file `images` (maksimal 8 file per unggahan). Semua perubahan disimpan dalam satu transaksi. Respons sukses berisi `{"count": 2}` untuk dua produk.
+
 ## 10. POST /api/products
 
 Menerbitkan produk dengan sesi akun `admin`.

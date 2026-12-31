@@ -5,7 +5,7 @@ import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useNavigate, useParams } from "react-router";
 import AdminHeading from "./admin-heading";
-import { Check, Funnel, Plus, RotateCcw } from "lucide-react";
+import { Check, Funnel, Plus, RotateCcw, Sheet } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { selectProductById, selectProductList } from "@/store/product/selector";
 import { selectCurrentUser } from "@/store/auth/selector";
@@ -25,6 +25,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
+import BulkProducts from "./bulk-products";
 import ProductForm from "../../shared/product/product-form";
 import { productVariants } from "../../shared/product/variants";
 import { formatPrice } from "../../utils/format-idr";
@@ -236,10 +237,7 @@ export default function AdminProductsPage() {
       rowHeader: true,
       cellClassName: "min-w-32 [overflow-wrap:anywhere]",
       render: (product) => (
-        <Link
-          to={encodeURIComponent(product.id)}
-          className="flex items-center gap-3 underline-offset-4 hover:text-primary hover:underline"
-        >
+        <div className="flex items-center gap-3">
           {product.imageUri ? (
             <img
               src={product.imageUri}
@@ -250,7 +248,7 @@ export default function AdminProductsPage() {
             />
           ) : null}
           <span>{product.name}</span>
-        </Link>
+        </div>
       ),
     },
     {
@@ -403,13 +401,23 @@ export default function AdminProductsPage() {
             columns={columns}
             rows={products}
             propsLeft={
-              <Link
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
-                to={routes.admin.addProduct}
-              >
-                <Plus size={18} aria-hidden="true" />
-                {t("products.add")}
-              </Link>
+              <>
+                <Button
+                  variant="outline"
+                  className="min-h-12 rounded-full font-semibold"
+                  onClick={() => chooseAction(null, "bulk")}
+                >
+                  <Sheet size={18} aria-hidden="true" />
+                  {t("bulk.open")}
+                </Button>
+                <Link
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
+                  to={routes.admin.addProduct}
+                >
+                  <Plus size={18} aria-hidden="true" />
+                  {t("products.add")}
+                </Link>
+              </>
             }
             searchProps={{ value: search, onChange: setSearch }}
             propsRight={
@@ -447,7 +455,12 @@ export default function AdminProductsPage() {
           />
         </>
       )}
-      {action?.type === "edit" ? (
+      {action?.type === "bulk" ? (
+        <BulkProducts
+          onDismiss={dismissAction}
+          onSaved={(count) => saved(t("bulk.saved", { count }), 1)}
+        />
+      ) : action?.type === "edit" ? (
         <Modal
           admin
           key="edit"

@@ -1,6 +1,6 @@
 import { validation } from "../config/messages.js";
 import { z } from "zod";
-import { productVariants } from "../shared/product/variants";
+import { productVariants } from "../shared/product/variants.js";
 
 export const imageTypes = ["image/jpeg", "image/png", "image/webp"];
 export const maxProductImages = 8;

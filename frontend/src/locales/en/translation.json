@@ -333,6 +333,26 @@
     "activity": "Recent activity",
     "unavailable": "Activity is currently unavailable."
   },
+  "bulk": {
+    "open": "Bulk actions",
+    "title": "Manage products in bulk",
+    "help": "Download the Excel template to add or update products.",
+    "template": "Download template",
+    "upload": "Upload template",
+    "photo": "Photo filename",
+    "description": "Description",
+    "duplicate": "Some photos share a filename. Rename them and select again.",
+    "photoMismatch": "Select up to 8 photos. Each filename must match a new product in Excel. Leave the photo column blank for existing products.",
+    "missing": "Select the matching photo with the Excel file or leave the filename blank.",
+    "invalid": "Use an .xlsx file from this menu (up to 10 MB). Keep the original column names and order and enter values without formulas.",
+    "empty": "No product rows found.",
+    "badId": "Unknown or duplicate product ID. Check the Excel file.",
+    "failed": "Row {{line}} — {{reason}}",
+    "saved": "Products saved — {{count}}",
+    "processing": "Processing…",
+    "uploadHelp": "Products are saved as soon as you upload the template. Leave the ID blank for new products. Photos are optional. If you enter filenames, select the photos alongside the Excel file (up to 8 photos).",
+    "unchanged": "No products have changed."
+  },
   "products": {
     "empty": "No products yet.",
     "active": "Active",

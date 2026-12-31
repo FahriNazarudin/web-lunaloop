@@ -15,3 +15,12 @@ export const uploadImages = upload.fields([
   { name: "image", maxCount: 1 },
   { name: "images", maxCount: maxProductImages },
 ]);
+
+export const uploadProductImport = multer({
+  limits: {
+    fileSize: maxFileSize,
+    files: maxProductImages,
+    fields: 1,
+    fieldSize: 10 * 1024 * 1024,
+  },
+}).array("images", maxProductImages);

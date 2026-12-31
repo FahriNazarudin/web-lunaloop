@@ -3,7 +3,7 @@ import { useEffect, useId, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { selectShipping, selectOrderList } from "@/store/order/selector";
 import { selectCurrentUser } from "@/store/auth/selector";
-import { Link, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import OrderReceipt, { receiptPrint } from "../orders/order-receipt";
 import AdminHeading from "./admin-heading";
 import { routes } from "../../utils/routes";
@@ -106,14 +106,6 @@ export default function PaymentAdminPage() {
       key: "id",
       header: "ID",
       rowHeader: true,
-      render: ({ id }) => (
-        <Link
-          className="underline underline-offset-4 hover:text-primary"
-          to={encodeURIComponent(id)}
-        >
-          {id}
-        </Link>
-      ),
       cellClassName: "min-w-36 [overflow-wrap:anywhere] font-mono text-xs",
     },
     {
