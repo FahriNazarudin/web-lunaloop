@@ -52,7 +52,8 @@ Base URL lokal: `http://localhost:4000`
 ```md
 - tokenHash: string, primary key
 - userId: UUID PostgreSQL, foreign key ke User.id
-- expiresAt: datetime, wajib
+- expiresAt: datetime, batas mutlak 7 hari
+- idleExpiresAt: datetime, batas 30 menit sejak penerbitan atau refresh terakhir
 ```
 
 ### PasswordReset
@@ -143,7 +144,7 @@ Login dan pendaftaran mengembalikan JWT access token dengan masa berlaku 15 meni
 
 Endpoint yang memakai autentikasi Bearer mengembalikan `401` dengan header `WWW-Authenticate: Bearer` jika token tidak dikirim, atau `WWW-Authenticate: Bearer error="invalid_token"` jika token ditolak. Jika akun berhasil diautentikasi tetapi perannya tidak memenuhi syarat endpoint admin, responsnya `403`. Respons error memakai JSON `{ "message": "..." }`.
 
-Panggil `POST /api/auth/refresh` dengan cookie refresh untuk memperoleh access token baru. Logout membatalkan refresh token di perangkat tersebut. Reset kata sandi membatalkan semua refresh token akun. Access token yang sudah diterbitkan berlaku sampai waktu kedaluwarsanya.
+Panggil `POST /api/auth/refresh` dengan cookie refresh untuk memperoleh access token baru. Setiap refresh yang berhasil memperpanjang batas tidak aktif selama 30 menit (`refreshIdleSeconds`) tanpa mengubah batas 7 hari. Frontend menunda refresh saat tab tersembunyi dan meminta login ulang jika batas tidak aktif terlewati. Logout membatalkan refresh token di perangkat tersebut. Reset kata sandi membatalkan semua refresh token akun. Access token yang sudah diterbitkan berlaku sampai waktu kedaluwarsanya.
 
 `GET /api/auth/me` menyertakan `phone` dan `address`. Nilainya `null` untuk profil yang belum lengkap. `PATCH /api/auth/me` menerima `{ phone, address }` dan mengembalikan profil akun yang sudah diperbarui.
 
@@ -197,7 +198,8 @@ Response (201 - Created)
     "role": "user"
   },
   "accessToken": "<JWT>",
-  "expiresIn": 900
+  "expiresIn": 900,
+  "refreshIdleSeconds": 1800
 }
 ```
 
@@ -244,7 +246,8 @@ Response (200 - OK)
     "role": "user"
   },
   "accessToken": "<JWT>",
-  "expiresIn": 900
+  "expiresIn": 900,
+  "refreshIdleSeconds": 1800
 }
 ```
 
@@ -316,7 +319,7 @@ Response (204 - No Content)
 
 ## POST /api/auth/refresh
 
-Kirim cookie `lunaloop_refresh` tanpa body. Respons `200` berisi `user`, `accessToken`, dan `expiresIn` dengan format yang sama seperti login. Respons `401` meminta pengguna masuk kembali jika refresh token hilang, tidak valid, atau kedaluwarsa.
+Kirim cookie `lunaloop_refresh` tanpa body. Respons `200` berisi `user`, `accessToken`, `expiresIn`, dan `refreshIdleSeconds` dengan format yang sama seperti login. Respons `401` meminta pengguna masuk kembali jika refresh token hilang, tidak valid, atau kedaluwarsa.
 
 ## 5. POST /api/auth/forgot-password
 

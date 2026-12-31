@@ -60,7 +60,7 @@ test("changing password checks the existing password, hashes the replacement and
       refreshToken: {
         deleteMany: async ({ where }) => {
           assert.equal(where.userId, user.id);
-          if (!where.expiresAt) calls.push("revoke");
+          if (!where.OR) calls.push("revoke");
         },
         create: async ({ data }) => {
           assert.equal(data.userId, user.id);

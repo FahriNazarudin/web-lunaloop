@@ -93,6 +93,62 @@ test("contact form validates messages and delivers them to the store inbox", asy
 const requiresTestDatabase = { skip: !process.env.TEST_DATABASE_URL };
 
 test(
+  "refresh renews only live sessions and preserves the absolute deadline",
+  requiresTestDatabase,
+  async (t) => {
+    const email = `refresh-${randomUUID()}@example.test`;
+    t.after(() => prisma.user.deleteMany({ where: { email } }));
+    const response = await request("/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Ayu",
+        email,
+        password: "refresh-test-password",
+      }),
+    });
+    assert.equal(response.status, 201);
+    const { user, refreshIdleSeconds } = await response.json();
+    assert.equal(refreshIdleSeconds, 1800);
+    const cookie = response.headers.get("set-cookie").split(";")[0];
+    const refresh = () =>
+      request("/auth/refresh", {
+        method: "POST",
+        headers: { Cookie: cookie },
+      });
+    const token = await prisma.refreshToken.findFirstOrThrow({
+      where: { userId: user.id },
+    });
+    const where = { tokenHash: token.tokenHash };
+    const expiring = new Date(Date.now() + 60_000);
+    assert.ok(token.idleExpiresAt > expiring);
+    await prisma.refreshToken.update({
+      where,
+      data: { idleExpiresAt: expiring },
+    });
+    const refreshed = await refresh();
+    assert.equal(refreshed.status, 200);
+    assert.equal((await refreshed.json()).refreshIdleSeconds, 1800);
+    const renewed = await prisma.refreshToken.findUniqueOrThrow({ where });
+    assert.ok(renewed.idleExpiresAt > expiring);
+    assert.deepEqual(renewed.expiresAt, token.expiresAt);
+
+    const expired = new Date(Date.now() - 1000);
+    await prisma.refreshToken.update({
+      where,
+      data: { idleExpiresAt: expired },
+    });
+    assert.equal((await refresh()).status, 401);
+    assert.equal((await refresh()).status, 401);
+    await prisma.refreshToken.update({
+      where,
+      data: { expiresAt: expired, idleExpiresAt: expiring },
+    });
+    assert.equal((await refresh()).status, 401);
+  },
+);
+
+test(
   "a registered customer can sign in and read their profile, with admin access denied",
   requiresTestDatabase,
   async (t) => {

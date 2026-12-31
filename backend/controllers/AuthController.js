@@ -10,9 +10,11 @@ import {
   accountFields,
   createRefreshToken,
   hashToken,
+  idleDeadline,
   publicUser,
   refreshCookieName,
   refreshCookieOptions,
+  refreshIdleSeconds,
   refreshTokenHash,
   setRefreshCookie,
 } from "../helpers/refresh-token.js";
@@ -27,6 +29,7 @@ function accessCredentials(user) {
     user,
     accessToken: signAccessToken(user.id),
     expiresIn: accessTokenLifetime,
+    refreshIdleSeconds,
   };
 }
 
@@ -107,15 +110,20 @@ export async function login(req, res, next) {
 export async function refresh(req, res, next) {
   try {
     const tokenHash = refreshTokenHash(req.cookies[refreshCookieName]);
-    const token = tokenHash
-      ? await prisma.refreshToken.findUnique({
-          where: { tokenHash, expiresAt: { gt: new Date() } },
-          select: { user: { select: publicUser } },
-        })
-      : null;
-    if (!token) throw { name: "SignInAgain" };
+    if (!tokenHash) throw { name: "SignInAgain" };
+    const now = Date.now();
+    const token = await prisma.refreshToken.update({
+      where: {
+        tokenHash,
+        expiresAt: { gt: new Date(now) },
+        idleExpiresAt: { gt: new Date(now) },
+      },
+      data: { idleExpiresAt: idleDeadline(now) },
+      select: { user: { select: publicUser } },
+    });
     res.json(accessCredentials(token.user));
   } catch (error) {
+    if (error.code === "P2025") return next({ name: "SignInAgain" });
     next(error);
   }
 }
