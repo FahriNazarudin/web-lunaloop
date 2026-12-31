@@ -1,3 +1,4 @@
+import StorePhoto from "../../components/common/store-photo";
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize } from "lucide-react";
@@ -115,7 +116,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
         >
           {images.map((image, index) => {
             const photo = image.imageUri ? (
-              <img
+              <StorePhoto
                 ref={index === active ? photoRef : undefined}
                 src={image.imageUri}
                 alt={t("gallery.alt", { name, number: index + 1 })}
@@ -249,7 +250,7 @@ function PhotoCarousel({ images, name, photoRef, onOpen, initialIndex = 0 }) {
                   onClick={() => show(index)}
                 >
                   {image.imageUri && (
-                    <img
+                    <StorePhoto
                       src={image.imageUri}
                       alt=""
                       loading="lazy"

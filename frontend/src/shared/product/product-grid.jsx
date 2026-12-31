@@ -1,3 +1,4 @@
+import StorePhoto from "../../components/common/store-photo";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { PackageOpen } from "lucide-react";
@@ -17,7 +18,7 @@ export function ProductCardContent({ product, heading: Heading = "h2" }) {
     <div className="grid gap-1">
       <div className="mb-2 aspect-[3/4] overflow-hidden rounded-xl bg-photo-surface">
         {product.imageUri && (
-          <img
+          <StorePhoto
             src={product.imageUri}
             alt=""
             loading="lazy"

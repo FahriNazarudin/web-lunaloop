@@ -1,3 +1,4 @@
+import StorePhoto from "../../components/common/store-photo";
 import { useTranslation } from "react-i18next";
 import { formatAddress } from "../../utils/format-address";
 import { Package } from "lucide-react";
@@ -107,7 +108,7 @@ export function OrderStatus({ order, compact = false, highlighted = false }) {
 export function OrderImage({ item, className }) {
   const style = cn("shrink-0 bg-photo-surface object-contain", className);
   return item.imageUri ? (
-    <img src={item.imageUri} alt="" loading="lazy" className={style} />
+    <StorePhoto src={item.imageUri} alt="" loading="lazy" className={style} />
   ) : (
     <span
       className={cn(style, "grid place-items-center text-muted")}

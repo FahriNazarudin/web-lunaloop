@@ -1,3 +1,4 @@
+import { PhotoFilters } from "./components/common/store-photo";
 import "./config/i18n";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -9,6 +10,7 @@ import "./index.css";
 store.dispatch(sessionRequested());
 createRoot(document.getElementById("root")).render(
   <StrictMode>
+    <PhotoFilters />
     <App />
   </StrictMode>,
 );

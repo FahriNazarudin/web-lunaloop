@@ -1,3 +1,4 @@
+import StorePhoto from "../components/common/store-photo";
 import { useTranslation } from "react-i18next";
 import { translateMessage } from "@/config/messages";
 import { useEffect, useState } from "react";
@@ -244,10 +245,12 @@ function Collection() {
     >
       <div className="container grid gap-[clamp(2rem,4vw,4rem)] lg:grid-cols-[0.9fr_1.4fr]">
         <div>
-          <img
-            className="aspect-[4/3] w-full rounded-panel object-cover object-[50%_40%]"
-            src="/images/DRLrcaFE1z3.webp"
-            alt={t("contact.playerAlt")}
+          <StorePhoto
+            className="w-full rounded-panel"
+            src="/images/pcc/cafe.webp"
+            width={1280}
+            height={960}
+            alt={t("contact.cafeAlt")}
             loading="lazy"
           />
           <p className={`mt-7 ${labelStyle}`}>{t("contact.collection")}</p>
@@ -277,9 +280,9 @@ function Collection() {
           </div>
         </div>
         <div className="relative aspect-[3/2] lg:aspect-auto">
-          <img
-            className="absolute inset-0 size-full rounded-panel object-cover object-[75%_50%]"
-            src="/images/lunaloop-hero.webp"
+          <StorePhoto
+            className="absolute inset-0 size-full rounded-panel object-cover object-[center_35%]"
+            src="/images/pcc/bench.webp"
             alt={t("contact.coverAlt")}
             loading="lazy"
           />

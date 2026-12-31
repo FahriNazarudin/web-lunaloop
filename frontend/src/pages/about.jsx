@@ -1,3 +1,4 @@
+import StorePhoto from "../components/common/store-photo";
 import { useTranslation } from "react-i18next";
 import { ArrowDown } from "lucide-react";
 import Button from "../components/common/button";
@@ -16,21 +17,21 @@ const guide = [
   {
     title: "about.thermalTitle",
     copy: "about.thermal",
-    image: "/images/DRHFZdwkwH7.webp",
+    image: "/images/pcc/open-cover.webp",
     alt: "about.thermalAlt",
     color: "bg-paper",
   },
   {
     title: "about.lightTitle",
     copy: "about.light",
-    image: "/images/DQgsEZokh60.webp",
+    image: "/images/pcc/walk.webp",
     alt: "about.lightAlt",
     color: "bg-tinted-surface",
   },
   {
     title: "about.careTitle",
     copy: "about.care",
-    image: "/images/DPTMxX3Emen.webp",
+    image: "/images/pcc/zipper.webp",
     alt: "about.careAlt",
     color: "bg-ink text-paper",
   },
@@ -54,13 +55,13 @@ export default function About() {
       </header>
 
       <div className="relative h-[clamp(23rem,52vw,45rem)] bg-photo-surface lg:motion-safe:[@media(min-height:680px)]:supports-[animation-timeline:view()]:animate-reveal ![animation-timeline:view()] ![animation-range:cover_10%_cover_50%]">
-        <img
-          src="/images/lunaloop-tennis.webp"
-          width={1586}
-          height={992}
+        <StorePhoto
+          src="/images/pcc/bench.webp"
+          width={1440}
+          height={1440}
           alt={t("about.courtAlt")}
           fetchPriority="high"
-          className="size-full object-cover"
+          className="size-full object-cover object-[center_35%]"
         />
         <div className="container absolute inset-x-0 bottom-5 tablet:bottom-10">
           <a
@@ -93,12 +94,12 @@ export default function About() {
               {t("about.storyBody")}
             </p>
             <figure className="mt-8 tablet:mt-12">
-              <img
-                className="aspect-[3/2] w-full object-cover object-right"
-                src="/images/lunaloop-hero.webp"
+              <StorePhoto
+                className="w-full"
+                src="/images/pcc/patterns.webp"
                 alt={t("about.coversAlt")}
-                width={1672}
-                height={941}
+                width={1440}
+                height={960}
                 loading="lazy"
               />
               <figcaption className="mt-3 text-sm text-muted">
@@ -132,11 +133,11 @@ export default function About() {
                 key={title}
                 className={`grid grid-cols-1 overflow-clip rounded-panel sm:grid-cols-[44%_1fr] ${sticky} ${color}`}
               >
-                <img
+                <StorePhoto
                   src={image}
                   alt={t(alt)}
                   loading="lazy"
-                  className="aspect-[5/4] w-full object-cover sm:aspect-square sm:h-full"
+                  className="aspect-square w-full object-cover sm:h-full"
                 />
                 <div className="self-center p-6 xl:p-10">
                   <span className="text-sm tabular-nums" aria-hidden="true">

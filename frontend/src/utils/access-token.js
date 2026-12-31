@@ -22,11 +22,27 @@ export function accessTokenTimeLeft() {
   return Number.isFinite(expiresAt) ? Math.max(0, expiresAt - Date.now()) : 0;
 }
 
-export function saveAccessToken({ accessToken, expiresIn }) {
+export function refreshTimeLeft() {
+  const { refreshUntil } = readCredentials() ?? {};
+  return Number.isFinite(refreshUntil)
+    ? Math.max(0, refreshUntil - Date.now())
+    : 0;
+}
+
+export function saveAccessToken({
+  accessToken,
+  expiresIn,
+  refreshIdleSeconds,
+}) {
   if (!accessToken || !Number.isFinite(expiresIn) || expiresIn <= 0) {
     throw new Error("Respons access token tidak valid.");
   }
-  memoryCredentials = { accessToken, expiresAt: Date.now() + expiresIn * 1000 };
+  const now = Date.now();
+  memoryCredentials = {
+    accessToken,
+    expiresAt: now + expiresIn * 1000,
+    refreshUntil: now + refreshIdleSeconds * 1000,
+  };
   try {
     localStorage.setItem(storageKey, JSON.stringify(memoryCredentials));
     memoryOnly = false;

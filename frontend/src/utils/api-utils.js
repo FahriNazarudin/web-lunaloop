@@ -3,6 +3,7 @@ import { URL_REFRESH_TOKEN } from "../helpers/url-backend/auth-backend-url.js";
 import {
   accessTokenTimeLeft,
   getAccessToken,
+  refreshTimeLeft,
   removeAccessToken,
   saveAccessToken,
 } from "./access-token.js";
@@ -32,10 +33,33 @@ export function replaceAccessToken(credentials) {
   else removeAccessToken();
 }
 
+function waitForVisibility(timeout) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(done, timeout);
+    function done() {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", done);
+      resolve();
+    }
+    document.addEventListener("visibilitychange", done);
+  });
+}
+
+async function requestRefresh() {
+  const initialToken = getAccessToken();
+  while (document.hidden && refreshTimeLeft() > 0) {
+    await waitForVisibility(refreshTimeLeft());
+  }
+  if (!refreshTimeLeft() || !getAccessToken()) {
+    throw Object.assign(new Error("Silakan masuk kembali."), { status: 401 });
+  }
+  if (getAccessToken() !== initialToken) throw new axios.CanceledError();
+  return instance.post(URL_REFRESH_TOKEN);
+}
+
 export function refreshAccessToken() {
   if (pendingRefresh) return pendingRefresh;
-  const request = instance
-    .post(URL_REFRESH_TOKEN)
+  const request = requestRefresh()
     .then((credentials) => {
       if (pendingRefresh !== request) throw new axios.CanceledError();
       saveAccessToken(credentials);

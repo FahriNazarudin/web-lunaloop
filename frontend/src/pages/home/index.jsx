@@ -1,3 +1,4 @@
+import StorePhoto from "../../components/common/store-photo";
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -143,8 +144,8 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="grid bg-tinted-surface before:pointer-events-none before:z-[1] before:[grid-area:1/1] before:bg-[linear-gradient(var(--tinted-surface),transparent_6rem)] tablet:before:bg-[linear-gradient(to_right,var(--tinted-surface),transparent_58%)]">
-        <div className="container self-center py-[clamp(1.5rem,4vw,4.5rem)] tablet:z-[2] tablet:[grid-area:1/1]">
+      <section className="grid bg-tinted-surface">
+        <div className="container self-center py-[clamp(1.5rem,4vw,4.5rem)] tablet:[grid-area:1/1] tablet:[&>*]:w-[48%]">
           <h1 className="text-[clamp(2.65rem,7.5vw,6rem)] font-normal leading-[0.98] tracking-[-0.055em] text-ink tablet:text-[clamp(2.9rem,6.1vw,6rem)]">
             {t("home.title")}{" "}
             <em className="mt-[0.07em] block text-primary">
@@ -167,12 +168,14 @@ export default function HomePage() {
             </a>
           </div>
         </div>
-        <img
-          className="block h-[clamp(17rem,72vw,25rem)] w-full object-cover object-[80%_center] [grid-area:1/1] tablet:h-[clamp(28rem,56.25vw,48rem)] tablet:object-right"
-          src="/images/lunaloop-hero.webp"
+        <StorePhoto
+          className="aspect-square w-full justify-self-end object-cover [grid-area:1/1] tablet:w-1/2"
+          src="/images/pcc/net.webp"
+          srcSet="/images/pcc/net-small.webp 780w, /images/pcc/net.webp 1430w"
+          sizes="(min-width: 721px) 50vw, 100vw"
           alt={t("home.heroAlt")}
-          width={1672}
-          height={941}
+          width={1430}
+          height={1452}
           fetchPriority="high"
         />
       </section>
@@ -273,7 +276,7 @@ export default function HomePage() {
                       href={post}
                     >
                       <div className="aspect-[3/4] bg-photo-surface">
-                        <img
+                        <StorePhoto
                           className="block size-full object-cover"
                           src={image}
                           alt=""

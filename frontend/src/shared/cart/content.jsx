@@ -1,3 +1,4 @@
+import StorePhoto from "../../components/common/store-photo";
 import { useTranslation } from "react-i18next";
 import { translateMessage } from "@/config/messages";
 import { ArrowRight, Minus, Plus, ShoppingCart, X } from "lucide-react";
@@ -86,7 +87,7 @@ function CartItemCard({ item, busy, maxQuantity, onAdjust, onRemove }) {
     >
       <div className="aspect-square overflow-hidden rounded-xl bg-photo-surface">
         {item.imageUri && (
-          <img className="size-full object-cover" src={item.imageUri} alt="" />
+          <StorePhoto className="size-full object-cover" src={item.imageUri} alt="" />
         )}
       </div>
       <div className="min-w-0 [overflow-wrap:anywhere]">
