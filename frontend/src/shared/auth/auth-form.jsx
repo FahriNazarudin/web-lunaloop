@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { TextInput } from "@/components/ui/form-text-input";
-import { useId } from "react";
+import { useEffect, useId } from "react";
+import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { selectAuth } from "@/store/auth/selector";
 import PasswordInput from "../../components/common/password-input";
@@ -41,6 +42,17 @@ export default function AuthForm({ mode, inDialog = false }) {
   const error = request.id === id && request.error;
   const message = request.id === id && request.message;
 
+  useEffect(() => {
+    if (reset || inDialog) return;
+    if (error) toast.error(translateMessage(t, error), { id });
+    return () => toast.dismiss(id);
+  }, [error, id, inDialog, reset, t]);
+
+  function showValidationError(errors) {
+    const firstError = Object.values(errors)[0]?.message;
+    if (firstError) toast.error(translateMessage(t, firstError), { id });
+  }
+
   if (!inDialog && user && (login || registering)) {
     if (user.role === "admin")
       return <Navigate to={routes.admin.index} replace />;
@@ -58,6 +70,7 @@ export default function AuthForm({ mode, inDialog = false }) {
 
   function submit(fields) {
     if (request.pending) return;
+    toast.dismiss(id);
     dispatch(authRequested({ id, mode, fields }));
   }
 
@@ -93,6 +106,7 @@ export default function AuthForm({ mode, inDialog = false }) {
               : "group/fields grid gap-5"
           }
           onSubmit={submit}
+          onSubmitError={reset || inDialog ? undefined : showValidationError}
           useFormProps={{
             resolver: zodResolver(authSchemas[mode]),
             mode: registering ? "onTouched" : "onSubmit",

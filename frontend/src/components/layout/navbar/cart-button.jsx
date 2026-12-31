@@ -1,4 +1,4 @@
-import { navControl } from "./styles";
+import { roundedControl } from "./styles";
 import { useTranslation } from "react-i18next";
 import { ShoppingCart } from "lucide-react";
 import { useSelector } from "react-redux";
@@ -14,7 +14,7 @@ export default function CartButton() {
     <NavLink
       to={routes.cart}
       end
-      className={`${navControl} min-w-11 gap-1 px-2 tablet:px-3`}
+      className={`${roundedControl} w-11`}
       aria-label={count ? t("nav.itemCount", { count }) : t("nav.cart")}
     >
       <ShoppingCart
@@ -24,10 +24,10 @@ export default function CartButton() {
       />
       {count ? (
         <span
-          className="self-start pt-1 text-xs font-bold tabular-nums"
+          className="absolute -right-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-control-text px-1 text-xs font-bold tabular-nums text-paper"
           aria-hidden="true"
         >
-          {count}
+          {count > 99 ? "99+" : count}
         </span>
       ) : null}
     </NavLink>

@@ -1,4 +1,9 @@
-import { floatingBackground, mobileLink, navControl, panel } from "./styles";
+import {
+  floatingBackground,
+  mobileLink,
+  roundedControl,
+  panel,
+} from "./styles";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, Menu, X } from "lucide-react";
 import { useState } from "react";
@@ -11,13 +16,16 @@ import CartButton from "./cart-button";
 import LanguageButton from "./language-button";
 import LoginButton from "./login-button";
 
+const navbarRow =
+  "relative mx-auto flex min-h-header w-full max-w-screen-2xl items-center px-5 py-2 [--panel-right:max(1.25rem,(100%-96rem)/2+1.25rem)]";
+
 function Brand({ label, floating = false }) {
   return (
     <Link
       to={routes.home}
-      className={`inline-flex min-h-11 w-fit items-center ${floating ? `${floatingBackground} -mx-3 px-3` : ""}`}
+      className={`inline-flex min-h-11 min-w-0 w-fit items-center ${floating ? `${floatingBackground} -mx-3 px-3` : ""}`}
     >
-      <picture>
+      <picture className="min-w-0">
         <source media="(min-width: 721px)" srcSet="/images/wordmark.svg" />
         <img
           src="/images/wordmark-small.svg"
@@ -58,9 +66,9 @@ export function AuthNavbar({ floating = false }) {
         floating ? "sticky top-0 z-30" : "border-b border-outline bg-paper"
       }
     >
-      <div className="container min-h-header flex items-center justify-between gap-2">
+      <div className={`${navbarRow} justify-between gap-2`}>
         <Brand label={copy.home} floating={floating} />
-        <LanguageButton inline floating={floating} />
+        <LanguageButton />
       </div>
     </header>
   );
@@ -79,9 +87,9 @@ export default function Navbar({ thankYou = false }) {
   if (thankYou) {
     return (
       <header className="sticky top-0 z-30">
-        <div className="container min-h-header relative flex items-center justify-center tablet:justify-between">
+        <div className={`${navbarRow} justify-center tablet:justify-between`}>
           <Link
-            className={`${floatingBackground} min-h-11 w-11 border border-outline text-control-text absolute left-gutter grid place-items-center tablet:hidden`}
+            className={`${floatingBackground} min-h-11 w-11 border border-outline text-control-text absolute left-5 grid place-items-center tablet:hidden`}
             to={routes.order.index}
             aria-label={copy.account.orders}
           >
@@ -107,8 +115,8 @@ export default function Navbar({ thankYou = false }) {
   }
 
   return (
-    <header className="sticky top-0 z-30 bg-paper text-ink transition-[padding-bottom] duration-panel ease-motion max-tablet:has-[[role=search]:not([inert])]:pb-12">
-      <div className="container min-h-header relative flex items-center gap-2 bg-paper tablet:gap-8">
+    <header className="sticky top-0 z-30 border-b border-outline bg-paper text-ink">
+      <div className={`${navbarRow} gap-2 tablet:gap-8`}>
         <Brand label={copy.home} />
         <nav aria-label={copy.navigation} className="hidden gap-6 tablet:flex">
           <NavigationLinks
@@ -116,29 +124,25 @@ export default function Navbar({ thankYou = false }) {
             className="hover:underline aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:decoration-2 inline-flex min-h-11 items-center whitespace-nowrap text-sm font-semibold underline-offset-8"
           />
         </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <div className="hidden tablet:flex">
-            <LanguageButton inline />
-          </div>
+        <div className="ml-auto flex shrink-0 items-center gap-1 compact:gap-2">
           {user?.role !== "admin" && <CartButton />}
-          <div className="hidden tablet:flex">
-            {user ? (
-              <AccountButton
-                role={user.role}
-                labels={copy.account}
-                name={user.name?.split(" ")[0] || copy.accountLabel}
-              />
-            ) : (
-              <LoginButton
-                label={copy.accountLabel}
-                signIn={copy.signIn}
-                register={copy.register}
-              />
-            )}
-          </div>
+          <LanguageButton compact />
+          {user ? (
+            <AccountButton
+              role={user.role}
+              labels={copy.account}
+              name={user.name}
+            />
+          ) : (
+            <LoginButton
+              label={copy.accountLabel}
+              signIn={copy.signIn}
+              register={copy.register}
+            />
+          )}
           <button
             type="button"
-            className={`${navControl} w-11 tablet:hidden`}
+            className={`${roundedControl} w-11 tablet:hidden`}
             popoverTarget="nav-menu"
             aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
           >
@@ -174,57 +178,6 @@ export default function Navbar({ thankYou = false }) {
             >
               {copy.contact}
             </NavLink>
-            <div className="my-4 border-y border-outline py-4">
-              <p className="mb-2 text-sm font-semibold">{copy.language}</p>
-              <LanguageButton inline />
-            </div>
-            {user ? (
-              <>
-                <NavLink
-                  to={
-                    user.role === "admin" ? routes.admin.index : routes.profile
-                  }
-                  className={mobileLink}
-                  onClick={closePanel}
-                >
-                  {user.role === "admin"
-                    ? copy.account.dashboard
-                    : copy.account.profile}
-                </NavLink>
-                {user.role !== "admin" && (
-                  <NavLink
-                    to={routes.order.index}
-                    className={mobileLink}
-                    onClick={closePanel}
-                  >
-                    {copy.account.orders}
-                  </NavLink>
-                )}
-                <AccountButton
-                  role={user.role}
-                  labels={copy.account}
-                  name={copy.accountLabel}
-                  showLinks={false}
-                />
-              </>
-            ) : (
-              <>
-                <Link
-                  to={routes.auth.login}
-                  className={mobileLink}
-                  onClick={closePanel}
-                >
-                  {copy.signIn}
-                </Link>
-                <Link
-                  to={routes.auth.register}
-                  className={mobileLink}
-                  onClick={closePanel}
-                >
-                  {copy.register}
-                </Link>
-              </>
-            )}
           </nav>
         </div>
       </div>

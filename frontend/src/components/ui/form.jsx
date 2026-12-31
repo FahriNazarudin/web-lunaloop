@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 
 export function Form({
   onSubmit,
+  onSubmitError,
   children,
   useFormProps,
   resetValues,
@@ -16,7 +17,7 @@ export function Form({
   }, [reset, resetValues]);
 
   return (
-    <form noValidate {...props} onSubmit={handleSubmit(onSubmit)}>
+    <form noValidate {...props} onSubmit={handleSubmit(onSubmit, onSubmitError)}>
       {children(methods)}
     </form>
   );

@@ -1,5 +1,5 @@
-import { chevron, dropdown, menuItem, navControl } from "./styles";
-import { ChevronDown, UserRound } from "lucide-react";
+import { dropdown, menuItem, roundedControl } from "./styles";
+import { UserRound } from "lucide-react";
 import { Link } from "react-router";
 import { routes } from "../../../utils/routes";
 
@@ -16,12 +16,11 @@ export default function LoginButton({
     <>
       <button
         type="button"
-        className={`${navControl} gap-2 px-2 tablet:px-3`}
+        className={`${roundedControl} w-11`}
+        aria-label={label}
         popoverTarget="nav-account"
       >
         <UserRound size={18} aria-hidden="true" />
-        {label}
-        <ChevronDown aria-hidden="true" size={16} className={chevron} />
       </button>
       <div
         id="nav-account"

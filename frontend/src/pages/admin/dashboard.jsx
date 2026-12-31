@@ -12,7 +12,6 @@ import { useEffect, useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { selectDashboard } from "@/store/admin/selector";
 import { Link } from "react-router";
-import AdminHeading from "./admin-heading";
 import Status from "../../components/common/status";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -131,61 +130,55 @@ export default function AdminDashboard() {
     dispatch(getDashboard({ key }));
   }, [dispatch, key]);
 
-  return (
-    <>
-      <AdminHeading title={t("admin.dashboard")} />
+  return error ? (
+    <div className="grid justify-items-start gap-2">
+      <Status tone="error">{error}</Status>
+      <Button
+        variant="outline"
+        className="min-h-11"
+        type="button"
+        onClick={() => dispatch(getDashboard({ key }))}
+      >
+        {t("common.retry")}
+      </Button>
+    </div>
+  ) : (
+    <div className="grid gap-6 sm:gap-7">
+      <section
+        aria-label={t("dashboard.overview")}
+        aria-busy={loading}
+        className="grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-4 xl:grid-cols-5"
+      >
+        {metrics.map(({ key, ...metric }) => (
+          <DashboardMetric
+            key={key}
+            {...metric}
+            value={data?.[key]}
+            loading={loading}
+          />
+        ))}
+      </section>
 
-      {error ? (
-        <div className="grid justify-items-start gap-2">
-          <Status tone="error">{error}</Status>
-          <Button
-            variant="outline"
-            className="min-h-11"
-            type="button"
-            onClick={() => dispatch(getDashboard({ key }))}
-          >
-            {t("common.retry")}
-          </Button>
+      <section
+        aria-labelledby="dashboard-recent"
+        aria-busy={loading}
+        className="grid gap-3"
+      >
+        <h2 id="dashboard-recent" className="text-base font-semibold">
+          {t("dashboard.activity")}
+        </h2>
+        <div className="grid gap-3 xl:grid-cols-2 [&>*:first-child]:xl:col-span-2">
+          {activities.map(({ key, ...activity }) => (
+            <DashboardActivity
+              key={key}
+              {...activity}
+              items={data?.[key]}
+              loading={loading}
+            />
+          ))}
         </div>
-      ) : (
-        <div className="grid gap-6 sm:gap-7">
-          <section
-            aria-label={t("dashboard.overview")}
-            aria-busy={loading}
-            className="grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-4 xl:grid-cols-5"
-          >
-            {metrics.map(({ key, ...metric }) => (
-              <DashboardMetric
-                key={key}
-                {...metric}
-                value={data?.[key]}
-                loading={loading}
-              />
-            ))}
-          </section>
-
-          <section
-            aria-labelledby="dashboard-recent"
-            aria-busy={loading}
-            className="grid gap-3"
-          >
-            <h2 id="dashboard-recent" className="text-base font-semibold">
-              {t("dashboard.activity")}
-            </h2>
-            <div className="grid gap-3 xl:grid-cols-2 [&>*:first-child]:xl:col-span-2">
-              {activities.map(({ key, ...activity }) => (
-                <DashboardActivity
-                  key={key}
-                  {...activity}
-                  items={data?.[key]}
-                  loading={loading}
-                />
-              ))}
-            </div>
-          </section>
-        </div>
-      )}
-    </>
+      </section>
+    </div>
   );
 }
 

@@ -40,21 +40,45 @@ const router = createBrowserRouter([
     lazy: lazyPage(() => import("./pages/admin")),
     HydrateFallback: InitialPage,
     children: [
-      { index: true, lazy: lazyPage(() => import("./pages/admin/dashboard")) },
+      {
+        index: true,
+        handle: { title: "admin.dashboard" },
+        lazy: lazyPage(() => import("./pages/admin/dashboard")),
+      },
       {
         path: `${routes.admin.products}/:id?`,
+        handle: {
+          title: "admin.products",
+          detail: "products.details",
+          to: routes.admin.products,
+        },
         lazy: lazyPage(() => import("./pages/admin/products")),
       },
       {
         path: routes.admin.addProduct,
+        handle: {
+          title: "admin.products",
+          child: "products.add",
+          to: routes.admin.products,
+        },
         lazy: lazyPage(() => import("./pages/admin/product-add")),
       },
       {
         path: `${routes.admin.orders}/:id?`,
+        handle: {
+          title: "orders.title",
+          detail: "orders.details",
+          to: routes.admin.orders,
+        },
         lazy: lazyPage(() => import("./pages/admin/payment")),
       },
       {
         path: `${routes.admin.customer}/:id?`,
+        handle: {
+          title: "admin.customers",
+          detail: "customers.details",
+          to: routes.admin.customer,
+        },
         lazy: lazyPage(() => import("./pages/admin/customer")),
       },
     ],

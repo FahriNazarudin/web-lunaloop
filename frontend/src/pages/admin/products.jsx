@@ -4,7 +4,6 @@ import { statusClasses } from "../../components/common/status";
 import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useNavigate, useParams } from "react-router";
-import AdminHeading from "./admin-heading";
 import { Check, Funnel, Plus, RotateCcw, Sheet } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { selectProductById, selectProductList } from "@/store/product/selector";
@@ -379,81 +378,71 @@ export default function AdminProductsPage() {
   return (
     <>
       {id ? (
-        <>
-          <AdminHeading
-            to={routes.admin.products}
-            parent={t("admin.products")}
-            title={t("products.details")}
-          />
-          <ProductRecord key={JSON.stringify([id, revision])} id={id}>
-            {(product) => (
-              <ProductDetails product={product} chooseAction={chooseAction} />
-            )}
-          </ProductRecord>
-        </>
+        <ProductRecord key={JSON.stringify([id, revision])} id={id}>
+          {(product) => (
+            <ProductDetails product={product} chooseAction={chooseAction} />
+          )}
+        </ProductRecord>
       ) : (
-        <>
-          <AdminHeading title={t("admin.products")} />
-          <TableDetailLayout
-            framed
-            mobileCards
-            caption={t("products.list")}
-            columns={columns}
-            rows={products}
-            propsLeft={
-              <>
-                <Button
-                  variant="outline"
-                  className="min-h-12 rounded-full font-semibold"
-                  onClick={() => chooseAction(null, "bulk")}
-                >
-                  <Sheet size={18} aria-hidden="true" />
-                  {t("bulk.open")}
-                </Button>
-                <Link
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
-                  to={routes.admin.addProduct}
-                >
-                  <Plus size={18} aria-hidden="true" />
-                  {t("products.add")}
-                </Link>
-              </>
-            }
-            searchProps={{ value: search, onChange: setSearch }}
-            propsRight={
-              <ProductStatusFilter
-                active={active}
-                onChange={(active) =>
-                  setFilters((current) => ({ ...current, page: 1, active }))
-                }
-              />
-            }
-            loading={loading}
-            loadingText={t("products.loading")}
-            error={translateMessage(t, error)}
-            onRetry={() => refresh()}
-            emptyText={
-              debouncedKeyword ? t("products.noResults") : t("products.empty")
-            }
-            pagination={{
-              page,
-              hasMore,
-              disabled: searchPending,
-              onPageChange: (nextPage) => {
-                setFilters((current) => ({ ...current, page: nextPage }));
-              },
-            }}
-            handleView={(product) => navigate(encodeURIComponent(product.id))}
-            handleEdit={(product) => chooseAction(product, "edit")}
-            handleDelete={(product) =>
-              chooseAction(
-                product,
-                product.status === "active" ? "delete" : "reactivate",
-              )
-            }
-            deleteAction={(product) => productDeleteAction(product, t)}
-          />
-        </>
+        <TableDetailLayout
+          framed
+          mobileCards
+          caption={t("products.list")}
+          columns={columns}
+          rows={products}
+          propsLeft={
+            <>
+              <Button
+                variant="outline"
+                className="min-h-12 rounded-full font-semibold"
+                onClick={() => chooseAction(null, "bulk")}
+              >
+                <Sheet size={18} aria-hidden="true" />
+                {t("bulk.open")}
+              </Button>
+              <Link
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
+                to={routes.admin.addProduct}
+              >
+                <Plus size={18} aria-hidden="true" />
+                {t("products.add")}
+              </Link>
+            </>
+          }
+          searchProps={{ value: search, onChange: setSearch }}
+          propsRight={
+            <ProductStatusFilter
+              active={active}
+              onChange={(active) =>
+                setFilters((current) => ({ ...current, page: 1, active }))
+              }
+            />
+          }
+          loading={loading}
+          loadingText={t("products.loading")}
+          error={translateMessage(t, error)}
+          onRetry={() => refresh()}
+          emptyText={
+            debouncedKeyword ? t("products.noResults") : t("products.empty")
+          }
+          pagination={{
+            page,
+            hasMore,
+            disabled: searchPending,
+            onPageChange: (nextPage) => {
+              setFilters((current) => ({ ...current, page: nextPage }));
+            },
+          }}
+          handleView={(product) => navigate(encodeURIComponent(product.id))}
+          handleEdit={(product) => chooseAction(product, "edit")}
+          handleDelete={(product) =>
+            chooseAction(
+              product,
+              product.status === "active" ? "delete" : "reactivate",
+            )
+          }
+          deleteAction={(product) => productDeleteAction(product, t)}
+        />
       )}
       {action?.type === "bulk" ? (
         <BulkProducts

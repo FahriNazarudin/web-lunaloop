@@ -1,9 +1,8 @@
-import { adminControl, dropdown, menuItem, navControl } from "./styles";
+import { roundedControl, dropdown, menuItem } from "./styles";
 import { useTranslation } from "react-i18next";
 import { translateMessage } from "@/config/messages";
 import {
   Check,
-  ChevronDown,
   LayoutDashboard,
   LogOut,
   ReceiptText,
@@ -43,24 +42,12 @@ export default function AccountButton({
     <>
       <button
         type="button"
-        className={
-          !name
-            ? `${adminControl} w-11`
-            : showLinks
-              ? `${navControl} gap-2 px-2 tablet:px-3`
-              : `${navControl} w-full !justify-start gap-2 px-3`
-        }
+        className={`${roundedControl} w-11`}
         data-active={showLinks && !admin && Boolean(ordersPage)}
         aria-label={labels.menu}
         popoverTarget={id}
       >
         <AccountIcon aria-hidden="true" size={18} />
-        {name && (
-          <>
-            {name}
-            <ChevronDown aria-hidden="true" size={16} />
-          </>
-        )}
       </button>
       <div
         id={id}
@@ -68,6 +55,11 @@ export default function AccountButton({
         popover="auto"
         aria-label={labels.menu}
       >
+        {name && (
+          <p className="max-w-56 truncate border-b border-outline px-3 py-2 text-sm font-semibold">
+            {name}
+          </p>
+        )}
         {showLinks ? (
           <>
             <NavLink

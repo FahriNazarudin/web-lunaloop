@@ -2,9 +2,9 @@ const control =
   "relative inline-flex min-h-11 shrink-0 items-center justify-center py-1 text-sm font-medium text-control-text tablet:leading-6";
 
 export const navControl = `${control} underline-offset-[0.4em] [&:is(:hover,[aria-current=page],[data-active=true],:has(+:popover-open))]:text-ink [&:is(:hover,[aria-current=page],[data-active=true],:has(+:popover-open))]:underline`;
-export const adminControl = `${control} rounded-full border border-outline bg-[color-mix(in_srgb,var(--paper)_90%,transparent)] hover:bg-subtle has-[+:popover-open]:bg-subtle`;
+export const roundedControl = `${control} rounded-full border border-outline bg-[color-mix(in_srgb,var(--paper)_90%,transparent)] hover:bg-subtle aria-[current=page]:bg-subtle data-[active=true]:bg-subtle has-[+:popover-open]:bg-subtle`;
 export const chevron =
-  "transition-transform duration-control ease-motion [button:has(+:popover-open)>&]:rotate-180";
+  "transition-transform duration-control ease-motion [button:has(+:popover-open)_&]:rotate-180";
 
 export const floatingBackground =
   "rounded-full bg-[color-mix(in_srgb,var(--tinted-surface)_55%,transparent)] backdrop-blur-md";

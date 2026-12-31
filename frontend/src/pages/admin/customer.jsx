@@ -1,8 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { formatAddress } from "../../utils/format-address";
 import { useNavigate, useParams } from "react-router";
-import AdminHeading from "./admin-heading";
-import { routes } from "../../utils/routes";
 import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
@@ -140,32 +138,25 @@ function CustomerRecord({ id, children }) {
 function CustomerDetailPage({ id }) {
   const { t, i18n } = useTranslation();
   return (
-    <>
-      <AdminHeading
-        to={routes.admin.customer}
-        parent={t("admin.customers")}
-        title={t("customers.details")}
-      />
-      <CustomerRecord key={id} id={id}>
-        {(customer) => (
-          <dl className="rounded-panel border border-outline bg-paper grid max-w-2xl divide-y divide-outline text-sm">
-            {details.map(([label, key]) => (
-              <div
-                key={key}
-                className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-3"
-              >
-                <dt className="text-muted">{t(label)}</dt>
-                <dd className="[overflow-wrap:anywhere] whitespace-pre-wrap">
-                  {(key === "address" && customer.address
-                    ? formatAddress(customer.address, t, i18n.language)
-                    : customer[key]) || t("common.notProvided")}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </CustomerRecord>
-    </>
+    <CustomerRecord key={id} id={id}>
+      {(customer) => (
+        <dl className="rounded-panel border border-outline bg-paper grid max-w-2xl divide-y divide-outline text-sm">
+          {details.map(([label, key]) => (
+            <div
+              key={key}
+              className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-3"
+            >
+              <dt className="text-muted">{t(label)}</dt>
+              <dd className="[overflow-wrap:anywhere] whitespace-pre-wrap">
+                {(key === "address" && customer.address
+                  ? formatAddress(customer.address, t, i18n.language)
+                  : customer[key]) || t("common.notProvided")}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </CustomerRecord>
   );
 }
 
@@ -335,7 +326,6 @@ export default function CustomerAdminPage() {
 
   return (
     <>
-      <AdminHeading title={t("admin.customers")} />
       <TableDetailLayout
         framed
         mobileCards

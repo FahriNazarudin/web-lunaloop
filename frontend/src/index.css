@@ -59,7 +59,6 @@
 
   @screen tablet {
     :root {
-      --store-header-height: 5rem;
       --gutter: clamp(1.5rem, 3.333vw, 3rem);
     }
   }

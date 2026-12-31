@@ -5,8 +5,6 @@ import { selectShipping, selectOrderList } from "@/store/order/selector";
 import { selectCurrentUser } from "@/store/auth/selector";
 import { useNavigate, useParams } from "react-router";
 import OrderReceipt, { receiptPrint } from "../orders/order-receipt";
-import AdminHeading from "./admin-heading";
-import { routes } from "../../utils/routes";
 import Status from "../../components/common/status";
 import TableDetailLayout from "../../components/common/table-detail-layout";
 import { Button } from "../../components/ui/button";
@@ -60,39 +58,30 @@ function ShippingAction({ order, requestKey, onSaved }) {
 
 function OrderDetailPage({ order, loading, error, reload, requestKey }) {
   const { t } = useTranslation();
-  return (
+  return loading ? (
+    <Status>{t("orders.loadingDetails")}</Status>
+  ) : error ? (
     <>
-      <AdminHeading
-        to={routes.admin.orders}
-        parent={t("orders.title")}
-        title={t("orders.details")}
-      />
-      {loading ? (
-        <Status>{t("orders.loadingDetails")}</Status>
-      ) : error ? (
-        <>
-          <Status tone="error">{error}</Status>
-          <Button variant="outline" className="min-h-11" onClick={reload}>
-            {t("common.retry")}
-          </Button>
-        </>
-      ) : !order ? (
-        <Status tone="error">{t("orders.notFound")}</Status>
-      ) : (
-        <div
-          id="receipt"
-          className={`${receiptPrint} [&_h2]:text-base [&_h2]:font-semibold`}
-        >
-          <OrderReceipt order={order} admin>
-            <ShippingAction
-              order={order}
-              requestKey={requestKey}
-              onSaved={reload}
-            />
-          </OrderReceipt>
-        </div>
-      )}
+      <Status tone="error">{error}</Status>
+      <Button variant="outline" className="min-h-11" onClick={reload}>
+        {t("common.retry")}
+      </Button>
     </>
+  ) : !order ? (
+    <Status tone="error">{t("orders.notFound")}</Status>
+  ) : (
+    <div
+      id="receipt"
+      className={`${receiptPrint} [&_h2]:text-base [&_h2]:font-semibold`}
+    >
+      <OrderReceipt order={order} admin>
+        <ShippingAction
+          order={order}
+          requestKey={requestKey}
+          onSaved={reload}
+        />
+      </OrderReceipt>
+    </div>
   );
 }
 
@@ -196,31 +185,28 @@ export default function PaymentAdminPage() {
   }
 
   return (
-    <>
-      <AdminHeading title={t("orders.title")} />
-      <TableDetailLayout
-        framed
-        caption={t("orders.list")}
-        searchProps={{
-          value: search,
-          onChange: setSearch,
-          label: t("orders.search"),
-        }}
-        columns={orderColumns}
-        rows={data?.orders}
-        loading={!data && !loadError}
-        loadingText={t("orders.loading")}
-        error={loadError}
-        onRetry={reload}
-        emptyText={keyword ? t("orders.noResults") : t("orders.empty")}
-        pagination={{
-          page,
-          hasMore: data?.hasMore ?? false,
-          disabled: searchPending,
-          onPageChange: setPage,
-        }}
-        handleView={(order) => navigate(encodeURIComponent(order.id))}
-      />
-    </>
+    <TableDetailLayout
+      framed
+      caption={t("orders.list")}
+      searchProps={{
+        value: search,
+        onChange: setSearch,
+        label: t("orders.search"),
+      }}
+      columns={orderColumns}
+      rows={data?.orders}
+      loading={!data && !loadError}
+      loadingText={t("orders.loading")}
+      error={loadError}
+      onRetry={reload}
+      emptyText={keyword ? t("orders.noResults") : t("orders.empty")}
+      pagination={{
+        page,
+        hasMore: data?.hasMore ?? false,
+        disabled: searchPending,
+        onPageChange: setPage,
+      }}
+      handleView={(order) => navigate(encodeURIComponent(order.id))}
+    />
   );
 }
